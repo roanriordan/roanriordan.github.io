@@ -1,528 +1,549 @@
 name: Process Media & Build Gallery
 
-on: push: paths: - 'media/**' - '!media/photos.json' - '!media/thumbs/**' workflow_dispatch: inputs: reprocess_ai: description: 'Re-run AI titles, captions & categories for existing photos (preserves manual edits)' required: false default: false type: boolean regenerate_thumbs: description: 'Force regenerate all WebP preview thumbnails' required: false default: false type: boolean
+on:
+  push:
+    paths:
+      - 'media/**'
+      - '!media/photos.json'
+      - '!media/thumbs/**'
+  workflow_dispatch:
+    inputs:
+      reprocess_ai:
+        description: 'Re-run AI titles, captions & categories for existing photos (preserves manual edits)'
+        required: false
+        default: false
+        type: boolean
+      regenerate_thumbs:
+        description: 'Force regenerate all WebP preview thumbnails'
+        required: false
+        default: false
+        type: boolean
 
-permissions: contents: write
+permissions:
+  contents: write
 
-jobs: build-gallery: runs-on: ubuntu-latest steps: - name: Checkout repository uses: actions/checkout@v7
+jobs:
+  build-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
 
-```
-  - name: Set up Python
-    uses: actions/setup-python@v7
-    with:
-      python-version: '3.12'
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
 
-  - name: Install dependencies
-    run: pip install pillow pillow-heif requests
+      - name: Install dependencies
+        run: pip install pillow pillow-heif requests
 
-  - name: Process images, fix orientation, build WebP thumbs, and generate media/photos.json
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      REPROCESS_AI: ${{ inputs.reprocess_ai || 'false' }}
-      REGENERATE_THUMBS: ${{ inputs.regenerate_thumbs || 'false' }}
-    run: |
-      python3 - << 'EOF'
-      import base64
-      import io
-      import json
-      import math
-      import os
-      import time
-      from datetime import datetime
-      from pathlib import Path
+      - name: Process images, fix orientation, build WebP thumbs, and generate media/photos.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REPROCESS_AI: ${{ inputs.reprocess_ai || 'false' }}
+          REGENERATE_THUMBS: ${{ inputs.regenerate_thumbs || 'false' }}
+        run: |
+          python3 - << 'EOF'
+          import base64
+          import io
+          import json
+          import math
+          import os
+          import time
+          from datetime import datetime
+          from pathlib import Path
 
-      import pillow_heif
-      import requests
-      from PIL import Image, ImageFilter, ImageOps
+          import pillow_heif
+          import requests
+          from PIL import Image, ImageFilter, ImageOps
 
-      pillow_heif.register_heif_opener()
+          pillow_heif.register_heif_opener()
 
-      MEDIA_DIR = Path("media")
-      THUMBS_DIR = MEDIA_DIR / "thumbs"
-      MANIFEST_PATH = MEDIA_DIR / "photos.json"
-      IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
-      CONVERT_EXTS = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".webp"}
-      MAX_EDGE_PX = 2000
-      THUMB_MAX_EDGE_PX = 800
-      THUMB_WEBP_QUALITY = 84
-      THUMB_SHARPEN = ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=3)
-      GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-      REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
-      REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
+          MEDIA_DIR = Path("media")
+          THUMBS_DIR = MEDIA_DIR / "thumbs"
+          MANIFEST_PATH = MEDIA_DIR / "photos.json"
+          IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+          CONVERT_EXTS = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".webp"}
+          MAX_EDGE_PX = 2000
+          THUMB_MAX_EDGE_PX = 800
+          THUMB_WEBP_QUALITY = 84
+          THUMB_SHARPEN = ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=3)
+          GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+          REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
+          REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
 
-      # Normalize common AI synonyms so the filter bar stays cohesive
-      CATEGORY_ALIASES = {
-          "frisbee": "Ultimate Frisbee",
-          "ultimate": "Ultimate Frisbee",
-          "ultimate frisbee": "Ultimate Frisbee",
-          "disc": "Ultimate Frisbee",
-          "concert": "Music",
-          "concerts": "Music",
-          "live music": "Music",
-          "music": "Music",
-          "festival": "Music",
-          "biking": "City & Biking",
-          "cycling": "City & Biking",
-          "bike": "City & Biking",
-          "city": "City & Biking",
-          "city & biking": "City & Biking",
-          "urban": "City & Biking",
-          "travel": "Travel",
-          "adventure": "Travel",
-          "hiking": "Travel",
-          "nature": "Travel",
-          "landscape": "Travel",
-          "outdoors": "Outdoors",
-          "friends": "Friends",
-          "social": "Friends",
-          "food": "Food",
-          "food & drink": "Food",
-          "sports": "Sports",
-          "pets": "Pets",
-          "animals": "Pets",
-          "everyday": "Everyday",
-          "other": "Other",
-      }
-
-      MEDIA_DIR.mkdir(exist_ok=True)
-      THUMBS_DIR.mkdir(exist_ok=True)
-
-      def normalize_category(raw_cat):
-          cleaned = " ".join(str(raw_cat or "").strip().split())
-          if not cleaned:
-              return "Other"
-          low = cleaned.lower()
-          if low in CATEGORY_ALIASES:
-              return CATEGORY_ALIASES[low]
-          # Keep concise custom categories cleanly title-cased
-          words = cleaned.split()
-          if len(words) > 3:
-              cleaned = " ".join(words[:3])
-          return cleaned.title()
-
-      def to_float(v):
-          if isinstance(v, tuple) and len(v) == 2:
-              return float(v[0]) / float(v[1]) if v[1] else 0.0
-          return float(v)
-
-      def dms_to_decimal(dms, ref):
-          try:
-              deg = to_float(dms[0])
-              mins = to_float(dms[1])
-              secs = to_float(dms[2])
-              val = deg + (mins / 60.0) + (secs / 3600.0)
-              if math.isnan(val) or math.isinf(val):
-                  return None
-              ref_str = (
-                  ref.decode("utf-8", errors="ignore").strip().upper()
-                  if isinstance(ref, bytes)
-                  else str(ref).strip().upper()
-              )
-              if ref_str in ("S", "W"):
-                  val = -val
-              return round(val, 6)
-          except Exception:
-              return None
-
-      def read_exif_metadata(img):
-          """Extract GPS coordinates, capture date, and EXIF orientation from an open PIL image."""
-          lat = lng = date_iso = date_label = None
-          orientation = 1
-          try:
-              exif = img.getexif()
-              if not exif:
-                  return None, None, None, None, 1
-
-              orientation = int(exif.get(274, 1) or 1)
-
-              exif_ifd = exif.get_ifd(0x8769) or {}
-              raw_date = (
-                  exif_ifd.get(36867)  # DateTimeOriginal
-                  or exif_ifd.get(36868)  # DateTimeDigitized
-                  or exif.get(306)  # DateTime
-              )
-              if isinstance(raw_date, str) and len(raw_date) >= 10:
-                  try:
-                      dt = datetime.strptime(raw_date[:10], "%Y:%m:%d")
-                      date_iso = dt.strftime("%Y-%m-%d")
-                      date_label = dt.strftime("%b %Y")
-                  except ValueError:
-                      pass
-
-              gps = exif.get_ifd(0x8825) or {}
-              if 1 in gps and 2 in gps and 3 in gps and 4 in gps:
-                  lat = dms_to_decimal(gps[2], gps[1])
-                  lng = dms_to_decimal(gps[4], gps[3])
-          except Exception as e:
-              print(f"EXIF parse warning: {e}")
-          return lat, lng, date_iso, date_label, orientation
-
-      def reset_exif_orientation(img):
-          """Return EXIF bytes with Orientation tag reset to 1 so upright pixels are never double-rotated."""
-          try:
-              exif = img.getexif()
-              if exif:
-                  exif[274] = 1
-                  return exif.tobytes()
-          except Exception:
-              pass
-          return img.info.get("exif")
-
-      def ensure_thumbnail(src_path, force=False):
-          """Generate a crisp, Retina-ready 800px WebP preview in media/thumbs/."""
-          thumb_path = THUMBS_DIR / f"{src_path.stem}.webp"
-          try:
-              if (
-                  not force
-                  and thumb_path.exists()
-                  and thumb_path.stat().st_mtime >= src_path.stat().st_mtime
-              ):
-                  return f"media/thumbs/{thumb_path.name}"
-
-              with Image.open(src_path) as img:
-                  transposed = ImageOps.exif_transpose(img)
-                  if transposed.mode in ("RGBA", "LA"):
-                      bg = Image.new("RGB", transposed.size, (15, 23, 42))
-                      bg.paste(transposed, mask=transposed.split()[-1])
-                      rgb = bg
-                  else:
-                      rgb = transposed.convert("RGB")
-
-                  was_downscaled = max(rgb.width, rgb.height) > THUMB_MAX_EDGE_PX
-                  if was_downscaled:
-                      rgb.thumbnail(
-                          (THUMB_MAX_EDGE_PX, THUMB_MAX_EDGE_PX),
-                          Image.Resampling.LANCZOS,
-                      )
-                      rgb = rgb.filter(THUMB_SHARPEN)
-
-                  tmp = thumb_path.with_name(f"{thumb_path.stem}.tmp.webp")
-                  rgb.save(
-                      tmp,
-                      "WEBP",
-                      quality=THUMB_WEBP_QUALITY,
-                      method=6,
-                  )
-                  tmp.replace(thumb_path)
-              print(f"Generated preview {thumb_path.name}")
-              return f"media/thumbs/{thumb_path.name}"
-          except Exception as e:
-              print(f"Thumbnail warning for {src_path.name}: {e}")
-              return f"media/{src_path.name}"
-
-      # 1. Convert HEIC (including misnamed .jpg), bake upright rotation, cap max edge, and generate WebP thumbs
-      exif_cache = {}
-      for path in sorted(MEDIA_DIR.iterdir()):
-          if not path.is_file() or path.name.startswith("."):
-              continue
-          if path.suffix.lower() not in CONVERT_EXTS:
-              continue
-          try:
-              with Image.open(path) as img:
-                  lat, lng, date_iso, date_label, orientation = read_exif_metadata(img)
-                  fmt = (img.format or "").upper()
-                  is_heif = fmt in {"HEIF", "HEIC"} or path.suffix.lower() in {".heic", ".heif"}
-                  needs_rotate = orientation not in (1, 0)
-                  needs_resize = max(img.size) > MAX_EDGE_PX
-
-                  out = path.with_suffix(".jpg") if is_heif else path
-
-                  if is_heif or needs_rotate or needs_resize:
-                      exif_bytes = reset_exif_orientation(img)
-                      upright = ImageOps.exif_transpose(img)
-                      if max(upright.size) > MAX_EDGE_PX:
-                          upright.thumbnail((MAX_EDGE_PX, MAX_EDGE_PX), Image.Resampling.LANCZOS)
-
-                      ext = out.suffix.lower()
-                      tmp = out.with_name(f"{out.stem}.tmp{ext}")
-                      if ext in {".jpg", ".jpeg"}:
-                          rgb = upright.convert("RGB")
-                          save_kwargs = {"quality": 86, "optimize": True, "progressive": True}
-                          if exif_bytes:
-                              save_kwargs["exif"] = exif_bytes
-                          rgb.save(tmp, "JPEG", **save_kwargs)
-                      elif ext == ".png":
-                          upright.save(tmp, "PNG", optimize=True)
-                      else:
-                          upright.save(tmp, "WEBP", quality=86, method=6)
-
-                      tmp.replace(out)
-                      if path != out and path.exists():
-                          path.unlink()
-                      final_w, final_h = upright.size
-                      print(f"Processed {path.name} -> {out.name} ({final_w}x{final_h})")
-                  else:
-                      final_w, final_h = img.size
-
-                  thumb_rel = ensure_thumbnail(
-                      out,
-                      force=(REGENERATE_THUMBS or is_heif or needs_rotate or needs_resize),
-                  )
-
-                  exif_cache[f"media/{out.name}"] = {
-                      "lat": lat,
-                      "lng": lng,
-                      "dateIso": date_iso,
-                      "date": date_label,
-                      "width": final_w,
-                      "height": final_h,
-                      "thumb": thumb_rel,
-                  }
-          except Exception as e:
-              print(f"Processing warning for {path.name}: {e}")
-
-      # 2. Load existing photos.json to preserve manual edits and previous AI captions
-      existing_by_src = {}
-      if MANIFEST_PATH.exists():
-          try:
-              raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-              items = raw if isinstance(raw, list) else raw.get("photos", [])
-              for item in items:
-                  if isinstance(item, dict) and item.get("src"):
-                      existing_by_src[item["src"]] = item
-          except Exception as e:
-              print(f"Could not parse existing photos.json: {e}")
-
-      geo_cache = {}
-      last_geo_call = 0.0
-
-      def reverse_geocode(lat, lng):
-          global last_geo_call
-          key = (round(lat, 2), round(lng, 2))
-          if key in geo_cache:
-              return geo_cache[key]
-
-          wait = 1.15 - (time.time() - last_geo_call)
-          if wait > 0:
-              time.sleep(wait)
-
-          location = f"{lat:.2f}, {lng:.2f}"
-          try:
-              resp = requests.get(
-                  "https://nominatim.openstreetmap.org/reverse",
-                  params={
-                      "lat": lat,
-                      "lon": lng,
-                      "format": "jsonv2",
-                      "zoom": 10,
-                      "accept-language": "en",
-                  },
-                  headers={"User-Agent": "RoanRiordanPortfolioGallery/1.0 (roanjriordan@gmail.com)"},
-                  timeout=15,
-              )
-              last_geo_call = time.time()
-              if resp.ok:
-                  addr = resp.json().get("address", {})
-                  place = (
-                      addr.get("city")
-                      or addr.get("town")
-                      or addr.get("village")
-                      or addr.get("municipality")
-                      or addr.get("county")
-                      or addr.get("state")
-                      or ""
-                  )
-                  country = addr.get("country", "")
-                  cc = addr.get("country_code", "").upper()
-                  iso_state = addr.get("ISO3166-2-lvl4", "")
-                  if cc == "US" and place:
-                      state_abbr = iso_state.split("-")[-1] if "-" in iso_state else addr.get("state", "")
-                      location = f"{place}, {state_abbr}".strip(", ")
-                  elif place and country:
-                      location = f"{place}, {country}"
-                  elif country:
-                      location = country
-          except Exception as e:
-              print(f"Geocode warning for {key}: {e}")
-
-          geo_cache[key] = location
-          return location
-
-      def caption_with_gemini(img_path, location, date_label):
-          if not GEMINI_KEY:
-              return None
-
-          with Image.open(img_path) as img:
-              img = ImageOps.exif_transpose(img).convert("RGB")
-              img.thumbnail((1024, 1024))
-              buf = io.BytesIO()
-              img.save(buf, format="JPEG", quality=78)
-              b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-
-          prompt = (
-              "You are tagging and captioning a personal portfolio gallery photo.\n"
-              f"Known location: {location or 'Unknown'}\n"
-              f"Known date: {date_label or 'Unknown'}\n\n"
-              "Choose the BEST, most specific category using these strict priority rules:\n"
-              "1. 'Ultimate Frisbee': PRIORITY RULE — If anyone is wearing an ultimate frisbee jersey, numbered athletic jersey, pinnie, cleats, athletic shorts on grass/turf fields, holding a disc, or posing in a team/tournament huddle or sideline (EVEN if the photo was taken while traveling to an away tournament), ALWAYS categorize it as 'Ultimate Frisbee', NOT 'Travel'.\n"
-              "2. 'Music': Concerts, live bands, festival stages, crowds at shows, guitars/instruments, vinyl records, or music venues.\n"
-              "3. 'City & Biking': Bicycles, cycling rides, bike lanes, city streets, urban skylines, or city architecture.\n"
-              "4. 'Travel': Scenic mountains, volcanoes, lakes, beaches, hikes, landmarks, international trips, or vacation viewpoints (when NOT wearing a jersey or at a concert).\n"
-              "5. Dynamic category: If none of the four above clearly fit, invent ONE clean, natural 1-2 word category that genuinely describes the photo (for example: 'Friends', 'Food', 'Outdoors', 'Sports', 'Pets', or 'Everyday'). Avoid vague labels like 'Other' unless nothing else makes sense.\n\n"
-              "Return ONLY a JSON object with keys:\n"
-              '- "title": short evocative title (2-5 words, no quotes)\n'
-              '- "caption": one natural, grounded sentence (max 16 words) describing what is visible\n'
-              '- "category": the chosen category string'
-          )
-
-          url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
-          payload = {
-              "contents": [{
-                  "parts": [
-                      {"text": prompt},
-                      {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
-                  ]
-              }],
-              "generationConfig": {"responseMimeType": "application/json"},
+          # Normalize common AI synonyms so the filter bar stays cohesive
+          CATEGORY_ALIASES = {
+              "frisbee": "Ultimate Frisbee",
+              "ultimate": "Ultimate Frisbee",
+              "ultimate frisbee": "Ultimate Frisbee",
+              "disc": "Ultimate Frisbee",
+              "concert": "Music",
+              "concerts": "Music",
+              "live music": "Music",
+              "music": "Music",
+              "festival": "Music",
+              "biking": "City & Biking",
+              "cycling": "City & Biking",
+              "bike": "City & Biking",
+              "city": "City & Biking",
+              "city & biking": "City & Biking",
+              "urban": "City & Biking",
+              "travel": "Travel",
+              "adventure": "Travel",
+              "hiking": "Travel",
+              "nature": "Travel",
+              "landscape": "Travel",
+              "outdoors": "Outdoors",
+              "friends": "Friends",
+              "social": "Friends",
+              "food": "Food",
+              "food & drink": "Food",
+              "sports": "Sports",
+              "pets": "Pets",
+              "animals": "Pets",
+              "everyday": "Everyday",
+              "other": "Other",
           }
 
-          for attempt in range(3):
+          MEDIA_DIR.mkdir(exist_ok=True)
+          THUMBS_DIR.mkdir(exist_ok=True)
+
+          def normalize_category(raw_cat):
+              cleaned = " ".join(str(raw_cat or "").strip().split())
+              if not cleaned:
+                  return "Other"
+              low = cleaned.lower()
+              if low in CATEGORY_ALIASES:
+                  return CATEGORY_ALIASES[low]
+              # Keep concise custom categories cleanly title-cased
+              words = cleaned.split()
+              if len(words) > 3:
+                  cleaned = " ".join(words[:3])
+              return cleaned.title()
+
+          def to_float(v):
+              if isinstance(v, tuple) and len(v) == 2:
+                  return float(v[0]) / float(v[1]) if v[1] else 0.0
+              return float(v)
+
+          def dms_to_decimal(dms, ref):
               try:
-                  time.sleep(1.5)
-                  resp = requests.post(
-                      url,
-                      headers={
-                          "Content-Type": "application/json",
-                          "x-goog-api-key": GEMINI_KEY,
-                      },
-                      json=payload,
-                      timeout=45,
-                  )
-                  if resp.status_code == 429:
-                      time.sleep(10 * (attempt + 1))
-                      continue
-                  if not resp.ok:
-                      print(f"Gemini error ({resp.status_code}) on {img_path.name}: {resp.text[:200]}")
+                  deg = to_float(dms[0])
+                  mins = to_float(dms[1])
+                  secs = to_float(dms[2])
+                  val = deg + (mins / 60.0) + (secs / 3600.0)
+                  if math.isnan(val) or math.isinf(val):
                       return None
-                  text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                  data = json.loads(text)
-                  return {
-                      "title": str(data.get("title", "")).strip(),
-                      "caption": str(data.get("caption", "")).strip(),
-                      "category": normalize_category(data.get("category", "")),
-                  }
-              except Exception as e:
-                  print(f"Gemini warning on {img_path.name} (attempt {attempt + 1}): {e}")
-                  time.sleep(3)
-          return None
+                  ref_str = (
+                      ref.decode("utf-8", errors="ignore").strip().upper()
+                      if isinstance(ref, bytes)
+                      else str(ref).strip().upper()
+                  )
+                  if ref_str in ("S", "W"):
+                      val = -val
+                  return round(val, 6)
+              except Exception:
+                  return None
 
-      # 3. Build manifest for every image in media/
-      photos = []
-      for path in sorted(MEDIA_DIR.iterdir()):
-          if not path.is_file() or path.name.startswith(".") or path.suffix.lower() not in IMAGE_EXTS:
-              continue
-
-          src = f"media/{path.name}"
-          prev = existing_by_src.get(src, {})
-          meta = exif_cache.get(src, {})
-
-          lat = meta.get("lat")
-          lng = meta.get("lng")
-          date_iso = meta.get("dateIso")
-          date_label = meta.get("date")
-          width = meta.get("width")
-          height = meta.get("height")
-
-          if not width or not height:
+          def read_exif_metadata(img):
+              """Extract GPS coordinates, capture date, and EXIF orientation from an open PIL image."""
+              lat = lng = date_iso = date_label = None
+              orientation = 1
               try:
-                  with Image.open(path) as img:
-                      width, height = img.size
+                  exif = img.getexif()
+                  if not exif:
+                      return None, None, None, None, 1
+
+                  orientation = int(exif.get(274, 1) or 1)
+
+                  exif_ifd = exif.get_ifd(0x8769) or {}
+                  raw_date = (
+                      exif_ifd.get(36867)  # DateTimeOriginal
+                      or exif_ifd.get(36868)  # DateTimeDigitized
+                      or exif.get(306)  # DateTime
+                  )
+                  if isinstance(raw_date, str) and len(raw_date) >= 10:
+                      try:
+                          dt = datetime.strptime(raw_date[:10], "%Y:%m:%d")
+                          date_iso = dt.strftime("%Y-%m-%d")
+                          date_label = dt.strftime("%b %Y")
+                      except ValueError:
+                          pass
+
+                  gps = exif.get_ifd(0x8825) or {}
+                  if 1 in gps and 2 in gps and 3 in gps and 4 in gps:
+                      lat = dms_to_decimal(gps[2], gps[1])
+                      lng = dms_to_decimal(gps[4], gps[3])
+              except Exception as e:
+                  print(f"EXIF parse warning: {e}")
+              return lat, lng, date_iso, date_label, orientation
+
+          def reset_exif_orientation(img):
+              """Return EXIF bytes with Orientation tag reset to 1 so upright pixels are never double-rotated."""
+              try:
+                  exif = img.getexif()
+                  if exif:
+                      exif[274] = 1
+                      return exif.tobytes()
               except Exception:
                   pass
+              return img.info.get("exif")
 
-          if lat is None and prev.get("lat") is not None:
-              lat, lng = prev.get("lat"), prev.get("lng")
-          if not date_iso and prev.get("dateIso"):
-              date_iso = prev.get("dateIso")
-          if not date_label and prev.get("date"):
-              date_label = prev.get("date")
+          def ensure_thumbnail(src_path, force=False):
+              """Generate a crisp, Retina-ready 800px WebP preview in media/thumbs/."""
+              thumb_path = THUMBS_DIR / f"{src_path.stem}.webp"
+              try:
+                  if (
+                      not force
+                      and thumb_path.exists()
+                      and thumb_path.stat().st_mtime >= src_path.stat().st_mtime
+                  ):
+                      return f"media/thumbs/{thumb_path.name}"
 
-          location = prev.get("location") or ""
-          if not location and lat is not None and lng is not None:
-              location = reverse_geocode(lat, lng)
+                  with Image.open(src_path) as img:
+                      transposed = ImageOps.exif_transpose(img)
+                      if transposed.mode in ("RGBA", "LA"):
+                          bg = Image.new("RGB", transposed.size, (15, 23, 42))
+                          bg.paste(transposed, mask=transposed.split()[-1])
+                          rgb = bg
+                      else:
+                          rgb = transposed.convert("RGB")
 
-          title = prev.get("title") or ""
-          caption = prev.get("caption") or ""
-          category = prev.get("category") or ""
-          caption_source = prev.get("captionSource") or ""
+                      was_downscaled = max(rgb.width, rgb.height) > THUMB_MAX_EDGE_PX
+                      if was_downscaled:
+                          rgb.thumbnail(
+                              (THUMB_MAX_EDGE_PX, THUMB_MAX_EDGE_PX),
+                              Image.Resampling.LANCZOS,
+                          )
+                          rgb = rgb.filter(THUMB_SHARPEN)
 
-          should_run_ai = (
-              bool(GEMINI_KEY)
-              and caption_source != "manual"
-              and (REPROCESS_AI or caption_source != "ai")
-          )
-          if should_run_ai:
-              ai = caption_with_gemini(path, location, date_label)
-              if ai:
-                  title = ai["title"] or title
-                  caption = ai["caption"] or caption
-                  category = ai["category"]
-                  caption_source = "ai"
+                      tmp = thumb_path.with_name(f"{thumb_path.stem}.tmp.webp")
+                      rgb.save(
+                          tmp,
+                          "WEBP",
+                          quality=THUMB_WEBP_QUALITY,
+                          method=6,
+                      )
+                      tmp.replace(thumb_path)
+                  print(f"Generated preview {thumb_path.name}")
+                  return f"media/thumbs/{thumb_path.name}"
+              except Exception as e:
+                  print(f"Thumbnail warning for {src_path.name}: {e}")
+                  return f"media/{src_path.name}"
 
-          if not title:
-              title = location if location else path.stem.replace("_", " ")
-          if not category:
-              low_name = path.name.lower()
-              if "hoh" in low_name or "frisbee" in low_name or "ult" in low_name:
-                  category = "Ultimate Frisbee"
-              elif "concert" in low_name or "music" in low_name or "band" in low_name:
-                  category = "Music"
-              elif location:
-                  category = "Travel"
+          # 1. Convert HEIC (including misnamed .jpg), bake upright rotation, cap max edge, and generate WebP thumbs
+          exif_cache = {}
+          for path in sorted(MEDIA_DIR.iterdir()):
+              if not path.is_file() or path.name.startswith("."):
+                  continue
+              if path.suffix.lower() not in CONVERT_EXTS:
+                  continue
+              try:
+                  with Image.open(path) as img:
+                      lat, lng, date_iso, date_label, orientation = read_exif_metadata(img)
+                      fmt = (img.format or "").upper()
+                      is_heif = fmt in {"HEIF", "HEIC"} or path.suffix.lower() in {".heic", ".heif"}
+                      needs_rotate = orientation not in (1, 0)
+                      needs_resize = max(img.size) > MAX_EDGE_PX
+
+                      out = path.with_suffix(".jpg") if is_heif else path
+
+                      if is_heif or needs_rotate or needs_resize:
+                          exif_bytes = reset_exif_orientation(img)
+                          upright = ImageOps.exif_transpose(img)
+                          if max(upright.size) > MAX_EDGE_PX:
+                              upright.thumbnail((MAX_EDGE_PX, MAX_EDGE_PX), Image.Resampling.LANCZOS)
+
+                          ext = out.suffix.lower()
+                          tmp = out.with_name(f"{out.stem}.tmp{ext}")
+                          if ext in {".jpg", ".jpeg"}:
+                              rgb = upright.convert("RGB")
+                              save_kwargs = {"quality": 86, "optimize": True, "progressive": True}
+                              if exif_bytes:
+                                  save_kwargs["exif"] = exif_bytes
+                              rgb.save(tmp, "JPEG", **save_kwargs)
+                          elif ext == ".png":
+                              upright.save(tmp, "PNG", optimize=True)
+                          else:
+                              upright.save(tmp, "WEBP", quality=86, method=6)
+
+                          tmp.replace(out)
+                          if path != out and path.exists():
+                              path.unlink()
+                          final_w, final_h = upright.size
+                          print(f"Processed {path.name} -> {out.name} ({final_w}x{final_h})")
+                      else:
+                          final_w, final_h = img.size
+
+                      thumb_rel = ensure_thumbnail(
+                          out,
+                          force=(REGENERATE_THUMBS or is_heif or needs_rotate or needs_resize),
+                      )
+
+                      exif_cache[f"media/{out.name}"] = {
+                          "lat": lat,
+                          "lng": lng,
+                          "dateIso": date_iso,
+                          "date": date_label,
+                          "width": final_w,
+                          "height": final_h,
+                          "thumb": thumb_rel,
+                      }
+              except Exception as e:
+                  print(f"Processing warning for {path.name}: {e}")
+
+          # 2. Load existing photos.json to preserve manual edits and previous AI captions
+          existing_by_src = {}
+          if MANIFEST_PATH.exists():
+              try:
+                  raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+                  items = raw if isinstance(raw, list) else raw.get("photos", [])
+                  for item in items:
+                      if isinstance(item, dict) and item.get("src"):
+                          existing_by_src[item["src"]] = item
+              except Exception as e:
+                  print(f"Could not parse existing photos.json: {e}")
+
+          geo_cache = {}
+          last_geo_call = 0.0
+
+          def reverse_geocode(lat, lng):
+              global last_geo_call
+              key = (round(lat, 2), round(lng, 2))
+              if key in geo_cache:
+                  return geo_cache[key]
+
+              wait = 1.15 - (time.time() - last_geo_call)
+              if wait > 0:
+                  time.sleep(wait)
+
+              location = f"{lat:.2f}, {lng:.2f}"
+              try:
+                  resp = requests.get(
+                      "https://nominatim.openstreetmap.org/reverse",
+                      params={
+                          "lat": lat,
+                          "lon": lng,
+                          "format": "jsonv2",
+                          "zoom": 10,
+                          "accept-language": "en",
+                      },
+                      headers={"User-Agent": "RoanRiordanPortfolioGallery/1.0 (roanjriordan@gmail.com)"},
+                      timeout=15,
+                  )
+                  last_geo_call = time.time()
+                  if resp.ok:
+                      addr = resp.json().get("address", {})
+                      place = (
+                          addr.get("city")
+                          or addr.get("town")
+                          or addr.get("village")
+                          or addr.get("municipality")
+                          or addr.get("county")
+                          or addr.get("state")
+                          or ""
+                      )
+                      country = addr.get("country", "")
+                      cc = addr.get("country_code", "").upper()
+                      iso_state = addr.get("ISO3166-2-lvl4", "")
+                      if cc == "US" and place:
+                          state_abbr = iso_state.split("-")[-1] if "-" in iso_state else addr.get("state", "")
+                          location = f"{place}, {state_abbr}".strip(", ")
+                      elif place and country:
+                          location = f"{place}, {country}"
+                      elif country:
+                          location = country
+              except Exception as e:
+                  print(f"Geocode warning for {key}: {e}")
+
+              geo_cache[key] = location
+              return location
+
+          def caption_with_gemini(img_path, location, date_label):
+              if not GEMINI_KEY:
+                  return None
+
+              with Image.open(img_path) as img:
+                  img = ImageOps.exif_transpose(img).convert("RGB")
+                  img.thumbnail((1024, 1024))
+                  buf = io.BytesIO()
+                  img.save(buf, format="JPEG", quality=78)
+                  b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+              prompt = (
+                  "You are tagging and captioning a personal portfolio gallery photo.\n"
+                  f"Known location: {location or 'Unknown'}\n"
+                  f"Known date: {date_label or 'Unknown'}\n\n"
+                  "Choose the BEST, most specific category using these strict priority rules:\n"
+                  "1. 'Ultimate Frisbee': PRIORITY RULE — If anyone is wearing an ultimate frisbee jersey, numbered athletic jersey, pinnie, cleats, athletic shorts on grass/turf fields, holding a disc, or posing in a team/tournament huddle or sideline (EVEN if the photo was taken while traveling to an away tournament), ALWAYS categorize it as 'Ultimate Frisbee', NOT 'Travel'.\n"
+                  "2. 'Music': Concerts, live bands, festival stages, crowds at shows, guitars/instruments, vinyl records, or music venues.\n"
+                  "3. 'City & Biking': Bicycles, cycling rides, bike lanes, city streets, urban skylines, or city architecture.\n"
+                  "4. 'Travel': Scenic mountains, volcanoes, lakes, beaches, hikes, landmarks, international trips, or vacation viewpoints (when NOT wearing a jersey or at a concert).\n"
+                  "5. Dynamic category: If none of the four above clearly fit, invent ONE clean, natural 1-2 word category that genuinely describes the photo (for example: 'Friends', 'Food', 'Outdoors', 'Sports', 'Pets', or 'Everyday'). Avoid vague labels like 'Other' unless nothing else makes sense.\n\n"
+                  "Return ONLY a JSON object with keys:\n"
+                  '- "title": short evocative title (2-5 words, no quotes)\n'
+                  '- "caption": one natural, grounded sentence (max 16 words) describing what is visible\n'
+                  '- "category": the chosen category string'
+              )
+
+              url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+              payload = {
+                  "contents": [{
+                      "parts": [
+                          {"text": prompt},
+                          {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                      ]
+                  }],
+                  "generationConfig": {"responseMimeType": "application/json"},
+              }
+
+              for attempt in range(3):
+                  try:
+                      time.sleep(1.5)
+                      resp = requests.post(
+                          url,
+                          headers={
+                              "Content-Type": "application/json",
+                              "x-goog-api-key": GEMINI_KEY,
+                          },
+                          json=payload,
+                          timeout=45,
+                      )
+                      if resp.status_code == 429:
+                          time.sleep(10 * (attempt + 1))
+                          continue
+                      if not resp.ok:
+                          print(f"Gemini error ({resp.status_code}) on {img_path.name}: {resp.text[:200]}")
+                          return None
+                      text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                      data = json.loads(text)
+                      return {
+                          "title": str(data.get("title", "")).strip(),
+                          "caption": str(data.get("caption", "")).strip(),
+                          "category": normalize_category(data.get("category", "")),
+                      }
+                  except Exception as e:
+                      print(f"Gemini warning on {img_path.name} (attempt {attempt + 1}): {e}")
+                      time.sleep(3)
+              return None
+
+          # 3. Build manifest for every image in media/
+          photos = []
+          for path in sorted(MEDIA_DIR.iterdir()):
+              if not path.is_file() or path.name.startswith(".") or path.suffix.lower() not in IMAGE_EXTS:
+                  continue
+
+              src = f"media/{path.name}"
+              prev = existing_by_src.get(src, {})
+              meta = exif_cache.get(src, {})
+
+              lat = meta.get("lat")
+              lng = meta.get("lng")
+              date_iso = meta.get("dateIso")
+              date_label = meta.get("date")
+              width = meta.get("width")
+              height = meta.get("height")
+
+              if not width or not height:
+                  try:
+                      with Image.open(path) as img:
+                          width, height = img.size
+                  except Exception:
+                      pass
+
+              if lat is None and prev.get("lat") is not None:
+                  lat, lng = prev.get("lat"), prev.get("lng")
+              if not date_iso and prev.get("dateIso"):
+                  date_iso = prev.get("dateIso")
+              if not date_label and prev.get("date"):
+                  date_label = prev.get("date")
+
+              location = prev.get("location") or ""
+              if not location and lat is not None and lng is not None:
+                  location = reverse_geocode(lat, lng)
+
+              title = prev.get("title") or ""
+              caption = prev.get("caption") or ""
+              category = prev.get("category") or ""
+              caption_source = prev.get("captionSource") or ""
+
+              should_run_ai = (
+                  bool(GEMINI_KEY)
+                  and caption_source != "manual"
+                  and (REPROCESS_AI or caption_source != "ai")
+              )
+              if should_run_ai:
+                  ai = caption_with_gemini(path, location, date_label)
+                  if ai:
+                      title = ai["title"] or title
+                      caption = ai["caption"] or caption
+                      category = ai["category"]
+                      caption_source = "ai"
+
+              if not title:
+                  title = location if location else path.stem.replace("_", " ")
+              if not category:
+                  low_name = path.name.lower()
+                  if "hoh" in low_name or "frisbee" in low_name or "ult" in low_name:
+                      category = "Ultimate Frisbee"
+                  elif "concert" in low_name or "music" in low_name or "band" in low_name:
+                      category = "Music"
+                  elif location:
+                      category = "Travel"
+                  else:
+                      category = "Other"
               else:
-                  category = "Other"
-          else:
-              category = normalize_category(category)
+                  category = normalize_category(category)
 
-          aspect_ratio = round(width / height, 4) if (width and height) else None
-          thumb_src = meta.get("thumb") or ensure_thumbnail(path, force=REGENERATE_THUMBS)
+              aspect_ratio = round(width / height, 4) if (width and height) else None
+              thumb_src = meta.get("thumb") or ensure_thumbnail(path, force=REGENERATE_THUMBS)
 
-          photos.append({
-              "id": path.stem,
-              "src": src,
-              "thumb": thumb_src,
-              "filename": path.name,
-              "title": title,
-              "caption": caption,
-              "category": category,
-              "location": location,
-              "date": date_label or "",
-              "dateIso": date_iso or "",
-              "lat": lat,
-              "lng": lng,
-              "width": width,
-              "height": height,
-              "aspectRatio": aspect_ratio,
-              "captionSource": caption_source or "exif",
-          })
+              photos.append({
+                  "id": path.stem,
+                  "src": src,
+                  "thumb": thumb_src,
+                  "filename": path.name,
+                  "title": title,
+                  "caption": caption,
+                  "category": category,
+                  "location": location,
+                  "date": date_label or "",
+                  "dateIso": date_iso or "",
+                  "lat": lat,
+                  "lng": lng,
+                  "width": width,
+                  "height": height,
+                  "aspectRatio": aspect_ratio,
+                  "captionSource": caption_source or "exif",
+              })
 
-      # Remove orphaned thumbnails for photos no longer in media/
-      valid_thumb_names = {
-          Path(p["thumb"]).name
-          for p in photos
-          if p.get("thumb", "").startswith("media/thumbs/")
-      }
-      for stale in THUMBS_DIR.iterdir():
-          if stale.is_file() and stale.name not in valid_thumb_names:
-              stale.unlink()
-              print(f"Removed orphaned preview {stale.name}")
+          # Remove orphaned thumbnails for photos no longer in media/
+          valid_thumb_names = {
+              Path(p["thumb"]).name
+              for p in photos
+              if p.get("thumb", "").startswith("media/thumbs/")
+          }
+          for stale in THUMBS_DIR.iterdir():
+              if stale.is_file() and stale.name not in valid_thumb_names:
+                  stale.unlink()
+                  print(f"Removed orphaned preview {stale.name}")
 
-      # Sort newest dated photos first, then undated photos alphabetically
-      dated = sorted([p for p in photos if p["dateIso"]], key=lambda p: p["dateIso"], reverse=True)
-      undated = sorted([p for p in photos if not p["dateIso"]], key=lambda p: p["src"])
-      photos = dated + undated
+          # Sort newest dated photos first, then undated photos alphabetically
+          dated = sorted([p for p in photos if p["dateIso"]], key=lambda p: p["dateIso"], reverse=True)
+          undated = sorted([p for p in photos if not p["dateIso"]], key=lambda p: p["src"])
+          photos = dated + undated
 
-      MANIFEST_PATH.write_text(json.dumps(photos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-      print(f"Wrote {len(photos)} photos to {MANIFEST_PATH}")
-      EOF
+          MANIFEST_PATH.write_text(json.dumps(photos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Wrote {len(photos)} photos to {MANIFEST_PATH}")
+          EOF
 
-  - name: Commit updated media, WebP previews, and photos.json
-    run: |
-      git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      git add media/
-      if ! git diff --cached --quiet; then
-        git commit -m "Process media, build WebP previews, and update photos.json"
-        git push
-      fi
-```
+      - name: Commit updated media, WebP previews, and photos.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/
+          if ! git diff --cached --quiet; then
+            git commit -m "Process media, build WebP previews, and update photos.json"
+            git push
+          fi
