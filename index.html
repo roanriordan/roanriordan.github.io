@@ -390,10 +390,8 @@
     }
 
     .hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
-      gap: 44px;
-      align-items: center;
+      display: block;
+      max-width: 740px;
     }
 
     .status-badge {
@@ -678,6 +676,68 @@
       border-color: var(--accent-border);
       background: var(--accent-soft);
       color: var(--accent);
+    }
+
+    /* ==========================================================================
+       6B. INTERESTS SECTION
+       ========================================================================== */
+    .interests-section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .interest-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+
+    .interest-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+    }
+
+    .interest-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .interest-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .interest-title {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .interest-text {
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.62;
     }
 
     /* ==========================================================================
@@ -1553,6 +1613,10 @@
         display: inline-flex;
       }
 
+      .interests-grid {
+        grid-template-columns: 1fr;
+      }
+
       .wrapped-stats {
         grid-template-columns: 1fr;
       }
@@ -1583,6 +1647,7 @@
       .mobile-drawer,
       .hero-actions,
       .resume-actions,
+      .interests-section,
       .music-section,
       #photos,
       .site-footer,
@@ -1626,6 +1691,7 @@
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#about" class="nav-link">About</a>
         <a href="#resume" class="nav-link">Resume</a>
+        <a href="#interests" class="nav-link">Interests</a>
         <a href="#music" class="nav-link">Music</a>
         <a href="#photos" class="nav-link">Photos</a>
       </nav>
@@ -1663,6 +1729,7 @@
   <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobile navigation">
     <a href="#about" class="nav-link">About</a>
     <a href="#resume" class="nav-link">Resume</a>
+    <a href="#interests" class="nav-link">Interests</a>
     <a href="#music" class="nav-link">Music</a>
     <a href="#photos" class="nav-link">Photos</a>
   </nav>
@@ -1688,16 +1755,7 @@
           </p>
 
           <div class="hero-actions">
-            <a href="Roan_Riordan_Resume.pdf" download class="btn btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Download Resume</span>
-            </a>
-
-            <a href="https://www.linkedin.com/in/roan-riordan" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+            <a href="https://www.linkedin.com/in/roan-riordan" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
               </svg>
@@ -1720,6 +1778,31 @@
                 </svg>
               </button>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         RESUME SECTION
+         ====================================================================== -->
+    <section id="resume" class="resume-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Curriculum Vitae</span>
+            <h2 class="section-title">Experience &amp; Education</h2>
+            <p class="section-subtitle">Clinical engineering, hospital biomedical technology operations, and community medical equipment refurbishment.</p>
+          </div>
+          <div class="resume-actions">
+            <a href="Roan_Riordan_Resume.pdf" download class="btn btn-primary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download PDF</span>
+            </a>
           </div>
         </div>
 
@@ -1892,6 +1975,84 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         INTERESTS SECTION
+         ====================================================================== -->
+    <section id="interests" class="interests-section">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Outside the Hospital</span>
+            <h2 class="section-title">Interests</h2>
+            <p class="section-subtitle">A few of the things I spend my weekends and free time on when I’m off the clock.</p>
+          </div>
+        </div>
+
+        <div class="interests-grid">
+          <article class="interest-card">
+            <div class="interest-header">
+              <span class="interest-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <ellipse cx="12" cy="12" rx="10" ry="4.5"></ellipse>
+                  <ellipse cx="12" cy="12" rx="5.5" ry="2"></ellipse>
+                </svg>
+              </span>
+              <h3 class="interest-title">Ultimate Frisbee</h3>
+            </div>
+            <p class="interest-text">
+              Ultimate has been a huge part of my life for years—from early-morning weekend tournaments and long road trips with teammates to pickup games whenever the weather cooperates. I love the mix of competitiveness, self-officiating, and the community around the sport.
+            </p>
+          </article>
+
+          <article class="interest-card">
+            <div class="interest-header">
+              <span class="interest-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                  <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                  <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+                </svg>
+              </span>
+              <h3 class="interest-title">Biking &amp; Exploring Cities</h3>
+            </div>
+            <p class="interest-text">
+              Getting around on two wheels is still my favorite way to learn a new city. Whether I’m commuting around Boston, riding trails along the river, or wandering through new neighborhoods without a strict route, biking makes a city feel much smaller and easier to connect with.
+            </p>
+          </article>
+
+          <article class="interest-card">
+            <div class="interest-header">
+              <span class="interest-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 17l6-10 4 6 3-4 5 8H3z"></path>
+                </svg>
+              </span>
+              <h3 class="interest-title">Travel &amp; Getting Outdoors</h3>
+            </div>
+            <p class="interest-text">
+              Whenever I get the chance to take a longer trip, I try to spend most of it outside—hiking mountain trails, checking out lakes and viewpoints, and seeing places completely different from home. Most of the pins on the map below come from those trips.
+            </p>
+          </article>
+
+          <article class="interest-card">
+            <div class="interest-header">
+              <span class="interest-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M9 18V5l12-2v13"></path>
+                  <circle cx="6" cy="18" r="3"></circle>
+                  <circle cx="18" cy="16" r="3"></circle>
+                </svg>
+              </span>
+              <h3 class="interest-title">Live Music</h3>
+            </div>
+            <p class="interest-text">
+              I’m almost always listening to something, especially indie country, folk, and Americana. Nothing beats catching a favorite artist live with friends—you can see a snapshot of what’s been on heavy rotation in my music section right below.
+            </p>
+          </article>
         </div>
       </div>
     </section>
@@ -2391,10 +2552,12 @@
         /* ====================================================================
            LEAFLET MAP WITH CARTO TILES & CLASSIC TEARDROP PINS
            ==================================================================== */
+        var CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
+
         function getTileURL(theme) {
           return theme === 'dark'
-            ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
+            ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=' + CARTO_API_KEY
+            : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + CARTO_API_KEY;
         }
 
         function initMap() {
@@ -2410,7 +2573,6 @@
           var theme = document.documentElement.getAttribute('data-theme') || 'light';
           tileLayer = L.tileLayer(getTileURL(theme), {
             attribution: '&copy; OpenStreetMap &copy; CARTO',
-            subdomains: 'abcd',
             maxZoom: 19
           }).addTo(map);
 
