@@ -1,0 +1,327 @@
+name: Process Media & Build Gallery
+
+on:
+  push:
+    paths:
+      - 'media/**'
+      - '!media/photos.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-gallery:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: pip install pillow pillow-heif requests
+
+      - name: Convert HEIC and generate media/photos.json
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 - << 'EOF'
+          import base64
+          import io
+          import json
+          import math
+          import os
+          import time
+          from datetime import datetime
+          from pathlib import Path
+
+          import pillow_heif
+          import requests
+          from PIL import Image, ImageOps
+
+          pillow_heif.register_heif_opener()
+
+          MEDIA_DIR = Path("media")
+          MANIFEST_PATH = MEDIA_DIR / "photos.json"
+          IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+          VALID_CATEGORIES = {"Travel", "Ultimate Frisbee", "City & Biking", "Other"}
+          GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+
+          MEDIA_DIR.mkdir(exist_ok=True)
+
+          # 1. Convert any newly uploaded HEIC/HEIF files to JPG
+          for path in sorted(MEDIA_DIR.iterdir()):
+              if path.is_file() and path.suffix.lower() in {".heic", ".heif"}:
+                  out = path.with_suffix(".jpg")
+                  with Image.open(path) as img:
+                      img = ImageOps.exif_transpose(img)
+                      exif = img.info.get("exif")
+                      rgb = img.convert("RGB")
+                      save_kwargs = {"quality": 85, "optimize": True}
+                      if exif:
+                          save_kwargs["exif"] = exif
+                      rgb.save(out, "JPEG", **save_kwargs)
+                  path.unlink()
+                  print(f"Converted {path.name} -> {out.name}")
+
+          # 2. Load existing photos.json to preserve manual edits and previous AI captions
+          existing_by_src = {}
+          if MANIFEST_PATH.exists():
+              try:
+                  raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+                  items = raw if isinstance(raw, list) else raw.get("photos", [])
+                  for item in items:
+                      if isinstance(item, dict) and item.get("src"):
+                          existing_by_src[item["src"]] = item
+              except Exception as e:
+                  print(f"Could not parse existing photos.json: {e}")
+
+          def dms_to_decimal(dms, ref):
+              try:
+                  deg = float(dms[0])
+                  mins = float(dms[1])
+                  secs = float(dms[2])
+                  val = deg + (mins / 60.0) + (secs / 3600.0)
+                  if math.isnan(val) or math.isinf(val):
+                      return None
+                  if ref in ("S", "W"):
+                      val = -val
+                  return round(val, 6)
+              except Exception:
+                  return None
+
+          def extract_exif(img_path):
+              lat = lng = date_iso = date_label = None
+              try:
+                  with Image.open(img_path) as img:
+                      exif = img.getexif()
+                      if not exif:
+                          return None, None, None, None
+
+                      # Date
+                      exif_ifd = exif.get_ifd(0x8769) or {}
+                      raw_date = (
+                          exif_ifd.get(36867)  # DateTimeOriginal
+                          or exif_ifd.get(36868)  # DateTimeDigitized
+                          or exif.get(306)  # DateTime
+                      )
+                      if isinstance(raw_date, str) and len(raw_date) >= 10:
+                          try:
+                              dt = datetime.strptime(raw_date[:10], "%Y:%m:%d")
+                              date_iso = dt.strftime("%Y-%m-%d")
+                              date_label = dt.strftime("%b %Y")
+                          except ValueError:
+                              pass
+
+                      # GPS
+                      gps = exif.get_ifd(0x8825) or {}
+                      if 1 in gps and 2 in gps and 3 in gps and 4 in gps:
+                          lat = dms_to_decimal(gps[2], gps[1])
+                          lng = dms_to_decimal(gps[4], gps[3])
+              except Exception as e:
+                  print(f"EXIF read warning for {img_path.name}: {e}")
+              return lat, lng, date_iso, date_label
+
+          geo_cache = {}
+          last_geo_call = 0.0
+
+          def reverse_geocode(lat, lng):
+              global last_geo_call
+              key = (round(lat, 2), round(lng, 2))
+              if key in geo_cache:
+                  return geo_cache[key]
+
+              wait = 1.15 - (time.time() - last_geo_call)
+              if wait > 0:
+                  time.sleep(wait)
+
+              location = f"{lat:.2f}, {lng:.2f}"
+              try:
+                  resp = requests.get(
+                      "https://nominatim.openstreetmap.org/reverse",
+                      params={
+                          "lat": lat,
+                          "lon": lng,
+                          "format": "jsonv2",
+                          "zoom": 10,
+                          "accept-language": "en",
+                      },
+                      headers={"User-Agent": "RoanRiordanPortfolioGallery/1.0 (roanjriordan@gmail.com)"},
+                      timeout=15,
+                  )
+                  last_geo_call = time.time()
+                  if resp.ok:
+                      addr = resp.json().get("address", {})
+                      place = (
+                          addr.get("city")
+                          or addr.get("town")
+                          or addr.get("village")
+                          or addr.get("municipality")
+                          or addr.get("county")
+                          or addr.get("state")
+                          or ""
+                      )
+                      country = addr.get("country", "")
+                      cc = addr.get("country_code", "").upper()
+                      iso_state = addr.get("ISO3166-2-lvl4", "")
+                      if cc == "US" and place:
+                          state_abbr = iso_state.split("-")[-1] if "-" in iso_state else addr.get("state", "")
+                          location = f"{place}, {state_abbr}".strip(", ")
+                      elif place and country:
+                          location = f"{place}, {country}"
+                      elif country:
+                          location = country
+              except Exception as e:
+                  print(f"Geocode warning for {key}: {e}")
+
+              geo_cache[key] = location
+              return location
+
+          def caption_with_gemini(img_path, location, date_label):
+              if not GEMINI_KEY:
+                  return None
+
+              with Image.open(img_path) as img:
+                  img = ImageOps.exif_transpose(img).convert("RGB")
+                  img.thumbnail((1024, 1024))
+                  buf = io.BytesIO()
+                  img.save(buf, format="JPEG", quality=75)
+                  b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+              prompt = (
+                  "You are writing concise gallery metadata for a personal portfolio photo.\n"
+                  f"Known location: {location or 'Unknown'}\n"
+                  f"Known date: {date_label or 'Unknown'}\n"
+                  "Return ONLY a JSON object with keys:\n"
+                  '- "title": short evocative title (2-5 words, no quotes)\n'
+                  '- "caption": one natural, grounded sentence (max 16 words) describing what is visible\n'
+                  '- "category": strictly one of "Travel", "Ultimate Frisbee", "City & Biking", or "Other"'
+              )
+
+              url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+              payload = {
+                  "contents": [{
+                      "parts": [
+                          {"text": prompt},
+                          {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
+                      ]
+                  }],
+                  "generationConfig": {"responseMimeType": "application/json"},
+              }
+
+              for attempt in range(3):
+                  try:
+                      time.sleep(1.5)
+                      resp = requests.post(
+                          url,
+                          headers={
+                              "Content-Type": "application/json",
+                              "x-goog-api-key": GEMINI_KEY,
+                          },
+                          json=payload,
+                          timeout=45,
+                      )
+                      if resp.status_code == 429:
+                          time.sleep(10 * (attempt + 1))
+                          continue
+                      if not resp.ok:
+                          print(f"Gemini error ({resp.status_code}) on {img_path.name}: {resp.text[:200]}")
+                          return None
+                      text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                      data = json.loads(text)
+                      cat = data.get("category", "Other")
+                      if cat not in VALID_CATEGORIES:
+                          cat = "Other"
+                      return {
+                          "title": str(data.get("title", "")).strip(),
+                          "caption": str(data.get("caption", "")).strip(),
+                          "category": cat,
+                      }
+                  except Exception as e:
+                      print(f"Gemini warning on {img_path.name} (attempt {attempt + 1}): {e}")
+                      time.sleep(3)
+              return None
+
+          # 3. Build manifest for every image in media/
+          photos = []
+          for idx, path in enumerate(sorted(MEDIA_DIR.iterdir()), start=1):
+              if not path.is_file() or path.name.startswith(".") or path.suffix.lower() not in IMAGE_EXTS:
+                  continue
+
+              src = f"media/{path.name}"
+              prev = existing_by_src.get(src, {})
+
+              lat, lng, date_iso, date_label = extract_exif(path)
+              if lat is None and prev.get("lat") is not None:
+                  lat, lng = prev.get("lat"), prev.get("lng")
+              if not date_iso and prev.get("dateIso"):
+                  date_iso = prev.get("dateIso")
+              if not date_label and prev.get("date"):
+                  date_label = prev.get("date")
+
+              location = prev.get("location") or ""
+              if not location and lat is not None and lng is not None:
+                  location = reverse_geocode(lat, lng)
+
+              title = prev.get("title") or ""
+              caption = prev.get("caption") or ""
+              category = prev.get("category") or ""
+              caption_source = prev.get("captionSource") or ""
+
+              # Run AI captioning if GEMINI_API_KEY is set and not already AI/manually captioned
+              if GEMINI_KEY and caption_source not in {"ai", "manual"}:
+                  ai = caption_with_gemini(path, location, date_label)
+                  if ai:
+                      title = ai["title"] or title
+                      caption = ai["caption"] or caption
+                      category = ai["category"]
+                      caption_source = "ai"
+
+              # Clean fallbacks when running in metadata-only mode
+              if not title:
+                  title = location if location else path.stem.replace("_", " ")
+              if not category or category not in VALID_CATEGORIES:
+                  if "hoh" in path.name.lower() or "frisbee" in path.name.lower():
+                      category = "Ultimate Frisbee"
+                  elif location:
+                      category = "Travel"
+                  else:
+                      category = "Other"
+
+              photos.append({
+                  "id": path.stem,
+                  "src": src,
+                  "title": title,
+                  "caption": caption,
+                  "category": category,
+                  "location": location,
+                  "date": date_label or "",
+                  "dateIso": date_iso or "",
+                  "lat": lat,
+                  "lng": lng,
+                  "captionSource": caption_source or "exif",
+              })
+
+          # Newest dated photos first, then undated photos alphabetically
+          photos.sort(key=lambda p: (p["dateIso"] == "", p["dateIso"]), reverse=False)
+          dated = sorted([p for p in photos if p["dateIso"]], key=lambda p: p["dateIso"], reverse=True)
+          undated = sorted([p for p in photos if not p["dateIso"]], key=lambda p: p["src"])
+          photos = dated + undated
+
+          MANIFEST_PATH.write_text(json.dumps(photos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"Wrote {len(photos)} photos to {MANIFEST_PATH}")
+          EOF
+
+      - name: Commit updated media and photos.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/
+          if ! git diff --cached --quiet; then
+            git commit -m "Process media and update photos.json"
+            git push
+          fi
