@@ -439,10 +439,33 @@
     }
 
     .hero-socials {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .social-pill {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      margin-left: 6px;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .social-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background-color: var(--accent-soft);
     }
 
     /* ==========================================================================
@@ -639,7 +662,7 @@
     /* Technical Skills Grid */
     .skills-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 20px;
     }
 
@@ -1020,6 +1043,20 @@
       background-color: var(--accent-soft);
     }
 
+    .copy-feedback {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity var(--transition);
+      pointer-events: none;
+    }
+
+    .copy-feedback.visible {
+      opacity: 1;
+    }
+
     .footer-bottom {
       margin-top: 36px;
       padding-top: 24px;
@@ -1064,12 +1101,6 @@
       .skills-grid,
       .interests-grid {
         grid-template-columns: 1fr;
-      }
-
-      .hero-socials {
-        margin-left: 0;
-        width: 100%;
-        margin-top: 4px;
       }
 
       /* Always show subtle caption on touch devices */
@@ -1235,60 +1266,47 @@
         <div class="hero-content">
           <div class="location-badge">
             <span class="location-dot" aria-hidden="true"></span>
-            <span>Boston / Cambridge, MA</span>
+            <span>Cambridge / Boston, MA</span>
           </div>
 
           <h1 class="hero-title">Roan Riordan</h1>
-          <p class="hero-subtitle">Clinical Engineering Graduate Intern &amp; Biomedical Engineer</p>
+          <p class="hero-subtitle">Clinical Engineering Graduate Intern at Mass General Brigham &middot; M.Eng Candidate in Biomedical Engineering at UConn</p>
 
           <p class="hero-bio">
-            I am a biomedical engineer focused on hospital technology management, medical device connectivity, and clinical systems integration. Currently, I support clinical operations and medical device integration initiatives across Massachusetts General Hospital and Brigham and Women's Hospital at Mass General Brigham while pursuing my graduate degree in Biomedical Engineering (Clinical Engineering track) at the University of Connecticut.
+            Working at the intersection of biomedical engineering, hospital clinical operations, and medical device integration across Massachusetts General Hospital and Brigham and Women's Hospital. Currently pursuing an M.Eng in Biomedical Engineering through UConn's Clinical Engineering Internship Program after earning my B.S. in Biomedical Engineering from The George Washington University.
           </p>
 
           <div class="hero-actions">
             <a href="#resume" class="btn btn-primary">View Resume</a>
-            <a href="#photos" class="btn btn-secondary">Photo Gallery</a>
+          </div>
 
-            <!-- UPDATE LINKS: Replace placeholder URLs and email with your real profiles -->
-            <div class="hero-socials">
-              <a
-                href="https://linkedin.com/in/your-profile"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="icon-btn"
-                aria-label="LinkedIn Profile"
-                title="LinkedIn"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                  <rect x="2" y="9" width="4" height="12"></rect>
-                  <circle cx="4" cy="4" r="2"></circle>
-                </svg>
-              </a>
-              <a
-                href="https://github.com/your-username"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="icon-btn"
-                aria-label="GitHub Profile"
-                title="GitHub"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-                </svg>
-              </a>
-              <a
-                href="mailto:roan@example.com"
-                class="icon-btn"
-                aria-label="Send Email"
-                title="Email"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-              </a>
-            </div>
+          <!-- Compact social & contact row -->
+          <div class="hero-socials">
+            <a href="mailto:roanjriordan@gmail.com" class="social-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+              <span>roanjriordan@gmail.com</span>
+            </a>
+            <button type="button" class="social-pill copy-email-btn" data-feedback="heroCopyFeedback" aria-label="Copy email address to clipboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <span>Copy Email</span>
+            </button>
+            <span id="heroCopyFeedback" class="copy-feedback" role="status" aria-live="polite">Copied!</span>
+
+            <!-- UPDATE LINKS: Replace placeholder LinkedIn URL with your real profile -->
+            <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="social-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                <rect x="2" y="9" width="4" height="12"></rect>
+                <circle cx="4" cy="4" r="2"></circle>
+              </svg>
+              <span>LinkedIn</span>
+            </a>
           </div>
         </div>
       </div>
@@ -1304,10 +1322,9 @@
             <span class="section-eyebrow">Curriculum Vitae</span>
             <h2 class="section-title">Resume</h2>
           </div>
-
           <div class="resume-actions">
-            <!-- UPLOAD NOTE: Place your resume.pdf file in the root of your GitHub Pages repo -->
-            <a href="resume.pdf" download class="btn btn-primary">
+            <!-- UPLOAD NOTE: Place your Roan_Riordan_Resume.pdf file in the root of your GitHub Pages repo -->
+            <a href="Roan_Riordan_Resume.pdf" download="Roan_Riordan_Resume.pdf" class="btn btn-secondary">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                 <polyline points="7 10 12 15 17 10"></polyline>
@@ -1315,14 +1332,26 @@
               </svg>
               <span>Download PDF</span>
             </a>
-            <button type="button" class="btn btn-secondary" onclick="window.print()" title="Print-friendly resume view">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-              <span>Print</span>
-            </button>
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="resume-block">
+          <h3 class="subsection-title">Education</h3>
+          <div class="edu-grid">
+            <article class="card">
+              <h4 class="edu-degree">M.Eng in Biomedical Engineering (Clinical Engineering Track)</h4>
+              <p class="edu-school">University of Connecticut (UConn)</p>
+              <p class="edu-meta">Aug 2026 &ndash; May 2028 (Expected)</p>
+              <p class="edu-notes">Clinical Engineering Internship Program (Online Graduate Coursework).</p>
+            </article>
+
+            <article class="card">
+              <h4 class="edu-degree">B.S. in Biomedical Engineering</h4>
+              <p class="edu-school">The George Washington University</p>
+              <p class="edu-meta">May 2026 &bull; Washington, D.C.</p>
+              <p class="edu-notes">Electrical Engineering electives including electronics design.</p>
+            </article>
           </div>
         </div>
 
@@ -1336,17 +1365,17 @@
               <span class="timeline-dot" aria-hidden="true"></span>
               <div class="card">
                 <div class="exp-header">
-                  <h4 class="exp-role">Clinical Engineering Intern (Graduate)</h4>
+                  <h4 class="exp-role">Clinical Engineering Graduate Intern</h4>
                   <span class="exp-date">Aug 2026 &ndash; Present</span>
                 </div>
                 <div class="exp-org">
-                  <span>Mass General Brigham (MGH &amp; BWH)</span>
+                  <span>Mass General Brigham</span>
                   <span class="exp-location">&bull; Boston, MA</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Support clinical operations, equipment lifecycle replacements, and medical device integration initiatives across Massachusetts General Hospital and Brigham and Women's Hospital.</li>
-                  <li>Analyze CMMS data, collaborate with clinical staff on hardware setups, and assist with biomedical equipment requisitions and workflow optimization.</li>
-                  <li>Work with clinical connectivity systems including GE CARESCAPE patient monitors, GE Gateway, Capsule SmartLinx, Ensemble, and Epic EHR.</li>
+                  <li>Support clinical operations and medical device integration across Massachusetts General Hospital and Brigham and Women's Hospital.</li>
+                  <li>Lead equipment lifecycle replacements, analyze CMMS fleet data, and coordinate equipment requisitions and purchase orders.</li>
+                  <li>Collaborate with clinical staff on patient monitoring hardware setups and medical device integration workflows (HL7, FHIR, Epic EHR).</li>
                 </ul>
               </div>
             </article>
@@ -1364,9 +1393,9 @@
                   <span class="exp-location">&bull; Washington, D.C.</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Performed preventive maintenance, troubleshooting, and NFPA 99 electrical safety testing on infusion pumps, blood warmers, EKG machines, and clinical devices.</li>
-                  <li>Managed hospital-wide Real-Time Location System (RTLS) hardware and software tracking and deployed/maintained 400+ temperature monitoring devices.</li>
-                  <li>Collaborated on vacuum and air regulator installations and documented regulatory compliance in the CMMS.</li>
+                  <li>Performed preventive maintenance, troubleshooting, and NFPA 99 electrical safety testing on infusion pumps, blood warmers, and EKG machines.</li>
+                  <li>Managed hospital-wide Real-Time Location System (RTLS) asset tracking hardware and software and maintained CMMS inventory documentation.</li>
+                  <li>Installed and maintained 400+ temperature monitoring devices and assisted with clinical air and vacuum regulator installations.</li>
                 </ul>
               </div>
             </article>
@@ -1376,7 +1405,7 @@
               <span class="timeline-dot" aria-hidden="true"></span>
               <div class="card">
                 <div class="exp-header">
-                  <h4 class="exp-role">Medical Equipment Program Intern (Volunteer)</h4>
+                  <h4 class="exp-role">Medical Equipment Program Intern &amp; Volunteer</h4>
                   <span class="exp-date">May 2025 &ndash; Nov 2025</span>
                 </div>
                 <div class="exp-org">
@@ -1384,8 +1413,8 @@
                   <span class="exp-location">&bull; Washington, D.C.</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Troubleshot, repaired, inspected, and documented donated durable medical equipment including wheelchairs and walkers for community redistribution.</li>
-                  <li>Maintained inventory databases and compiled clinical and community accessibility resource lists.</li>
+                  <li>Troubleshot, repaired, inspected, and documented donated durable medical equipment including wheelchairs and walkers.</li>
+                  <li>Maintained equipment inventory databases and compiled assistive technology resource lists for community recipients.</li>
                 </ul>
               </div>
             </article>
@@ -1393,75 +1422,58 @@
           </div>
         </div>
 
-        <!-- Education -->
+        <!-- Technical Skills -->
         <div class="resume-block">
-          <h3 class="subsection-title">Education</h3>
-          <div class="edu-grid">
-            <article class="card">
-              <h4 class="edu-degree">Graduate Degree in Biomedical Engineering</h4>
-              <p class="edu-school">University of Connecticut (UConn)</p>
-              <p class="edu-meta">2026 &ndash; 2028 (Expected) &bull; Clinical Engineering Track</p>
-              <p class="edu-notes">Clinical Engineering Internship Program (CEIP) fellow combining graduate coursework with hands-on hospital clinical engineering rotations.</p>
-            </article>
-
-            <article class="card">
-              <h4 class="edu-degree">B.S. in Biomedical Engineering</h4>
-              <p class="edu-school">The George Washington University</p>
-              <p class="edu-meta">May 2026 &bull; Washington, D.C.</p>
-              <p class="edu-notes">Completed electrical engineering electives including electronics design, biomedical instrumentation, and systems analysis.</p>
-            </article>
-          </div>
-        </div>
-
-        <!-- Technical Skills & Coursework -->
-        <div class="resume-block">
-          <h3 class="subsection-title">Technical Skills &amp; Coursework</h3>
+          <h3 class="subsection-title">Technical Skills</h3>
           <div class="skills-grid">
 
             <div class="card">
-              <h4 class="skill-category-title">Clinical Connectivity &amp; Standards</h4>
+              <h4 class="skill-category-title">Clinical &amp; Integration Standards</h4>
               <div class="tag-list">
                 <span class="tag">HL7</span>
                 <span class="tag">FHIR</span>
                 <span class="tag">IEEE 11073</span>
-                <span class="tag">NFPA 99</span>
-                <span class="tag">Epic EHR</span>
-                <span class="tag">Capsule SmartLinx</span>
-                <span class="tag">Ensemble</span>
+                <span class="tag">NFPA 99 Electrical Safety Testing</span>
               </div>
             </div>
 
             <div class="card">
-              <h4 class="skill-category-title">Medical Systems &amp; Operations</h4>
+              <h4 class="skill-category-title">Medical Systems &amp; Equipment</h4>
               <div class="tag-list">
-                <span class="tag">GE CARESCAPE (B450/B850)</span>
+                <span class="tag">GE CARESCAPE B450/B850</span>
                 <span class="tag">GE Gateway</span>
                 <span class="tag">Unity ID</span>
+                <span class="tag">Capsule SmartLinx</span>
+                <span class="tag">Ensemble</span>
+                <span class="tag">Epic EHR</span>
                 <span class="tag">CMMS</span>
                 <span class="tag">RTLS</span>
-                <span class="tag">Preventive Maintenance</span>
+                <span class="tag">Digital Voltmeters (DVM)</span>
               </div>
             </div>
 
             <div class="card">
-              <h4 class="skill-category-title">Software &amp; Engineering</h4>
+              <h4 class="skill-category-title">Programming &amp; Analysis</h4>
               <div class="tag-list">
                 <span class="tag">Python</span>
                 <span class="tag">MATLAB</span>
+                <span class="tag">C</span>
                 <span class="tag">Java</span>
                 <span class="tag">Kotlin</span>
-                <span class="tag">C / Monkey C</span>
+                <span class="tag">Monkey C</span>
               </div>
             </div>
 
-            <div class="card">
-              <h4 class="skill-category-title">Continuing Education</h4>
-              <div class="tag-list">
-                <span class="tag">CompTIA A+ Core 1 (LinkedIn Learning)</span>
-                <span class="tag">Biomedical Equipment Maintenance (edX)</span>
-              </div>
-            </div>
+          </div>
+        </div>
 
+        <!-- Certifications -->
+        <div class="resume-block">
+          <h3 class="subsection-title">Certifications</h3>
+          <div class="card">
+            <div class="tag-list">
+              <span class="tag">CompTIA A+ Core 1 &mdash; LinkedIn Learning</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1491,27 +1503,12 @@
             <div>
               <h3 class="interest-title">Ultimate Frisbee</h3>
               <p class="interest-desc">
-                Four years of collegiate competition under USAU rules, plus Boston/Cambridge leagues and beach tournaments.
+                Playing competitive and recreational ultimate frisbee, from four years of college competition (USAU) to local leagues and beach tournaments around Boston and D.C.
               </p>
             </div>
           </article>
 
-          <!-- High-Altitude Backpacking -->
-          <article class="card interest-card">
-            <div class="interest-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8 3l4 8 5-5 5 15H2L8 3z"></path>
-              </svg>
-            </div>
-            <div>
-              <h3 class="interest-title">High-Altitude Backpacking</h3>
-              <p class="interest-desc">
-                Multi-day treks including the Salkantay Trek to Machu Picchu (Peru), Quilotoa Loop (Ecuador), and Acatenango Volcano (Guatemala).
-              </p>
-            </div>
-          </article>
-
-          <!-- Gravel Biking & Running -->
+          <!-- Biking -->
           <article class="card interest-card">
             <div class="interest-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1521,26 +1518,43 @@
               </svg>
             </div>
             <div>
-              <h3 class="interest-title">Gravel Biking &amp; Running</h3>
+              <h3 class="interest-title">Biking</h3>
               <p class="interest-desc">
-                Year-round gravel biking and daily commuting around Cambridge and Boston, paired with regular distance running.
+                Daily bike commuting around Cambridge and Boston, exploring the city on two wheels, and doing hands-on bike maintenance and repairs.
               </p>
             </div>
           </article>
 
-          <!-- Cooking & Sports -->
+          <!-- Travel -->
           <article class="card interest-card">
             <div class="interest-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
-                <path d="M7 2v20"></path>
-                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
               </svg>
             </div>
             <div>
-              <h3 class="interest-title">Cooking &amp; Sports</h3>
+              <h3 class="interest-title">Travel</h3>
               <p class="interest-desc">
-                Home cooking and baking, UConn &amp; GW basketball, college football, NFL (32-team IDP fantasy), and Liverpool FC.
+                Exploring new cities, cultures, and landscapes domestically and internationally&mdash;from trips across Latin America and Europe to rail travel up and down the East Coast.
+              </p>
+            </div>
+          </article>
+
+          <!-- Sports -->
+          <article class="card interest-card">
+            <div class="interest-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M4.93 4.93l14.14 14.14"></path>
+                <path d="M19.07 4.93L4.93 19.07"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="interest-title">Sports</h3>
+              <p class="interest-desc">
+                Following UConn and GW basketball and football.
               </p>
             </div>
           </article>
@@ -1563,9 +1577,9 @@
         <!-- Category Filter Pills -->
         <div class="gallery-filters" role="tablist" aria-label="Filter photos by category">
           <button type="button" class="filter-pill active" data-filter="All" role="tab" aria-selected="true">All</button>
-          <button type="button" class="filter-pill" data-filter="Treks & Travel" role="tab" aria-selected="false">Treks &amp; Travel</button>
-          <button type="button" class="filter-pill" data-filter="Outdoors & Cycling" role="tab" aria-selected="false">Outdoors &amp; Cycling</button>
-          <button type="button" class="filter-pill" data-filter="City & Everyday" role="tab" aria-selected="false">City &amp; Everyday</button>
+          <button type="button" class="filter-pill" data-filter="Travel" role="tab" aria-selected="false">Travel</button>
+          <button type="button" class="filter-pill" data-filter="Ultimate Frisbee" role="tab" aria-selected="false">Ultimate Frisbee</button>
+          <button type="button" class="filter-pill" data-filter="City & Biking" role="tab" aria-selected="false">City &amp; Biking</button>
         </div>
 
         <!-- Responsive Photo Grid (populated by JavaScript) -->
@@ -1582,19 +1596,28 @@
       <div class="footer-inner">
         <div>
           <h2 class="footer-heading">Get in Touch</h2>
-          <p class="footer-sub">Based in Boston / Cambridge, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
+          <p class="footer-sub">Based in Cambridge / Boston, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
         </div>
 
-        <!-- UPDATE LINKS: Replace placeholder email and social URLs below -->
         <div class="footer-links">
-          <a href="mailto:roan@example.com" class="footer-link">
+          <a href="mailto:roanjriordan@gmail.com" class="footer-link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
-            <span>Email</span>
+            <span>roanjriordan@gmail.com</span>
           </a>
-          <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="footer-link">
+          <button type="button" class="footer-link copy-email-btn" data-feedback="copyFeedback" aria-label="Copy email address to clipboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copy Email</span>
+          </button>
+          <span id="copyFeedback" class="copy-feedback" role="status" aria-live="polite">Copied!</span>
+
+          <!-- UPDATE LINKS: Replace placeholder LinkedIn URL with your real profile -->
+          <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="footer-link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
               <rect x="2" y="9" width="4" height="12"></rect>
@@ -1602,18 +1625,12 @@
             </svg>
             <span>LinkedIn</span>
           </a>
-          <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="footer-link">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
-            </svg>
-            <span>GitHub</span>
-          </a>
         </div>
       </div>
 
       <div class="footer-bottom">
-        <span>&copy; 2026 Roan Riordan. All rights reserved.</span>
-        <span>Boston / Cambridge, MA</span>
+        <span>&copy; 2026 Roan Riordan</span>
+        <span>Cambridge / Boston, MA</span>
       </div>
     </div>
   </footer>
@@ -1674,57 +1691,51 @@
     const PHOTOS = [
       {
         src: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80",
-        title: "Salkantay Trek Approach",
+        title: "Andean Mountain Views",
         location: "Cusco Region, Peru",
-        category: "Treks & Travel"
+        category: "Travel"
       },
       {
         src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
-        title: "High-Altitude Alpine Ridge",
-        location: "Andes Mountains",
-        category: "Treks & Travel"
+        title: "Volcano Ridge Sunrise",
+        location: "Antigua, Guatemala",
+        category: "Travel"
       },
       {
         src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80",
-        title: "Crater Lake Overlook",
-        location: "Quilotoa Loop, Ecuador",
-        category: "Treks & Travel"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=1200&q=80",
-        title: "Early Morning Gravel Loop",
-        location: "Greater Boston, MA",
-        category: "Outdoors & Cycling"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&q=80",
-        title: "Trail Run at Sunrise",
-        location: "Middlesex Fells, MA",
-        category: "Outdoors & Cycling"
+        title: "Alpine Lake Overlook",
+        location: "Europe",
+        category: "Travel"
       },
       {
         src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
-        title: "Coastal Beach Tournament",
+        title: "Beach Ultimate Tournament",
         location: "New England Coast",
-        category: "Outdoors & Cycling"
+        category: "Ultimate Frisbee"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1200&q=80",
+        title: "Collegiate Grass Fields",
+        location: "USAU League Play",
+        category: "Ultimate Frisbee"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=1200&q=80",
+        title: "Early Morning Bike Ride",
+        location: "Greater Boston, MA",
+        category: "City & Biking"
       },
       {
         src: "https://images.unsplash.com/photo-1501979376754-2ff867a4f659?auto=format&fit=crop&w=1200&q=80",
         title: "Charles River Skyline",
-        location: "Boston / Cambridge, MA",
-        category: "City & Everyday"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
-        title: "Weekend Sourdough Bake",
-        location: "Cambridge, MA",
-        category: "City & Everyday"
+        location: "Cambridge / Boston, MA",
+        category: "City & Biking"
       },
       {
         src: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
-        title: "Autumn Commute",
+        title: "Autumn Bike Commute",
         location: "Cambridge, MA",
-        category: "City & Everyday"
+        category: "City & Biking"
       }
     ];
 
@@ -1932,6 +1943,49 @@
 
       // Initial render
       renderGallery();
+    })();
+
+    /* ------------------------------------------------------------------------
+       4. COPY EMAIL TO CLIPBOARD
+       ------------------------------------------------------------------------ */
+    (function initCopyEmail() {
+      const copyBtns = document.querySelectorAll('.copy-email-btn');
+      if (!copyBtns.length) return;
+
+      const timers = new WeakMap();
+
+      copyBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const email = 'roanjriordan@gmail.com';
+          const feedbackId = btn.getAttribute('data-feedback');
+          const feedback = feedbackId ? document.getElementById(feedbackId) : null;
+
+          try {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = email;
+            tempInput.setAttribute('readonly', '');
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            if (feedback) {
+              feedback.classList.add('visible');
+              clearTimeout(timers.get(feedback));
+              timers.set(
+                feedback,
+                setTimeout(() => {
+                  feedback.classList.remove('visible');
+                }, 2200)
+              );
+            }
+          } catch (e) {
+            window.location.href = `mailto:${email}`;
+          }
+        });
+      });
     })();
   </script>
 </body>
