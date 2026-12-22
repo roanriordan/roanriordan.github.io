@@ -1098,25 +1098,34 @@
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      background-color: var(--accent);
-      color: #ffffff;
-      font-size: 0.75rem;
+      font-size: 0.9rem;
       line-height: 1;
+      transition: background-color var(--transition);
     }
 
-    [data-theme="dark"] .clear-loc-btn {
-      color: #0b1120;
+    .clear-loc-btn:hover {
+      background-color: var(--accent-border);
     }
 
-    /* Responsive 3-Column Photo Grid */
+    /* Responsive Balanced Masonry Collage */
     .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .masonry-column {
+      flex: 1 1 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
 
     .photo-card {
       position: relative;
+      width: 100%;
       border-radius: var(--radius-md);
       overflow: hidden;
       background-color: var(--bg-surface);
@@ -1143,6 +1152,7 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
+      image-orientation: from-image;
       transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
@@ -1317,6 +1327,7 @@
       max-height: 70vh;
       border-radius: var(--radius-md);
       object-fit: contain;
+      image-orientation: from-image;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       background-color: #111827;
     }
@@ -1475,12 +1486,6 @@
     /* ==========================================================================
        11. RESPONSIVE BREAKPOINTS
        ========================================================================== */
-    @media (max-width: 900px) {
-      .photo-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
     @media (max-width: 768px) {
       section {
         padding: 60px 0;
@@ -1511,10 +1516,6 @@
     }
 
     @media (max-width: 540px) {
-      .photo-grid {
-        grid-template-columns: 1fr;
-      }
-
       #photoMap {
         height: 320px;
       }
@@ -2324,13 +2325,32 @@
           return cleaned || 'Other';
         }
 
-        function getFileName(item) {
-          return item.filename || (item.src || '').split('/').pop() || '';
+        function getColumnCount() {
+          var w = window.innerWidth || 1024;
+          if (w >= 920) return 3;
+          if (w >= 560) return 2;
+          return 1;
         }
 
-        function normalizeCategory(cat) {
-          if (PRIMARY_CATEGORIES.indexOf(cat) !== -1) return cat;
-          return 'Other';
+        function clampAspectRatio(ratio) {
+          if (!Number.isFinite(ratio) || ratio <= 0) return 4 / 3;
+          return Math.max(0.62, Math.min(1.85, ratio));
+        }
+
+        function getItemAspectRatio(item) {
+          if (item._measuredRatio && Number.isFinite(item._measuredRatio)) {
+            return clampAspectRatio(item._measuredRatio);
+          }
+          var w = Number(item.width);
+          var h = Number(item.height);
+          if (Number.isFinite(w) && Number.isFinite(h) && w > 0 && h > 0) {
+            return clampAspectRatio(w / h);
+          }
+          var ar = Number(item.aspectRatio);
+          if (Number.isFinite(ar) && ar > 0) {
+            return clampAspectRatio(ar);
+          }
+          return 4 / 3;
         }
 
         function formatDisplayDate(dateStr) {
@@ -2520,8 +2540,8 @@
 
           if (mapStatusBadge) {
             mapStatusBadge.textContent =
-              mappedCount + ' ' + (mappedCount === 1 ? 'photo' : 'photos') +
-              ' mapped across ' + clusters.length + ' ' + (clusters.length === 1 ? 'location' : 'locations');
+              mappedCount + ' mapped ' + (mappedCount === 1 ? 'photo' : 'photos') +
+              ' · ' + clusters.length + ' ' + (clusters.length === 1 ? 'location' : 'locations');
           }
 
           if (!map || !markerLayerGroup) return;
@@ -2567,7 +2587,7 @@
               '</div>' +
               '<div class="popup-thumbs">' + thumbsHtml + '</div>' +
               '<div class="popup-actions">' +
-              '<button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-cluster-id="' + group.id + '">Filter Grid</button>' +
+              '<button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-cluster-id="' + group.id + '">Filter Collage</button>' +
               '<button type="button" class="popup-btn popup-lightbox-btn" data-photo-id="' + escapeHtml(group.items[0]._id) + '">Open Lightbox</button>' +
               '</div>';
 
@@ -2669,7 +2689,7 @@
           grid.innerHTML = '';
           var empty = document.createElement('div');
           empty.className = 'card';
-          empty.style.gridColumn = '1 / -1';
+          empty.style.width = '100%';
           empty.style.textAlign = 'center';
           empty.style.padding = '40px 24px';
           empty.style.color = 'var(--text-secondary)';
@@ -2679,6 +2699,14 @@
             'Run the <strong>Process Media &amp; Build Gallery</strong> GitHub Action in your repository\'s Actions tab to generate <code class="mono">media/photos.json</code>.' +
             '</p>';
           grid.appendChild(empty);
+        }
+
+        var rebalanceTimer = null;
+        function scheduleRebalance() {
+          clearTimeout(rebalanceTimer);
+          rebalanceTimer = setTimeout(function () {
+            renderGallery();
+          }, 140);
         }
 
         function renderGallery() {
@@ -2699,7 +2727,7 @@
           if (!filteredPhotos.length) {
             var empty = document.createElement('div');
             empty.className = 'card';
-            empty.style.gridColumn = '1 / -1';
+            empty.style.width = '100%';
             empty.style.textAlign = 'center';
             empty.style.color = 'var(--text-muted)';
             empty.textContent = 'No photos match this filter.';
@@ -2707,16 +2735,47 @@
             return;
           }
 
+          var colCount = getColumnCount();
+          var colEls = [];
+          var colHeights = [];
+
+          for (var c = 0; c < colCount; c++) {
+            var col = document.createElement('div');
+            col.className = 'masonry-column';
+            grid.appendChild(col);
+            colEls.push(col);
+            colHeights.push(0);
+          }
+
           filteredPhotos.forEach(function (item, idx) {
+            var ratio = getItemAspectRatio(item);
+            var hasExplicitDims =
+              (Number.isFinite(Number(item.width)) && Number(item.width) > 0 && Number.isFinite(Number(item.height)) && Number(item.height) > 0) ||
+              (Number.isFinite(Number(item.aspectRatio)) && Number(item.aspectRatio) > 0);
+
             var card = document.createElement('button');
             card.type = 'button';
             card.className = 'photo-card';
+            card.style.aspectRatio = ratio.toFixed(4);
             card.setAttribute('aria-label', 'View photo: ' + item.title);
 
             var img = document.createElement('img');
             img.src = item.src;
             img.alt = item.location ? item.title + ' — ' + item.location : item.title;
             img.loading = 'lazy';
+
+            img.onload = function () {
+              if (!hasExplicitDims && !item._measuredRatio && img.naturalWidth > 0 && img.naturalHeight > 0) {
+                var naturalRatio = img.naturalWidth / img.naturalHeight;
+                var clamped = clampAspectRatio(naturalRatio);
+                item._measuredRatio = clamped;
+                card.style.aspectRatio = clamped.toFixed(4);
+                if (Math.abs(clamped - ratio) > 0.08) {
+                  scheduleRebalance();
+                }
+              }
+            };
+
             img.onerror = function () {
               this.onerror = null;
               card.innerHTML = '';
@@ -2737,9 +2796,31 @@
             card.addEventListener('click', function () {
               openLightbox(idx);
             });
-            grid.appendChild(card);
+
+            /* Place card into the shortest column */
+            var shortestIdx = 0;
+            for (var j = 1; j < colCount; j++) {
+              if (colHeights[j] < colHeights[shortestIdx]) {
+                shortestIdx = j;
+              }
+            }
+            colEls[shortestIdx].appendChild(card);
+            colHeights[shortestIdx] += (1 / ratio) + 0.05;
           });
         }
+
+        var resizeTimer = null;
+        var lastColCount = getColumnCount();
+        window.addEventListener('resize', function () {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(function () {
+            var nextColCount = getColumnCount();
+            if (nextColCount !== lastColCount) {
+              lastColCount = nextColCount;
+              renderGallery();
+            }
+          }, 150);
+        });
 
         function updateLightbox() {
           var item = filteredPhotos[currentIndex];
@@ -2874,7 +2955,10 @@
                 date: item.date || '',
                 location: item.location || '',
                 lat: item.lat !== undefined ? item.lat : null,
-                lng: item.lng !== undefined ? item.lng : null
+                lng: item.lng !== undefined ? item.lng : null,
+                width: item.width !== undefined ? item.width : null,
+                height: item.height !== undefined ? item.height : null,
+                aspectRatio: item.aspectRatio !== undefined ? item.aspectRatio : null
               };
             });
 
