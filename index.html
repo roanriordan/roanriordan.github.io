@@ -1,1596 +1,416 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- ... existing code ... -->
   <title>Roan Riordan — Clinical &amp; Biomedical Engineering</title>
-  <meta name="description" content="Personal portfolio and resume of Roan Riordan — Clinical Engineering Graduate Intern at Mass General Brigham and M.Eng. Biomedical Engineering candidate at UConn." />
+  <meta name="description" content="Biomedical engineer in Boston. Photo journal, travels, ultimate frisbee, music, and experience." />
+  <meta name="theme-color" content="#0d9488" />
+  <link rel="canonical" href="https://roanriordan.github.io/" />
+
+  <!-- Open Graph / Link Preview Metadata -->
+  <meta property="og:site_name" content="Roan Riordan" />
+  <meta property="og:url" content="https://roanriordan.github.io/" />
+  <meta property="og:title" content="Roan Riordan" />
+  <meta property="og:description" content="Biomedical engineer in Boston. Photo journal, travels, ultimate frisbee, music, and experience." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://roanriordan.github.io/media/og-preview.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Photograph from Roan Riordan's personal photo journal" />
+
+  <!-- Twitter / X Card Metadata -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Roan Riordan" />
+  <meta name="twitter:description" content="Biomedical engineer in Boston. Photo journal, travels, ultimate frisbee, music, and experience." />
+  <meta name="twitter:image" content="https://roanriordan.github.io/media/og-preview.jpg" />
+
+  <!-- Crisp Inline SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230d9488'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,system-ui,sans-serif' font-weight='800' font-size='32' fill='%23ffffff'%3ER%3C/text%3E%3C/svg%3E" />
 
   <!-- Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-
-  <!-- Leaflet Map CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-
-  <!-- Instant Theme Boot (prevents flash before CSS renders) -->
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('rr-theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', theme);
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
-  </script>
-
-  <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS & THEME SYSTEM
-       ========================================================================== */
-    :root {
-      --bg: #f8fafc;
-      --bg-subtle: #f1f5f9;
-      --surface: #ffffff;
-      --surface-elevated: #ffffff;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-
-      --accent: #0d9488;
-      --accent-hover: #0f766e;
-      --accent-soft: rgba(13, 148, 136, 0.1);
-      --accent-border: rgba(13, 148, 136, 0.25);
-
+<!-- ... existing code ... -->
       --spotify-accent: #1db954;
       --spotify-soft: rgba(29, 185, 84, 0.12);
-      --wrapped-coral: #e15b64;
 
       --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.12);
-
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-full: 999px;
-
-      --nav-height: 68px;
-      --container-max: 1120px;
-      --transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    [data-theme="dark"] {
-      --bg: #0b1120;
-      --bg-subtle: #111a2e;
-      --surface: #131c31;
-      --surface-elevated: #18233d;
-      --border: #23314d;
-      --border-strong: #334566;
-
-      --text: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-
-      --accent: #2dd4bf;
-      --accent-hover: #5eead4;
-      --accent-soft: rgba(45, 212, 191, 0.12);
-      --accent-border: rgba(45, 212, 191, 0.28);
-
+<!-- ... existing code ... -->
       --spotify-accent: #1ed760;
       --spotify-soft: rgba(30, 215, 96, 0.14);
-      --wrapped-coral: #f87171;
 
       --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
-      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.5);
-    }
-
-    /* ==========================================================================
-       2. RESET & BASE STYLES
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: calc(var(--nav-height) + 20px);
-    }
-
+<!-- ... existing code ... -->
     body {
       font-family: var(--font-sans);
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.65;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
-
-    img {
-      max-width: 100%;
-      display: block;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      color: inherit;
-    }
-
-    .container {
-      width: 100%;
-      max-width: var(--container-max);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-
-    section {
-      padding: 84px 0;
-    }
-
-    .section-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 36px;
-    }
-
-    .section-eyebrow {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 500;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-      display: inline-block;
-    }
-
-    .section-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.75rem, 3vw, 2.25rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.18;
-      color: var(--text);
-    }
-
-    .section-subtitle {
-      margin-top: 8px;
-      font-size: 1rem;
-      color: var(--text-secondary);
-      max-width: 620px;
-    }
-
-    /* ==========================================================================
-       3. BUTTONS & PILLS
-       ========================================================================== */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 18px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: transform var(--transition), background-color var(--transition), border-color var(--transition), color var(--transition), box-shadow var(--transition);
-      white-space: nowrap;
-    }
-
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(13, 148, 136, 0.25);
-    }
-
-    [data-theme="dark"] .btn-primary {
-      color: #062825;
-      box-shadow: 0 4px 16px rgba(45, 212, 191, 0.2);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      transform: translateY(-1px);
-    }
-
+<!-- ... existing code ... -->
     .icon-btn {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: var(--radius-sm);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .icon-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .copy-email-btn {
-      position: relative;
-    }
-
-    .copy-toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      background: var(--text);
-      color: var(--bg);
-      padding: 10px 18px;
-      border-radius: var(--radius-full);
-      font-size: 0.85rem;
-      font-weight: 600;
-      box-shadow: var(--shadow-lg);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 3000;
-    }
-
-    .copy-toast.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ==========================================================================
-       4. NAVIGATION BAR
-       ========================================================================== */
-    .site-header {
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      height: var(--nav-height);
-      background: rgba(248, 250, 252, 0.85);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      transition: background-color 0.25s ease, border-color 0.25s ease;
-    }
-
-    [data-theme="dark"] .site-header {
-      background: rgba(11, 17, 32, 0.85);
-    }
-
-    .nav-inner {
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .brand {
-      font-family: var(--font-display);
-      font-weight: 800;
-      font-size: 1.08rem;
-      letter-spacing: -0.02em;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .nav-link {
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: color var(--transition), background-color var(--transition);
-    }
-
+<!-- ... existing code ... -->
     .nav-link:hover {
       color: var(--text);
       background: var(--bg-subtle);
     }
 
-    .nav-actions {
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-link-featured {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    /* Personal-first section ordering (prevent visual flash before DOM sync) */
+    main {
       display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mobile-menu-btn {
-      display: none;
-    }
-
-    .mobile-drawer {
-      display: none;
-      position: fixed;
-      top: var(--nav-height);
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 16px 24px 20px;
-      box-shadow: var(--shadow-lg);
-      z-index: 999;
       flex-direction: column;
-      gap: 6px;
     }
 
-    .mobile-drawer.open {
-      display: flex;
+    main > section:not(#photos):not(#interests):not(#music):not(#resume) {
+      order: 1;
     }
 
-    .mobile-drawer .nav-link {
-      padding: 12px 14px;
-      font-size: 1rem;
+    #photos { order: 2; }
+    #interests { order: 3; }
+    #music { order: 4; }
+    #resume { order: 5; }
+
+    /* Slightly tighter vertical rhythm on secondary sections so Photo Journal leads */
+    #interests,
+    #music {
+      padding-top: clamp(44px, 5.5vw, 68px);
+      padding-bottom: clamp(44px, 5.5vw, 68px);
     }
 
-    /* ==========================================================================
-       5. HERO / ABOUT SECTION
-       ========================================================================== */
-    .hero {
-      padding: 76px 0 68px;
-      border-bottom: 1px solid var(--border);
-      background:
-        radial-gradient(circle at 85% 15%, var(--accent-soft), transparent 44%),
-        var(--bg);
+    #resume {
+      padding-top: clamp(48px, 6vw, 72px);
     }
-
     .hero-grid {
       display: block;
-      max-width: 740px;
+      max-width: 800px;
     }
 
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      border-radius: var(--radius-full);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 20px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 0 var(--accent-border);
-      animation: pulse 2.4s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 var(--accent-border); }
-      70% { box-shadow: 0 0 0 8px rgba(13, 148, 136, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
-    }
-
-    .hero-name {
-      font-family: var(--font-display);
-      font-size: clamp(2.4rem, 5vw, 3.5rem);
-      font-weight: 800;
-      letter-spacing: -0.035em;
-      line-height: 1.08;
-      margin-bottom: 14px;
-    }
-
-    .hero-tagline {
-      font-size: clamp(1.05rem, 2vw, 1.24rem);
-      font-weight: 600;
-      color: var(--accent);
-      margin-bottom: 18px;
-      line-height: 1.45;
-    }
-
-    .hero-bio {
-      font-size: 1rem;
-      color: var(--text-secondary);
-      max-width: 600px;
-      margin-bottom: 28px;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .email-action-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .hero-summary-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 26px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-
-    .summary-item {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .summary-item:last-child {
-      padding-bottom: 0;
-      border-bottom: none;
-    }
-
-    .summary-label {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-muted);
-    }
-
-    .summary-value {
-      font-weight: 700;
-      font-size: 0.98rem;
-      color: var(--text);
-    }
-
-    .summary-sub {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-    }
-
-    /* ==========================================================================
-       6. RESUME SECTION
-       ========================================================================== */
-    .resume-section {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .resume-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-
-    .resume-layout {
+    .hero-grid.has-hero-photo {
       display: grid;
-      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.95fr);
-      gap: 28px;
-      align-items: start;
+      grid-template-columns: minmax(0, 1.32fr) minmax(240px, 0.88fr);
+      gap: clamp(24px, 4vw, 48px);
+      align-items: center;
+      max-width: 100%;
     }
 
-    .resume-col {
-      display: flex;
-      flex-direction: column;
-      gap: 22px;
-    }
-
-    .resume-block-title {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-bottom: 12px;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .card:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-md);
-    }
-
-    .role-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 6px 16px;
-      margin-bottom: 4px;
-    }
-
-    .role-org {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .role-location {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .role-sub {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 4px 12px;
-      margin-bottom: 12px;
-    }
-
-    .role-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-
-    .role-dates {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .role-divider {
-      margin: 18px 0;
-      border: none;
-      border-top: 1px dashed var(--border);
-    }
-
-    .role-bullets {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .role-bullets li {
+    .hero-photo-frame {
       position: relative;
-      padding-left: 16px;
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      line-height: 1.58;
-    }
-
-    .role-bullets li::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0.62em;
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      opacity: 0.8;
-    }
-
-    .edu-item {
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .edu-item:last-child {
-      padding-bottom: 0;
-      margin-bottom: 0;
-      border-bottom: none;
-    }
-
-    .edu-degree {
-      font-size: 0.93rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-top: 2px;
-    }
-
-    .edu-meta {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-top: 4px;
-    }
-
-    .skills-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .skill-tag {
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      font-size: 0.82rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .skill-tag:hover {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    /* ==========================================================================
-       6B. INTERESTS SECTION
-       ========================================================================== */
-    .interests-section {
-      border-bottom: 1px solid var(--border);
-    }
-
-    .interests-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .interest-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
-    }
-
-    .interest-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-border);
-      box-shadow: var(--shadow-md);
-    }
-
-    .interest-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .interest-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: var(--radius-sm);
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .interest-title {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .interest-text {
-      font-size: 0.93rem;
-      color: var(--text-secondary);
-      line-height: 1.62;
-    }
-
-    /* ==========================================================================
-       7. MUSIC / SPOTIFY WRAPPED SECTION
-       ========================================================================== */
-    .music-section {
-      border-bottom: 1px solid var(--border);
-      background:
-        radial-gradient(circle at 12% 18%, var(--spotify-soft), transparent 42%),
-        var(--bg);
-    }
-
-    .wrapped-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 13px;
-      border-radius: var(--radius-full);
-      background: var(--spotify-soft);
-      color: var(--spotify-accent);
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 600;
-      margin-bottom: 10px;
-    }
-
-    .wrapped-stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .wrapped-stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 20px 22px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .wrapped-stat-label {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .wrapped-stat-value {
-      font-family: var(--font-display);
-      font-size: clamp(1.45rem, 2.5vw, 1.85rem);
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      color: var(--text);
-      line-height: 1.15;
-    }
-
-    .wrapped-stat-sub {
-      margin-top: 4px;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
-    }
-
-    .wrapped-lists {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
-    }
-
-    .wrapped-list-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 24px;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .wrapped-list-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 16px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .wrapped-list-title {
-      font-family: var(--font-display);
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .wrapped-list-tag {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .music-rank-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .music-rank-link {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      transition: all var(--transition);
-    }
-
-    .music-rank-link:hover {
-      background: var(--bg-subtle);
-      border-color: var(--border);
-      transform: translateX(2px);
-    }
-
-    .music-rank-num {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      font-weight: 700;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg-subtle);
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .music-rank-item:first-child .music-rank-num {
-      background: var(--spotify-soft);
-      color: var(--spotify-accent);
-    }
-
-    .music-rank-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .music-rank-name {
-      font-weight: 600;
-      font-size: 0.94rem;
-      color: var(--text);
-      white-space: nowrap;
+      border-radius: 18px;
       overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-rank-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .music-rank-ext {
-      color: var(--text-muted);
-      opacity: 0.6;
-      flex-shrink: 0;
-      transition: color var(--transition), opacity var(--transition);
-    }
-
-    .music-rank-link:hover .music-rank-ext {
-      color: var(--spotify-accent);
-      opacity: 1;
-    }
-
-    /* ==========================================================================
-       8. PHOTOS, INTERACTIVE MAP & BALANCED MASONRY COLLAGE
-       ========================================================================== */
-    .map-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      overflow: hidden;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 28px;
-    }
-
-    .map-topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 20px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .map-topbar-title {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-
-    .map-status-pill {
-      font-family: var(--font-mono);
-      font-size: 0.76rem;
-      padding: 5px 11px;
-      border-radius: var(--radius-full);
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-    }
-
-    #photoMap {
-      width: 100%;
-      height: 390px;
-      background: var(--bg-subtle);
-      z-index: 1;
-    }
-
-    .map-regions-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 20px;
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-    }
-
-    .map-regions-bar[hidden] {
-      display: none;
-    }
-
-    .map-regions-label {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      margin-right: 4px;
-    }
-
-    .region-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 12px;
-      border-radius: var(--radius-full);
-      font-size: 0.8rem;
-      font-weight: 500;
-      background: var(--bg-subtle);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      transition: all var(--transition);
-    }
-
-    .region-chip:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .region-chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    [data-theme="dark"] .region-chip.active {
-      color: #062825;
-    }
-
-    .region-chip-count {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      opacity: 0.78;
-    }
-
-    /* Classic Teardrop SVG Pin */
-    .pin-marker-wrap {
-      background: transparent;
-      border: none;
-    }
-
-    .pin-marker {
-      width: 28px;
-      height: 36px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.35));
-      transition: transform 0.18s ease, filter 0.18s ease;
-      transform-origin: bottom center;
-    }
-
-    .pin-marker:hover {
-      transform: scale(1.14) translateY(-2px);
-    }
-
-    .pin-marker.is-active {
-      transform: scale(1.18) translateY(-2px);
-      filter: drop-shadow(0 4px 10px rgba(13, 148, 136, 0.55));
-    }
-
-    /* Leaflet Popup Styling */
-    .leaflet-popup-content-wrapper {
-      background: var(--surface) !important;
-      color: var(--text) !important;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md) !important;
-      box-shadow: var(--shadow-lg) !important;
-      padding: 0 !important;
-      overflow: hidden;
-    }
-
-    .leaflet-popup-content {
-      margin: 0 !important;
-      width: 248px !important;
-      font-family: var(--font-sans) !important;
-    }
-
-    .leaflet-popup-tip {
-      background: var(--surface) !important;
-    }
-
-    .map-popup-body {
-      padding: 14px;
-    }
-
-    .map-popup-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--text);
-      margin-bottom: 2px;
-    }
-
-    .map-popup-meta {
-      font-family: var(--font-mono);
-      font-size: 0.73rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .map-popup-thumbs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .map-popup-thumb-btn {
-      aspect-ratio: 1 / 1;
-      border-radius: 6px;
-      overflow: hidden;
+      aspect-ratio: 4 / 3;
       background: var(--bg-subtle);
       border: 1px solid var(--border);
-      padding: 0;
-    }
-
-    .map-popup-thumb-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      image-orientation: from-image;
-      transition: transform 0.2s ease;
-    }
-
-    .map-popup-thumb-btn:hover img {
-      transform: scale(1.06);
-    }
-
-    .map-popup-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .map-popup-btn {
-      flex: 1;
-      padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: center;
-      background: var(--accent);
-      color: #ffffff;
-      transition: opacity var(--transition);
-    }
-
-    [data-theme="dark"] .map-popup-btn {
-      color: #062825;
-    }
-
-    .map-popup-btn:hover {
-      opacity: 0.9;
-    }
-
-    .map-popup-btn-ghost {
-      background: var(--bg-subtle);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    /* Gallery Controls */
-    .gallery-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .filter-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .filter-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 14px;
-      border-radius: var(--radius-full);
-      font-size: 0.84rem;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      transition: all var(--transition);
-    }
-
-    .filter-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .filter-pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    [data-theme="dark"] .filter-pill.active {
-      color: #062825;
-    }
-
-    .filter-pill-count {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      opacity: 0.8;
-    }
-
-    .active-location-pill {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      border-radius: var(--radius-full);
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
-
-    .active-location-pill.visible {
-      display: inline-flex;
-    }
-
-    .clear-loc-btn {
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 0.8rem;
-      line-height: 1;
-    }
-
-    [data-theme="dark"] .clear-loc-btn {
-      color: #062825;
-    }
-
-    /* Balanced Masonry Collage */
-    .photo-grid {
-      display: flex;
-      align-items: flex-start;
-      gap: 16px;
-      width: 100%;
-    }
-
-    .masonry-col {
-      flex: 1 1 0;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .photo-card {
-      position: relative;
-      width: 100%;
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      box-shadow: var(--shadow-md, 0 12px 30px rgba(15, 23, 42, 0.1));
       cursor: pointer;
-      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.25s ease;
     }
 
-    .photo-card:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-lg);
-      border-color: var(--accent-border);
+    .hero-photo-frame:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
     }
 
-    .photo-card-media {
-      position: relative;
-      width: 100%;
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-
-    .photo-card-media img {
+    .hero-photo-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
       image-orientation: from-image;
       opacity: 0;
-      transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.4s ease, transform 0.5s ease;
     }
 
-    .photo-card-media img.is-loaded {
+    .hero-photo-frame img.is-loaded {
       opacity: 1;
     }
 
-    .photo-card:hover .photo-card-media img {
+    .hero-photo-frame:hover img {
       transform: scale(1.03);
     }
 
-    .photo-card-badge {
+    .hero-photo-tag {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
+      left: 12px;
+      bottom: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
       background: rgba(15, 23, 42, 0.68);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       color: #f8fafc;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      z-index: 2;
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      max-width: calc(100% - 24px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .photo-card-overlay {
+    /* Optional Featured Shots strip (renders when photos have "featured": true) */
+    .featured-strip {
+      margin: 0 0 24px;
+    }
+
+    .featured-strip-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .featured-strip-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .featured-strip-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .featured-shot {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .featured-shot:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .featured-shot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      image-orientation: from-image;
+    }
+
+    .featured-shot-caption {
       position: absolute;
       inset: auto 0 0 0;
-      padding: 36px 14px 14px;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.45) 60%, transparent 100%);
-      color: #ffffff;
-      opacity: 0;
-      transition: opacity var(--transition);
-      pointer-events: none;
-    }
-
-    .photo-card:hover .photo-card-overlay,
-    .photo-card:focus-visible .photo-card-overlay {
-      opacity: 1;
-    }
-
-    .photo-card-title {
-      font-family: var(--font-display);
-      font-size: 0.94rem;
-      font-weight: 700;
-      line-height: 1.25;
-      margin-bottom: 3px;
-    }
-
-    .photo-card-meta {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: rgba(241, 245, 249, 0.85);
-    }
-
-    .media-placeholder {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 20px;
-      text-align: center;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-    }
-
-    .media-placeholder-title {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      word-break: break-all;
-    }
-
-    .media-placeholder-meta {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--text-muted);
-    }
-
-    .gallery-empty-card {
-      width: 100%;
-      padding: 44px 28px;
-      border-radius: var(--radius-lg);
-      border: 1px dashed var(--border-strong);
-      background: var(--surface);
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .gallery-empty-title {
-      font-family: var(--font-display);
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .gallery-empty-text {
-      font-size: 0.92rem;
-      color: var(--text-secondary);
-      max-width: 500px;
-    }
-
-    /* Gallery Expand / Collapse Footer */
-    .gallery-more-wrap {
-      margin-top: 28px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .gallery-more-wrap[hidden] {
-      display: none;
-    }
-
-    .gallery-more-count {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .gallery-more-btn {
-      padding: 11px 22px;
-      border-radius: var(--radius-full);
-    }
-
-    .gallery-more-btn svg {
-      transition: transform var(--transition);
-    }
-
-    .gallery-more-btn.is-expanded svg {
-      transform: rotate(180deg);
-    }
-
-    /* ==========================================================================
-       9. LIGHTBOX MODAL (z-index: 2000)
-       ========================================================================== */
-    .lightbox {
-      position: fixed;
-      inset: 0;
-      z-index: 2000;
-      background: rgba(8, 12, 24, 0.92);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .lightbox.open {
-      display: flex;
-    }
-
-    .lightbox-inner {
-      position: relative;
-      max-width: min(1040px, 100%);
-      max-height: 92vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .lightbox-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      max-height: 74vh;
-    }
-
-    .lightbox-img {
-      max-width: 100%;
-      max-height: 74vh;
-      border-radius: var(--radius-md);
-      object-fit: contain;
-      image-orientation: from-image;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-      background: rgba(15, 23, 42, 0.6);
-    }
-
-    .lightbox-close {
-      position: fixed;
-      top: 18px;
-      right: 20px;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
-      transition: background-color var(--transition);
-      z-index: 2010;
-    }
-
-    .lightbox-close:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
-    .lightbox-nav {
-      position: fixed;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      transition: background-color var(--transition);
-      z-index: 2010;
-    }
-
-    .lightbox-nav:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
-    .lightbox-prev { left: 18px; }
-    .lightbox-next { right: 18px; }
-
-    .lightbox-caption-bar {
-      width: 100%;
-      max-width: 780px;
-      background: rgba(19, 28, 49, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
+      padding: 24px 12px 10px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.78), transparent);
       color: #f8fafc;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .lightbox-title {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .lightbox-desc {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      margin-top: 2px;
-    }
-
-    .lightbox-meta-pills {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: #94a3b8;
-    }
-
-    .lightbox-pill {
-      padding: 3px 9px;
-      border-radius: var(--radius-full);
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-    }
-
-    /* ==========================================================================
-       10. FOOTER
-       ========================================================================== */
-    .site-footer {
-      padding: 40px 0 48px;
+    /* Optional Places Worth Remembering Archive (loads from media/places.json) */
+    .places-archive {
+      margin-top: 36px;
+      padding-top: 28px;
       border-top: 1px solid var(--border);
-      background: var(--surface);
     }
 
-    .footer-inner {
+    .places-archive-header {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 16px;
+      gap: 10px;
+      margin-bottom: 16px;
     }
 
-    .footer-meta {
+    .places-archive-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .places-archive-sub {
       font-size: 0.88rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .place-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .place-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .place-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .place-card-name {
+      font-weight: 650;
+      font-size: 0.96rem;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .place-card-cat {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .place-card-loc {
+      font-size: 0.8rem;
       color: var(--text-muted);
     }
 
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
+    .place-card-note {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0;
     }
 
+    .place-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 0.8rem;
+    }
+
+    .place-card-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    .place-card-link:hover {
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       6. RESUME SECTION
+<!-- ... existing code ... -->
+    .leaflet-popup-tip {
+      background: var(--surface) !important;
+    }
+
+    .leaflet-popup-close-button {
+      color: var(--text-muted) !important;
+      padding: 6px 8px 0 0 !important;
+    }
+
+    .leaflet-popup-close-button:hover {
+      color: var(--text) !important;
+    }
+
+    .leaflet-bar {
+      border: 1px solid var(--border) !important;
+      box-shadow: var(--shadow-sm) !important;
+    }
+
+    .leaflet-bar a {
+      background-color: var(--surface) !important;
+      color: var(--text) !important;
+      border-bottom-color: var(--border) !important;
+    }
+
+    .leaflet-bar a:hover {
+      background-color: var(--bg-subtle) !important;
+      color: var(--accent) !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(248, 250, 252, 0.82) !important;
+      color: var(--text-muted) !important;
+      font-size: 0.68rem !important;
+    }
+
+    [data-theme="dark"] .leaflet-control-attribution {
+      background: rgba(11, 17, 32, 0.82) !important;
+    }
+
+    .leaflet-control-attribution a {
+      color: var(--text-secondary) !important;
+    }
+
+    .map-popup-body {
+<!-- ... existing code ... -->
     /* ==========================================================================
        11. RESPONSIVE BREAKPOINTS
        ========================================================================== */
+    @media (hover: none) {
+      .photo-card-overlay {
+        opacity: 1;
+      }
+    }
+
     @media (max-width: 900px) {
-      .hero-grid,
-      .resume-layout,
+      .hero-grid.has-hero-photo {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .hero-photo-frame {
+        aspect-ratio: 16 / 10;
+        max-width: 560px;
+      }
+
+      .featured-strip-grid {
+        grid-template-columns: 1fr;
+      }
+
       .wrapped-lists {
         grid-template-columns: 1fr;
       }
@@ -1599,797 +419,18 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
-
-    @media (max-width: 768px) {
-      section {
-        padding: 64px 0;
-      }
-
-      .nav-links {
-        display: none;
-      }
-
-      .mobile-menu-btn {
-        display: inline-flex;
-      }
-
-      .interests-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .wrapped-stats {
-        grid-template-columns: 1fr;
-      }
-
-      #photoMap {
-        height: 310px;
-      }
-
-      .photo-card-overlay {
-        opacity: 1;
-      }
-
-      .lightbox-nav {
-        top: auto;
-        bottom: 18px;
-        transform: none;
-      }
-
-      .lightbox-prev { left: 24px; }
-      .lightbox-next { right: 24px; }
-    }
-
-    /* ==========================================================================
-       12. PRINT STYLES (Clean Resume Export)
-       ========================================================================== */
-    @media print {
-      .site-header,
-      .mobile-drawer,
-      .hero-actions,
-      .resume-actions,
-      .interests-section,
-      .music-section,
-      #photos,
-      .site-footer,
-      .lightbox,
-      .copy-toast {
-        display: none !important;
-      }
-
-      body {
-        background: #ffffff !important;
-        color: #0f172a !important;
-      }
-
-      section,
-      .hero {
-        padding: 18px 0 !important;
-        border: none !important;
-      }
-
-      .card,
-      .hero-summary-card {
+<!-- ... existing code ... -->
+      .card {
         box-shadow: none !important;
         border: 1px solid #cbd5e1 !important;
         break-inside: avoid;
       }
     }
-  </style>
-</head>
-<body>
-
-  <!-- ========================================================================
-       NAVIGATION
-       ======================================================================== -->
-  <header class="site-header">
-    <div class="container nav-inner">
-      <a href="#about" class="brand">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>Roan Riordan</span>
-      </a>
-
-      <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#about" class="nav-link">About</a>
-        <a href="#resume" class="nav-link">Resume</a>
-        <a href="#interests" class="nav-link">Interests</a>
-        <a href="#music" class="nav-link">Music</a>
-        <a href="#photos" class="nav-link">Photos</a>
-      </nav>
-
-      <div class="nav-actions">
-        <button id="themeToggle" type="button" class="icon-btn" aria-label="Toggle dark mode" title="Toggle light/dark mode">
-          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
-            <circle cx="12" cy="12" r="5"></circle>
-            <line x1="12" y1="1" x2="12" y2="3"></line>
-            <line x1="12" y1="21" x2="12" y2="23"></line>
-            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-            <line x1="1" y1="12" x2="3" y2="12"></line>
-            <line x1="21" y1="12" x2="23" y2="12"></line>
-            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-          </svg>
-          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-          </svg>
-        </button>
-
-        <button id="mobileMenuBtn" type="button" class="icon-btn mobile-menu-btn" aria-label="Open navigation menu" aria-expanded="false">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="3" y1="6" x2="21" y2="6"></line>
-            <line x1="3" y1="12" x2="21" y2="12"></line>
-            <line x1="3" y1="18" x2="21" y2="18"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Mobile Navigation Drawer -->
-  <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobile navigation">
-    <a href="#about" class="nav-link">About</a>
-    <a href="#resume" class="nav-link">Resume</a>
-    <a href="#interests" class="nav-link">Interests</a>
-    <a href="#music" class="nav-link">Music</a>
-    <a href="#photos" class="nav-link">Photos</a>
-  </nav>
-
-  <main>
-    <!-- ======================================================================
-         HERO / ABOUT SECTION
-         ====================================================================== -->
-    <section id="about" class="hero">
-      <div class="container hero-grid">
-        <div>
-          <div class="status-badge">
-            <span class="pulse-dot" aria-hidden="true"></span>
-            <span>Boston, MA &middot; Clinical Engineering</span>
-          </div>
-
-          <h1 class="hero-name">Roan Riordan</h1>
-          <p class="hero-tagline">
-            Clinical Engineering Graduate Intern at Mass General Brigham &amp; M.Eng. Biomedical Engineering Candidate at UConn.
-          </p>
+<!-- ... existing code ... -->
           <p class="hero-bio">
-            I work at the intersection of hospital medical devices, clinical workflows, and healthcare technology integration—supporting lifecycle replacements, CMMS data analysis, and EHR connectivity so clinicians can focus on patient care. Outside of the hospital, you’ll find me playing ultimate frisbee, exploring cities by bike, traveling, or catching live indie country and folk shows.
+            I’m a biomedical engineer working in clinical engineering in Boston. Outside of work, I’m usually playing ultimate frisbee, exploring cities by bike, traveling somewhere new, or catching live music.
           </p>
-
-          <div class="hero-actions">
-            <a href="https://www.linkedin.com/in/roan-riordan" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"></path>
-              </svg>
-              <span>LinkedIn</span>
-            </a>
-
-            <div class="email-action-group">
-              <a href="mailto:roanjriordan@gmail.com" class="btn btn-secondary">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                  <polyline points="22,6 12,13 2,6"></polyline>
-                </svg>
-                <span>roanjriordan@gmail.com</span>
-              </a>
-
-              <button type="button" class="icon-btn copy-email-btn" data-copy-email="roanjriordan@gmail.com" aria-label="Copy email address" title="Copy email address">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         RESUME SECTION
-         ====================================================================== -->
-    <section id="resume" class="resume-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Curriculum Vitae</span>
-            <h2 class="section-title">Experience &amp; Education</h2>
-            <p class="section-subtitle">Clinical engineering, hospital biomedical technology operations, and community medical equipment refurbishment.</p>
-          </div>
-          <div class="resume-actions">
-            <a href="Roan_Riordan_Resume.pdf" download class="btn btn-primary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Download PDF</span>
-            </a>
-          </div>
-        </div>
-
-        <aside class="hero-summary-card" aria-label="Quick snapshot">
-          <div class="summary-item">
-            <span class="summary-label">Current Role</span>
-            <span class="summary-value">Clinical Engineering Graduate Intern</span>
-            <span class="summary-sub">Mass General Brigham &middot; Boston, MA</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Graduate Study</span>
-            <span class="summary-value">M.Eng. Biomedical Engineering</span>
-            <span class="summary-sub">University of Connecticut &middot; Clinical Engineering</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Undergraduate</span>
-            <span class="summary-value">B.S. Biomedical Engineering</span>
-            <span class="summary-sub">George Washington University &middot; 3.95 GPA</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-label">Focus Areas</span>
-            <span class="summary-value">Device Integration &amp; Lifecycle</span>
-            <span class="summary-sub">CMMS, RTLS, GE Gateway, Capsule &amp; Epic</span>
-          </div>
-        </aside>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         RESUME SECTION
-         ====================================================================== -->
-    <section id="resume" class="resume-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Curriculum Vitae</span>
-            <h2 class="section-title">Experience &amp; Education</h2>
-            <p class="section-subtitle">Clinical engineering, hospital biomedical technology operations, and community medical equipment refurbishment.</p>
-          </div>
-          <div class="resume-actions">
-            <a href="Roan_Riordan_Resume.pdf" download class="btn btn-primary">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span>Download PDF</span>
-            </a>
-            <button type="button" class="btn btn-secondary" onclick="window.print()">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                <rect x="6" y="14" width="12" height="8"></rect>
-              </svg>
-              <span>Print</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="resume-layout">
-          <!-- Left Column: Experience & Community -->
-          <div class="resume-col">
-            <div>
-              <h3 class="resume-block-title">Clinical &amp; Biomedical Experience</h3>
-              <div class="resume-col">
-                <article class="card">
-                  <div class="role-header">
-                    <h4 class="role-org">Mass General Brigham</h4>
-                    <span class="role-location">Boston, MA</span>
-                  </div>
-                  <div class="role-sub">
-                    <span class="role-title">Clinical Engineering Graduate Intern</span>
-                    <span class="role-dates">Aug 2026 &ndash; Present</span>
-                  </div>
-                  <ul class="role-bullets">
-                    <li>Support lifecycle replacement of GE Healthcare MAC 5500HD ECG carts with MAC VU360 models, including technical evaluation, clinical workflow coordination, and deployment planning.</li>
-                    <li>Analyze CMMS repair histories and downtime trends to build data-driven justifications for capital equipment replacements while maintaining accurate maintenance documentation.</li>
-                    <li>Contribute to medical device integration and electronic health record (EHR) workflow initiatives involving GE Gateway, Capsule/SmartLinx, and Epic.</li>
-                  </ul>
-                </article>
-
-                <article class="card">
-                  <div class="role-header">
-                    <h4 class="role-org">MedStar Georgetown University Hospital</h4>
-                    <span class="role-location">Washington, DC</span>
-                  </div>
-                  <div class="role-sub">
-                    <span class="role-title">Biomedical Engineering Technician 1</span>
-                    <span class="role-dates">Mar 2026 &ndash; Aug 2026</span>
-                  </div>
-                  <ul class="role-bullets">
-                    <li>Performed preventive maintenance and performance verification on low- to medium-risk medical equipment, including blood warmers, infusion pumps, and EKG machines, to ensure clinical readiness.</li>
-                    <li>Troubleshot and repaired hardware and software malfunctions across hospital departments, reducing device downtime and supporting uninterrupted patient care.</li>
-                    <li>Managed equipment inventory, service records, and regulatory compliance documentation within the Computerized Maintenance Management System (CMMS).</li>
-                  </ul>
-
-                  <hr class="role-divider" />
-
-                  <div class="role-sub">
-                    <span class="role-title">Support Technician</span>
-                    <span class="role-dates">Dec 2025 &ndash; Mar 2026</span>
-                  </div>
-                  <ul class="role-bullets">
-                    <li>Managed hospital-wide Real-Time Location System (RTLS) hardware and software to track critical medical assets, tag new devices, locate missing equipment, and replace low-battery tags.</li>
-                    <li>Installed and maintained 400 temperature monitoring hardware devices and software across all hospital departments and off-site clinics to uphold patient safety and regulatory compliance.</li>
-                    <li>Responded to incoming clinical work orders and assisted biomedical technicians with unit-level installations, including vacuum and air regulators in newly renovated clinical spaces.</li>
-                  </ul>
-                </article>
-              </div>
-            </div>
-
-            <div>
-              <h3 class="resume-block-title">Community Experience</h3>
-              <article class="card">
-                <div class="role-header">
-                  <h4 class="role-org">DC Shares</h4>
-                  <span class="role-location">Washington, DC</span>
-                </div>
-                <div class="role-sub">
-                  <span class="role-title">Medical Equipment Program Volunteer</span>
-                  <span class="role-dates">May 2025 &ndash; Dec 2025</span>
-                </div>
-                <ul class="role-bullets">
-                  <li>Inspected, repaired, and refurbished donated durable medical equipment (DME), including wheelchairs and walkers, to extend device lifespan and ensure safety prior to client redistribution.</li>
-                  <li>Managed inventory databases tracking assistive device intake, maintenance logs, and client distributions to improve equipment accountability and program documentation.</li>
-                </ul>
-              </article>
-            </div>
-          </div>
-
-          <!-- Right Column: Education & Technical Skills -->
-          <div class="resume-col">
-            <div>
-              <h3 class="resume-block-title">Education</h3>
-              <div class="card">
-                <div class="edu-item">
-                  <div class="role-header">
-                    <h4 class="role-org">University of Connecticut</h4>
-                    <span class="role-dates">Expected May 2028</span>
-                  </div>
-                  <div class="edu-degree">Master of Engineering, Biomedical Engineering</div>
-                  <div class="edu-meta">Concentration: Clinical Engineering &middot; Online / Storrs, CT</div>
-                </div>
-
-                <div class="edu-item">
-                  <div class="role-header">
-                    <h4 class="role-org">The George Washington University</h4>
-                    <span class="role-dates">May 2026</span>
-                  </div>
-                  <div class="edu-degree">Bachelor of Science, Biomedical Engineering</div>
-                  <div class="edu-meta">Undergraduate GPA: 3.95 / 4.00 &middot; Washington, DC</div>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h3 class="resume-block-title">Technical Skills</h3>
-              <div class="card">
-                <div class="skills-wrap">
-                  <span class="skill-tag">Preventive Maintenance</span>
-                  <span class="skill-tag">Performance Verification</span>
-                  <span class="skill-tag">Medical Equipment Troubleshooting</span>
-                  <span class="skill-tag">CMMS</span>
-                  <span class="skill-tag">RTLS</span>
-                  <span class="skill-tag">GE Gateway</span>
-                  <span class="skill-tag">Capsule / SmartLinx</span>
-                  <span class="skill-tag">Epic</span>
-                  <span class="skill-tag">Equipment Lifecycle Management</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         INTERESTS SECTION
-         ====================================================================== -->
-    <section id="interests" class="interests-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Outside the Hospital</span>
-            <h2 class="section-title">Interests</h2>
-            <p class="section-subtitle">A few of the things I spend my weekends and free time on when I’m off the clock.</p>
-          </div>
-        </div>
-
-        <div class="interests-grid">
-          <article class="interest-card">
-            <div class="interest-header">
-              <span class="interest-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <ellipse cx="12" cy="12" rx="10" ry="4.5"></ellipse>
-                  <ellipse cx="12" cy="12" rx="5.5" ry="2"></ellipse>
-                </svg>
-              </span>
-              <h3 class="interest-title">Ultimate Frisbee</h3>
-            </div>
-            <p class="interest-text">
-              Ultimate has been a huge part of my life for years—from early-morning weekend tournaments and long road trips with teammates to pickup games whenever the weather cooperates. I love the mix of competitiveness, self-officiating, and the community around the sport.
-            </p>
-          </article>
-
-          <article class="interest-card">
-            <div class="interest-header">
-              <span class="interest-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="5.5" cy="17.5" r="3.5"></circle>
-                  <circle cx="18.5" cy="17.5" r="3.5"></circle>
-                  <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
-                </svg>
-              </span>
-              <h3 class="interest-title">Biking &amp; Exploring Cities</h3>
-            </div>
-            <p class="interest-text">
-              Getting around on two wheels is still my favorite way to learn a new city. Whether I’m commuting around Boston, riding trails along the river, or wandering through new neighborhoods without a strict route, biking makes a city feel much smaller and easier to connect with.
-            </p>
-          </article>
-
-          <article class="interest-card">
-            <div class="interest-header">
-              <span class="interest-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M3 17l6-10 4 6 3-4 5 8H3z"></path>
-                </svg>
-              </span>
-              <h3 class="interest-title">Travel &amp; Getting Outdoors</h3>
-            </div>
-            <p class="interest-text">
-              Whenever I get the chance to take a longer trip, I try to spend most of it outside—hiking mountain trails, checking out lakes and viewpoints, and seeing places completely different from home. Most of the pins on the map below come from those trips.
-            </p>
-          </article>
-
-          <article class="interest-card">
-            <div class="interest-header">
-              <span class="interest-icon" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M9 18V5l12-2v13"></path>
-                  <circle cx="6" cy="18" r="3"></circle>
-                  <circle cx="18" cy="16" r="3"></circle>
-                </svg>
-              </span>
-              <h3 class="interest-title">Live Music</h3>
-            </div>
-            <p class="interest-text">
-              I’m almost always listening to something, especially indie country, folk, and Americana. Nothing beats catching a favorite artist live with friends—you can see a snapshot of what’s been on heavy rotation in my music section right below.
-            </p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         MUSIC / SPOTIFY WRAPPED SECTION
-         ====================================================================== -->
-    <section id="music" class="music-section">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="wrapped-badge">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.59 14.42c-.18.3-.56.39-.86.21-2.36-1.44-5.32-1.76-8.81-.96-.33.08-.67-.13-.74-.46-.08-.33.13-.67.46-.74 3.82-.87 7.1-.5 9.74 1.11.3.18.39.56.21.84zm1.22-2.72c-.23.37-.71.49-1.08.26-2.7-1.66-6.81-2.14-10-1.17-.42.13-.86-.11-.99-.53-.13-.42.11-.86.53-.99 3.65-1.11 8.18-.57 11.28 1.34.37.23.49.71.26 1.09zm.11-2.83C14.69 8.95 9.37 8.78 6.29 9.71c-.49.15-1.01-.13-1.16-.62-.15-.49.13-1.01.62-1.16 3.53-1.07 9.41-.86 13.11 1.34.44.26.59.84.32 1.28-.26.44-.83.59-1.26.32z"></path>
-              </svg>
-              <span>2026 Spotify Wrapped</span>
-            </span>
-            <h2 class="section-title">On Rotation</h2>
-            <p class="section-subtitle">What kept me going across hospital shifts, bike rides, and long travel days this year.</p>
-          </div>
-
-          <button id="jumpMusicPhotosBtn" type="button" class="btn btn-secondary">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 18V5l12-2v13"></path>
-              <circle cx="6" cy="18" r="3"></circle>
-              <circle cx="18" cy="16" r="3"></circle>
-            </svg>
-            <span>Concert &amp; Music Photos</span>
-          </button>
-        </div>
-
-        <div class="wrapped-stats">
-          <div class="wrapped-stat-card">
-            <div class="wrapped-stat-label">Minutes Listened</div>
-            <div class="wrapped-stat-value">50,307</div>
-            <div class="wrapped-stat-sub">~838 hours across the year</div>
-          </div>
-          <div class="wrapped-stat-card">
-            <div class="wrapped-stat-label">Top Genre</div>
-            <div class="wrapped-stat-value">Indie Country</div>
-            <div class="wrapped-stat-sub">Folk, Americana &amp; storytelling</div>
-          </div>
-          <div class="wrapped-stat-card">
-            <div class="wrapped-stat-label">#1 Artist</div>
-            <div class="wrapped-stat-value">Zach Bryan</div>
-            <div class="wrapped-stat-sub">Swept all 5 top tracks</div>
-          </div>
-        </div>
-
-        <div class="wrapped-lists">
-          <!-- Top 5 Artists -->
-          <div class="wrapped-list-card">
-            <div class="wrapped-list-header">
-              <h3 class="wrapped-list-title">Top Artists</h3>
-              <span class="wrapped-list-tag">TOP 5</span>
-            </div>
-            <ol class="music-rank-list">
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">1</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Zach Bryan</div>
-                    <div class="music-rank-meta">Indie Country &middot; Folk</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Noah%20Kahan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">2</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Noah Kahan</div>
-                    <div class="music-rank-meta">Indie Folk &middot; Americana</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Mumford%20%26%20Sons" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">3</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Mumford &amp; Sons</div>
-                    <div class="music-rank-meta">Folk Rock</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Kingfishr" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">4</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Kingfishr</div>
-                    <div class="music-rank-meta">Irish Indie Folk</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Tyler%20Childers" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">5</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Tyler Childers</div>
-                    <div class="music-rank-meta">Country &middot; Appalachian Folk</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-            </ol>
-          </div>
-
-          <!-- Top 5 Songs -->
-          <div class="wrapped-list-card">
-            <div class="wrapped-list-header">
-              <h3 class="wrapped-list-title">Top Songs</h3>
-              <span class="wrapped-list-tag">TOP 5</span>
-            </div>
-            <ol class="music-rank-list">
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Appetite%20Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">1</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Appetite</div>
-                    <div class="music-rank-meta">Zach Bryan &middot; With Heaven On Top</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Say%20Why%20Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">2</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Say Why</div>
-                    <div class="music-rank-meta">Zach Bryan &middot; With Heaven On Top</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Open%20the%20Gate%20Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">3</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Open the Gate</div>
-                    <div class="music-rank-meta">Zach Bryan &middot; American Heartbreak</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/Rivers%20and%20Creeks%20Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">4</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">Rivers and Creeks</div>
-                    <div class="music-rank-meta">Zach Bryan &middot; With Heaven On Top</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-              <li class="music-rank-item">
-                <a class="music-rank-link" href="https://open.spotify.com/search/East%20Side%20of%20Sorrow%20Zach%20Bryan" target="_blank" rel="noopener noreferrer">
-                  <span class="music-rank-num">5</span>
-                  <div class="music-rank-info">
-                    <div class="music-rank-name">East Side of Sorrow</div>
-                    <div class="music-rank-meta">Zach Bryan &middot; Zach Bryan</div>
-                  </div>
-                  <svg class="music-rank-ext" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-                </a>
-              </li>
-            </ol>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         PHOTOS & INTERACTIVE MAP SECTION
-         ====================================================================== -->
-    <section id="photos">
-      <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-eyebrow">Field Notes &amp; Travels</span>
-            <h2 class="section-title">Photo Journal</h2>
-            <p class="section-subtitle">Click any pin or country/state below to explore photos by location, or filter by category.</p>
-          </div>
-        </div>
-
-        <!-- Interactive Map Card -->
-        <div class="map-card">
-          <div class="map-topbar">
-            <div class="map-topbar-title">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                <circle cx="12" cy="10" r="3"></circle>
-              </svg>
-              <span>Photo Map</span>
-            </div>
-            <span id="mapStatusPill" class="map-status-pill">Loading photo map&hellip;</span>
-          </div>
-
-          <div id="photoMap" role="region" aria-label="Interactive map of photo locations"></div>
-
-          <!-- Country / U.S. State Quick-Jump Bar -->
-          <div id="mapRegionsBar" class="map-regions-bar" hidden>
-            <span class="map-regions-label">Locations:</span>
-          </div>
-        </div>
-
-        <!-- Dynamic Filter Bar -->
-        <div class="gallery-controls">
-          <div id="filterPills" class="filter-pills" role="tablist" aria-label="Filter photos by category"></div>
-          <div id="activeLocationPill" class="active-location-pill">
-            <span id="activeLocationLabel">Location</span>
-            <button id="clearLocationBtn" type="button" class="clear-loc-btn" aria-label="Clear location filter">&times;</button>
-          </div>
-        </div>
-
-        <!-- Responsive Balanced Masonry Collage -->
-        <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
-
-        <!-- Dynamic Show All / Show Fewer Controls -->
-        <div id="galleryMoreWrap" class="gallery-more-wrap" hidden>
-          <span id="galleryMoreCount" class="gallery-more-count"></span>
-          <button id="galleryMoreBtn" type="button" class="btn btn-secondary gallery-more-btn" aria-expanded="false">
-            <span id="galleryMoreBtnLabel">Show All Photos</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ========================================================================
-       FOOTER
-       ======================================================================== -->
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-meta">
-        &copy; <span id="footerYear">2026</span> Roan Riordan &middot; Boston, MA
-      </div>
-      <div class="footer-links">
-        <a href="https://www.linkedin.com/in/roan-riordan" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">LinkedIn</a>
-        <a href="mailto:roanjriordan@gmail.com" class="btn btn-secondary">roanjriordan@gmail.com</a>
-        <button type="button" class="icon-btn copy-email-btn" data-copy-email="roanjriordan@gmail.com" aria-label="Copy email address" title="Copy email address">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </footer>
-
-  <!-- ========================================================================
-       LIGHTBOX MODAL
-       ======================================================================== -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Full resolution photo viewer">
-    <button id="lightboxClose" type="button" class="lightbox-close" aria-label="Close photo viewer">&times;</button>
-    <button id="lightboxPrev" type="button" class="lightbox-nav lightbox-prev" aria-label="Previous photo">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"></polyline>
-      </svg>
-    </button>
-    <button id="lightboxNext" type="button" class="lightbox-nav lightbox-next" aria-label="Next photo">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="9 18 15 12 9 6"></polyline>
-      </svg>
-    </button>
-
-    <div class="lightbox-inner">
-      <div class="lightbox-stage">
-        <img id="lightboxImg" class="lightbox-img" src="" alt="" />
-      </div>
-      <div class="lightbox-caption-bar">
-        <div>
-          <div id="lightboxTitle" class="lightbox-title"></div>
-          <div id="lightboxDesc" class="lightbox-desc"></div>
-        </div>
-        <div id="lightboxMetaPills" class="lightbox-meta-pills"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Copy confirmation toast -->
-  <div id="copyToast" class="copy-toast" role="status" aria-live="polite">Copied roanjriordan@gmail.com</div>
-
-  <!-- Leaflet JS -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-
-  <!-- ========================================================================
-       CORE UI: THEME TOGGLE & MOBILE NAVIGATION
-       ======================================================================== -->
-  <script>
-    (function () {
-      try {
-        var yearEl = document.getElementById('footerYear');
-        if (yearEl) yearEl.textContent = String(new Date().getFullYear());
-
-        var themeToggle = document.getElementById('themeToggle');
-        var iconSun = document.getElementById('themeIconSun');
-        var iconMoon = document.getElementById('themeIconMoon');
-
-        function syncThemeIcons(theme) {
-          if (!iconSun || !iconMoon) return;
-          if (theme === 'dark') {
-            iconSun.style.display = 'block';
-            iconMoon.style.display = 'none';
-          } else {
-            iconSun.style.display = 'none';
-            iconMoon.style.display = 'block';
-          }
-        }
-
-        function applyTheme(theme) {
-          document.documentElement.setAttribute('data-theme', theme);
-          syncThemeIcons(theme);
-          try { localStorage.setItem('rr-theme', theme); } catch (_) {}
-          window.dispatchEvent(new CustomEvent('rr-theme-change', { detail: { theme: theme } }));
-        }
-
-        syncThemeIcons(document.documentElement.getAttribute('data-theme') || 'light');
-
-        if (themeToggle) {
-          themeToggle.addEventListener('click', function () {
-            var current = document.documentElement.getAttribute('data-theme') || 'light';
-            applyTheme(current === 'dark' ? 'light' : 'dark');
-          });
-        }
-
-        var mobileBtn = document.getElementById('mobileMenuBtn');
-        var mobileDrawer = document.getElementById('mobileDrawer');
-        if (mobileBtn && mobileDrawer) {
-          mobileBtn.addEventListener('click', function () {
-            var isOpen = mobileDrawer.classList.toggle('open');
-            mobileBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-          });
+<!-- ... existing code ... -->
           mobileDrawer.querySelectorAll('a').forEach(function (link) {
             link.addEventListener('click', function () {
               mobileDrawer.classList.remove('open');
@@ -2397,233 +438,421 @@
             });
           });
         }
+
+        // Personal-first DOM ordering: About -> Photo Journal -> Interests -> Music -> Resume
+        var mainEl = document.querySelector('main');
+        if (mainEl) {
+          // Guard against any accidental duplicate #resume nodes
+          var resumeNodes = mainEl.querySelectorAll('section#resume');
+          for (var r = 1; r < resumeNodes.length; r++) {
+            resumeNodes[r].remove();
+          }
+
+          ['photos', 'interests', 'music', 'resume'].forEach(function (secId) {
+            var sec = document.getElementById(secId);
+            if (sec && sec.parentNode === mainEl) {
+              mainEl.appendChild(sec);
+            }
+          });
+        }
+
+        // Sync desktop and mobile navigation link order with the new section flow
+        var navOrder = ['#about', '#photos', '#interests', '#music', '#resume'];
+        ['.nav-links', '.mobile-drawer'].forEach(function (containerSel) {
+          var container = document.querySelector(containerSel);
+          if (!container) return;
+          var sectionLinks = Array.prototype.slice.call(container.querySelectorAll('a[href^="#"]'))
+            .filter(function (a) { return navOrder.indexOf(a.getAttribute('href')) !== -1; });
+          if (sectionLinks.length < 2) return;
+
+          var anchorMarker = document.createComment('nav-order-anchor');
+          sectionLinks[0].parentNode.insertBefore(anchorMarker, sectionLinks[0]);
+
+          sectionLinks.sort(function (a, b) {
+            return navOrder.indexOf(a.getAttribute('href')) - navOrder.indexOf(b.getAttribute('href'));
+          });
+
+          sectionLinks.forEach(function (a) {
+            if (a.getAttribute('href') === '#photos') {
+              a.classList.add('nav-link-featured');
+            }
+            anchorMarker.parentNode.insertBefore(a, anchorMarker);
+          });
+          anchorMarker.remove();
+        });
+
+        // Scrollspy: highlight active section link in navigation
+        var sections = document.querySelectorAll('main > section[id]');
+        var navLinks = document.querySelectorAll('.nav-links .nav-link, .mobile-drawer .nav-link');
+        if ('IntersectionObserver' in window && sections.length && navLinks.length) {
+          var setActiveNav = function (id) {
+            navLinks.forEach(function (link) {
+              var isMatch = link.getAttribute('href') === '#' + id;
+              link.classList.toggle('active', isMatch);
+            });
+          };
+          var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+              if (entry.isIntersecting) {
+                setActiveNav(entry.target.id);
+              }
+            });
+          }, { rootMargin: '-25% 0px -60% 0px', threshold: 0 });
+
+          sections.forEach(function (sec) { observer.observe(sec); });
+        }
       } catch (err) {
         console.error('UI init error:', err);
       }
     })();
   </script>
-
-  <!-- ========================================================================
-       PHOTO GALLERY, DYNAMIC CATEGORIES, COUNTRY/STATE MAP & LIGHTBOX
-       ======================================================================== -->
-  <script>
-    (function () {
-      try {
-        var grid = document.getElementById('photoGrid');
-        var filterPills = document.getElementById('filterPills');
-        var mapStatusPill = document.getElementById('mapStatusPill');
-        var mapRegionsBar = document.getElementById('mapRegionsBar');
-        var activeLocPill = document.getElementById('activeLocationPill');
-        var activeLocLabel = document.getElementById('activeLocationLabel');
-        var clearLocBtn = document.getElementById('clearLocationBtn');
-        var galleryMoreWrap = document.getElementById('galleryMoreWrap');
-        var galleryMoreCount = document.getElementById('galleryMoreCount');
-        var galleryMoreBtn = document.getElementById('galleryMoreBtn');
-        var galleryMoreBtnLabel = document.getElementById('galleryMoreBtnLabel');
-        var jumpMusicBtn = document.getElementById('jumpMusicPhotosBtn');
-
-        var lightbox = document.getElementById('lightbox');
-        var lightboxImg = document.getElementById('lightboxImg');
-        var lightboxTitle = document.getElementById('lightboxTitle');
-        var lightboxDesc = document.getElementById('lightboxDesc');
-        var lightboxMetaPills = document.getElementById('lightboxMetaPills');
-        var lightboxClose = document.getElementById('lightboxClose');
-        var lightboxPrev = document.getElementById('lightboxPrev');
-        var lightboxNext = document.getElementById('lightboxNext');
-
+<!-- ... existing code ... -->
         var photos = [];
         var activeCategory = 'all';
         var activeClusterId = null;
         var activeRegion = null;
-        var filteredPhotos = [];
+        var allMatchingPhotos = [];
+        var visiblePhotos = [];
         var isGalleryExpanded = false;
         var currentIndex = 0;
+        var lastFocusedEl = null;
+        var hasRunPhotoEnhancements = false;
+        var hasRunStaticEnhancements = false;
+        var RAW_FILENAME_RE = /^(img|pxl|dsc|dji|mvimg|photo|screenshot)[_\-\s]?\d+/i;
+
+        function getDisplayTitle(item) {
+          var raw = String((item && item.title) || '').trim();
+          if (raw && !RAW_FILENAME_RE.test(raw) && raw.toLowerCase() !== 'untitled') {
+            return raw;
+          }
+          if (item && item.location) return item.location;
+          if (item && item.date) return item.date;
+          return '';
+        }
+
+        function getAltText(item) {
+          if (item && item.alt) return String(item.alt).trim();
+          if (item && item.caption) return String(item.caption).trim();
+          var title = getDisplayTitle(item);
+          if (title && item && item.location && title !== item.location) {
+            return title + ' — ' + item.location;
+          }
+          return title || 'Photograph by Roan Riordan';
+        }
+
+        function renderHeroPhoto() {
+          var heroGrid = document.querySelector('.hero-grid');
+          if (!heroGrid || heroGrid.querySelector('.hero-photo-frame') || photos.length === 0) return;
+
+          // Prefer explicit hero: true, then featured: true, then first landscape photo
+          var chosen = photos.find(function (p) { return p.hero === true; })
+            || photos.find(function (p) { return p.featured === true; })
+            || photos.find(function (p) {
+              var ratio = p.aspectRatio || (p.width && p.height ? p.width / p.height : 0);
+              return ratio >= 1.15;
+            })
+            || photos[0];
+
+          if (!chosen || !(chosen.thumb || chosen.src)) return;
+
+          var frame = document.createElement('div');
+          frame.className = 'hero-photo-frame';
+          frame.tabIndex = 0;
+          frame.setAttribute('role', 'button');
+          frame.setAttribute('aria-label', 'View featured photograph: ' + getAltText(chosen));
+
+          var img = document.createElement('img');
+          img.alt = getAltText(chosen);
+          img.decoding = 'async';
+          if ('fetchPriority' in img) img.fetchPriority = 'high';
+
+          img.addEventListener('load', function () {
+            img.classList.add('is-loaded');
+          });
+          img.addEventListener('error', function () {
+            if (chosen.thumb && img.dataset.fallbackTried !== '1' && chosen.src && chosen.src !== chosen.thumb) {
+              img.dataset.fallbackTried = '1';
+              img.src = chosen.src;
+              return;
+            }
+            frame.remove();
+            heroGrid.classList.remove('has-hero-photo');
+          });
+
+          img.src = chosen.thumb || chosen.src;
+          if (img.complete && img.naturalWidth > 0) img.classList.add('is-loaded');
+          frame.appendChild(img);
+
+          var tagText = chosen.location || getDisplayTitle(chosen);
+          if (tagText) {
+            var tag = document.createElement('span');
+            tag.className = 'hero-photo-tag';
+            tag.textContent = tagText;
+            frame.appendChild(tag);
+          }
+
+          var openChosen = function () { openLightboxById(chosen._id); };
+          frame.addEventListener('click', openChosen);
+          frame.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openChosen();
+            }
+          });
+
+          heroGrid.appendChild(frame);
+          heroGrid.classList.add('has-hero-photo');
+        }
+
+        function renderFeaturedStrip() {
+          var photosSection = document.getElementById('photos');
+          if (!photosSection || photosSection.querySelector('.featured-strip')) return;
+
+          var featured = photos.filter(function (p) { return p.featured === true; }).slice(0, 3);
+          if (featured.length === 0) return;
+
+          var mapCard = photosSection.querySelector('.map-card, .map-wrapper, #photoMap, #map');
+          if (!mapCard) return;
+          while (mapCard.parentNode && mapCard.parentNode !== photosSection && !mapCard.parentNode.classList.contains('container')) {
+            mapCard = mapCard.parentNode;
+          }
+
+          var strip = document.createElement('div');
+          strip.className = 'featured-strip';
+          strip.innerHTML =
+            '<div class="featured-strip-header">' +
+              '<span class="featured-strip-label">Featured Shots</span>' +
+            '</div>';
+
+          var stripGrid = document.createElement('div');
+          stripGrid.className = 'featured-strip-grid';
+
+          featured.forEach(function (item) {
+            var card = document.createElement('div');
+            card.className = 'featured-shot';
+            card.tabIndex = 0;
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', 'View featured photo: ' + getAltText(item));
+
+            var img = document.createElement('img');
+            img.alt = getAltText(item);
+            img.decoding = 'async';
+            img.src = item.thumb || item.src;
+            img.addEventListener('error', function () {
+              if (item.src && img.src !== item.src) img.src = item.src;
+            });
+            card.appendChild(img);
+
+            var label = getDisplayTitle(item);
+            if (label) {
+              var cap = document.createElement('div');
+              cap.className = 'featured-shot-caption';
+              cap.textContent = label;
+              card.appendChild(cap);
+            }
+
+            var trigger = function () { openLightboxById(item._id); };
+            card.addEventListener('click', trigger);
+            card.addEventListener('keydown', function (e) {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                trigger();
+              }
+            });
+
+            stripGrid.appendChild(card);
+          });
+
+          strip.appendChild(stripGrid);
+          mapCard.parentNode.insertBefore(strip, mapCard);
+        }
+
+        function syncMusicPhotosButton() {
+          var musicSection = document.getElementById('music');
+          if (!musicSection) return;
+
+          var btn = musicSection.querySelector('a[href="#photos"], button[data-filter="Music"], .music-photos-btn');
+          if (!btn) {
+            var candidates = musicSection.querySelectorAll('a, button');
+            for (var i = 0; i < candidates.length; i++) {
+              if (/concert|music photo/i.test(candidates[i].textContent || '')) {
+                btn = candidates[i];
+                break;
+              }
+            }
+          }
+          if (!btn || btn.dataset.musicSynced === '1') return;
+
+          var musicCount = photos.filter(function (p) {
+            return normalizeCategory(p.category) === 'Music';
+          }).length;
+
+          var clone = btn.cloneNode(true);
+          clone.dataset.musicSynced = '1';
+          btn.parentNode.replaceChild(clone, btn);
+
+          if (musicCount === 0) {
+            // Rename cleanly when no Music-tagged photos exist yet so visitors never hit an empty state
+            var iconSvg = clone.querySelector('svg');
+            clone.textContent = 'Browse Photo Journal';
+            if (iconSvg) clone.prepend(iconSvg);
+          }
+
+          clone.addEventListener('click', function (e) {
+            e.preventDefault();
+            activeCategory = musicCount > 0 ? 'Music' : 'all';
+            activeClusterId = null;
+            activeRegion = null;
+            isGalleryExpanded = false;
+            if (activeLocPill) activeLocPill.classList.remove('visible');
+            renderFilterPills();
+            rebuildMapMarkers();
+            renderGallery();
+            var target = document.getElementById('photos');
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+
+        function loadPlacesArchive() {
+          var photosSection = document.getElementById('photos');
+          if (!photosSection || photosSection.querySelector('.places-archive')) return;
+
+          fetch('media/places.json', { cache: 'no-cache' })
+            .then(function (res) {
+              if (!res.ok) return null;
+              return res.json();
+            })
+            .then(function (data) {
+              var items = Array.isArray(data) ? data : (data && Array.isArray(data.places) ? data.places : []);
+              var valid = items.filter(function (p) { return p && p.name; });
+              if (valid.length === 0) return;
+
+              var host = photosSection.querySelector('.container') || photosSection;
+              var wrap = document.createElement('div');
+              wrap.className = 'places-archive';
+              wrap.innerHTML =
+                '<div class="places-archive-header">' +
+                  '<h3 class="places-archive-title">Places Worth Remembering</h3>' +
+                  '<p class="places-archive-sub">Favorite spots, trails, venues, and coffee shops from recent trips</p>' +
+                '</div>';
+
+              var list = document.createElement('div');
+              list.className = 'places-grid';
+
+              valid.forEach(function (place) {
+                var card = document.createElement('article');
+                card.className = 'place-card';
+
+                var locLine = place.location || [place.city, place.country].filter(Boolean).join(', ');
+                var hasCoords = typeof place.lat === 'number' && typeof place.lng === 'number';
+                var actions = [];
+                if (place.url && /^https?:\/\//i.test(place.url)) {
+                  actions.push('<a class="place-card-link" href="' + escapeHTML(place.url) + '" target="_blank" rel="noopener noreferrer">Website &nearr;</a>');
+                }
+                if (hasCoords && map) {
+                  actions.push('<button type="button" class="place-card-link" data-place-lat="' + place.lat + '" data-place-lng="' + place.lng + '">Locate on map</button>');
+                }
+
+                card.innerHTML =
+                  '<div class="place-card-top">' +
+                    '<div class="place-card-name">' + escapeHTML(place.name) + '</div>' +
+                    (place.category ? '<span class="place-card-cat">' + escapeHTML(place.category) + '</span>' : '') +
+                  '</div>' +
+                  (locLine ? '<div class="place-card-loc">' + escapeHTML(locLine) + '</div>' : '') +
+                  (place.note ? '<p class="place-card-note">' + escapeHTML(place.note) + '</p>' : '') +
+                  (actions.length ? '<div class="place-card-actions">' + actions.join('') + '</div>' : '');
+
+                var mapBtn = card.querySelector('[data-place-lat]');
+                if (mapBtn) {
+                  mapBtn.addEventListener('click', function () {
+                    if (!map) return;
+                    map.setView([Number(place.lat), Number(place.lng)], 12, { animate: true });
+                    var mapEl = document.querySelector('#photos .leaflet-container');
+                    if (mapEl) mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  });
+                }
+
+                list.appendChild(card);
+              });
+
+              wrap.appendChild(list);
+              host.appendChild(wrap);
+            })
+            .catch(function () {
+              // Optional archive file not created yet — fail silently
+            });
+        }
+
+        function initLightboxSwipe() {
+          if (!lightbox || lightbox.dataset.swipeReady === '1') return;
+          lightbox.dataset.swipeReady = '1';
+
+          var startX = 0;
+          var startY = 0;
+          lightbox.addEventListener('touchstart', function (e) {
+            if (e.touches.length !== 1) return;
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+          }, { passive: true });
+
+          lightbox.addEventListener('touchend', function (e) {
+            if (!lightbox.classList.contains('open') || e.changedTouches.length !== 1) return;
+            var dx = e.changedTouches[0].clientX - startX;
+            var dy = e.changedTouches[0].clientY - startY;
+            if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              stepLightbox(dx < 0 ? 1 : -1);
+            }
+          }, { passive: true });
+        }
 
         var map = null;
-        var tileLayer = null;
-        var markerLayer = null;
-        var clustersById = {};
-        var regionsByName = {};
-        var preloadedSrcs = {};
-
-        var US_STATES = {
-          AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
-          CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'Washington, D.C.',
-          FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois',
-          IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana',
-          ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota',
-          MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada',
-          NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York',
-          NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon',
-          PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota',
-          TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia',
-          WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
-          PR: 'Puerto Rico'
-        };
-
-        function escapeHTML(str) {
-          return String(str || '')
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#39;');
-        }
-
-        function normalizeCategory(raw) {
-          var s = String(raw || '').trim();
-          return s || 'Other';
-        }
-
-        function hasValidCoords(item) {
-          return (
-            item &&
-            typeof item.lat === 'number' &&
-            typeof item.lng === 'number' &&
-            isFinite(item.lat) &&
-            isFinite(item.lng)
-          );
-        }
-
+<!-- ... existing code ... -->
         function getRegionLabel(location) {
           var raw = String(location || '').trim();
-          if (!raw) return 'Other';
+          if (!raw) return '';
           // Ignore raw numeric coordinates
-          if (/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(raw)) return 'Pinned Area';
+          if (/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(raw)) return '';
 
           var parts = raw.split(',').map(function (p) { return p.trim(); }).filter(Boolean);
-          if (parts.length === 0) return raw;
+          if (parts.length === 0) return '';
 
           var last = parts[parts.length - 1];
           var upper = last.toUpperCase();
+          if (upper === 'DISTRICT OF COLUMBIA') return 'Washington, D.C.';
           if (US_STATES[upper]) return US_STATES[upper];
 
           // Handle "City, State, United States" -> return State
-          if ((upper === 'UNITED STATES' || upper === 'USA' || upper === 'US') && parts.length >= 2) {
+          if (
+            (upper === 'UNITED STATES' || upper === 'UNITED STATES OF AMERICA' || upper === 'USA' || upper === 'US') &&
+            parts.length >= 2
+          ) {
             var prev = parts[parts.length - 2];
             var prevUp = prev.toUpperCase();
+            if (prevUp === 'DISTRICT OF COLUMBIA') return 'Washington, D.C.';
             return US_STATES[prevUp] || prev;
           }
 
           return last;
         }
-
-        /* Responsive initial photo limit: fewer on phones, more on tablets & computers */
-        function getInitialPhotoLimit() {
-          var w = window.innerWidth || 1200;
-          if (w <= 540) return 3;   // Phone (1 column)
-          if (w <= 768) return 4;   // Tablet (2 columns)
-          return 6;                 // Computer / Desktop (2 balanced rows of 3)
-        }
-
-        function getColumnCount() {
-          var w = window.innerWidth || 1200;
-          if (w <= 540) return 1;
-          if (w <= 900) return 2;
-          return 3;
-        }
-
-        function updateGalleryMoreUI(totalCount, shownCount) {
-          if (!galleryMoreWrap || !galleryMoreBtn || !galleryMoreBtnLabel) return;
-          var limit = getInitialPhotoLimit();
-          if (totalCount <= limit) {
-            galleryMoreWrap.hidden = true;
-            return;
-          }
-
-          galleryMoreWrap.hidden = false;
-          if (isGalleryExpanded) {
-            if (galleryMoreCount) {
-              galleryMoreCount.textContent = 'Showing all ' + totalCount + ' photos';
-            }
-            galleryMoreBtnLabel.textContent = 'Show Fewer';
-            galleryMoreBtn.classList.add('is-expanded');
-            galleryMoreBtn.setAttribute('aria-expanded', 'true');
-          } else {
-            if (galleryMoreCount) {
-              galleryMoreCount.textContent = 'Showing ' + shownCount + ' of ' + totalCount + ' photos';
-            }
-            galleryMoreBtnLabel.textContent = 'Show All Photos (' + totalCount + ')';
-            galleryMoreBtn.classList.remove('is-expanded');
-            galleryMoreBtn.setAttribute('aria-expanded', 'false');
-          }
-        }
-
-        /* ====================================================================
-           LEAFLET MAP WITH CARTO TILES & CLASSIC TEARDROP PINS
-           ==================================================================== */
-        var CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
-
+<!-- ... existing code ... -->
         function getTileURL(theme) {
           return theme === 'dark'
-            ? 'https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png?key=' + CARTO_API_KEY
+            ? 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + CARTO_API_KEY
             : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + CARTO_API_KEY;
         }
-
-        function initMap() {
-          if (typeof L === 'undefined' || !document.getElementById('photoMap')) {
-            if (mapStatusPill) mapStatusPill.textContent = 'Map unavailable offline';
-            return;
-          }
-          map = L.map('photoMap', {
-            scrollWheelZoom: false,
-            worldCopyJump: true
-          }).setView([25, -40], 2);
-
-          var theme = document.documentElement.getAttribute('data-theme') || 'light';
-          tileLayer = L.tileLayer(getTileURL(theme), {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            maxZoom: 19
-          }).addTo(map);
-
-          markerLayer = L.layerGroup().addTo(map);
-
-          window.addEventListener('rr-theme-change', function (e) {
-            if (!map || !tileLayer) return;
-            var nextTheme = (e.detail && e.detail.theme) || 'light';
-            tileLayer.setUrl(getTileURL(nextTheme));
-          });
-        }
-
-        function createPinIcon(isActive) {
-          var fill = isActive ? '#0f766e' : '#0d9488';
-          var stroke = '#ffffff';
-          var html =
-            '<div class="pin-marker' + (isActive ? ' is-active' : '') + '">' +
-            '<svg width="26" height="34" viewBox="0 0 26 34" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-            '<path d="M13 1C6.373 1 1 6.373 1 13c0 8.5 12 20 12 20s12-11.5 12-20C25 6.373 19.627 1 13 1z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2"/>' +
-            '<circle cx="13" cy="13" r="4.5" fill="' + stroke + '"/>' +
-            '</svg>' +
-            '</div>';
-          return L.divIcon({
-            className: 'pin-marker-wrap',
-            html: html,
-            iconSize: [28, 36],
-            iconAnchor: [14, 34],
-            popupAnchor: [0, -32]
-          });
-        }
-
-        function rebuildMapMarkers() {
-          if (!map || !markerLayer) return;
-
-          markerLayer.clearLayers();
-          clustersById = {};
-          regionsByName = {};
-
-          var pool = photos.filter(function (item) {
-            var matchCat = activeCategory === 'all' || normalizeCategory(item.category) === activeCategory;
-            return matchCat && hasValidCoords(item);
-          });
-
-          // Cluster nearby photos (~0.12 deg threshold)
+<!-- ... existing code ... -->
+          // Cluster nearby photos within the same country/state (~0.06 deg / ~4 mi threshold)
           var groups = [];
-          var THRESH = 0.12;
+          var THRESH = 0.06;
           pool.forEach(function (item) {
             var matched = null;
             for (var i = 0; i < groups.length; i++) {
               var g = groups[i];
-              if (Math.abs(g.lat - item.lat) <= THRESH && Math.abs(g.lng - item.lng) <= THRESH) {
+              if (
+                g.region === item._region &&
+                Math.abs(g.lat - item.lat) <= THRESH &&
+                Math.abs(g.lng - item.lng) <= THRESH
+              ) {
                 matched = g;
                 break;
               }
@@ -2654,236 +883,47 @@
             clustersById[g.id] = g;
             bounds.push([g.lat, g.lng]);
 
-            if (!regionsByName[g.region]) {
-              regionsByName[g.region] = { name: g.region, count: 0, coords: [] };
-            }
-            regionsByName[g.region].count += g.items.length;
-            regionsByName[g.region].coords.push([g.lat, g.lng]);
-
-            var isPinActive = activeClusterId === g.id || activeRegion === g.region;
-            var marker = L.marker([g.lat, g.lng], {
-              icon: createPinIcon(isPinActive),
-              title: g.location
-            });
-
-            var thumbItems = g.items.slice(0, 3);
-            var thumbsHTML = thumbItems.map(function (p) {
-              var thumbSrc = escapeHTML(p.thumb || p.src);
-              var alt = escapeHTML(p.title || g.location);
-              return (
-                '<button type="button" class="map-popup-thumb-btn" data-open-photo="' + escapeHTML(p._id) + '" aria-label="Open ' + alt + '">' +
-                '<img src="' + thumbSrc + '" alt="' + alt + '" loading="lazy" decoding="async" />' +
-                '</button>'
-              );
-            }).join('');
-
-            var countWord = g.items.length === 1 ? '1 photo' : g.items.length + ' photos';
-            var popupHTML =
-              '<div class="map-popup-body">' +
-                '<div class="map-popup-title">' + escapeHTML(g.location) + '</div>' +
-                '<div class="map-popup-meta">' + countWord + '</div>' +
-                '<div class="map-popup-thumbs">' + thumbsHTML + '</div>' +
-                '<div class="map-popup-actions">' +
-                  '<button type="button" class="map-popup-btn" data-filter-cluster="' + escapeHTML(g.id) + '">Filter Grid</button>' +
-                  '<button type="button" class="map-popup-btn map-popup-btn-ghost" data-open-photo="' + escapeHTML(g.items[0]._id) + '">View</button>' +
-                '</div>' +
-              '</div>';
-
-            marker.bindPopup(popupHTML, { maxWidth: 260 });
-            marker.on('popupopen', function (ev) {
-              var el = ev.popup.getElement();
-              if (!el) return;
-              el.querySelectorAll('[data-open-photo]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                  openLightboxById(btn.getAttribute('data-open-photo'));
-                });
-              });
-              var filterBtn = el.querySelector('[data-filter-cluster]');
-              if (filterBtn) {
-                filterBtn.addEventListener('click', function () {
-                  setLocationFilter(filterBtn.getAttribute('data-filter-cluster'));
-                  map.closePopup();
-                });
+            if (g.region) {
+              if (!regionsByName[g.region]) {
+                regionsByName[g.region] = { name: g.region, count: 0, coords: [] };
               }
-            });
+              regionsByName[g.region].count += g.items.length;
+              regionsByName[g.region].coords.push([g.lat, g.lng]);
+            }
 
-            marker.addTo(markerLayer);
-          });
-
-          // Render country/state chips below map
-          renderRegionChips();
-
+            var isPinActive = activeClusterId === g.id || (Boolean(activeRegion) && activeRegion === g.region);
+<!-- ... existing code ... -->
           // Update status pill
           if (mapStatusPill) {
             if (pool.length === 0) {
               mapStatusPill.textContent = 'No geotagged photos in this category';
             } else {
               var regionCount = Object.keys(regionsByName).length;
+              var pinCount = groups.length;
               mapStatusPill.textContent =
                 pool.length + (pool.length === 1 ? ' photo' : ' photos') +
-                ' across ' + regionCount + (regionCount === 1 ? ' region' : ' regions');
+                (regionCount > 0
+                  ? ' across ' + regionCount + (regionCount === 1 ? ' location' : ' locations')
+                  : ' · ' + pinCount + (pinCount === 1 ? ' pin' : ' pins'));
             }
           }
-
-          // Fit bounds smoothly
-          if (activeRegion && regionsByName[activeRegion]) {
-            var rCoords = regionsByName[activeRegion].coords;
-            if (rCoords.length === 1) {
-              map.setView(rCoords[0], 8, { animate: true });
-            } else {
-              map.fitBounds(rCoords, { padding: [45, 45], maxZoom: 9 });
-            }
-          } else if (activeClusterId && clustersById[activeClusterId]) {
-            var c = clustersById[activeClusterId];
-            map.setView([c.lat, c.lng], 9, { animate: true });
-          } else if (bounds.length === 1) {
-            map.setView(bounds[0], 6);
-          } else if (bounds.length > 1) {
-            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 10 });
-          }
-        }
-
-        function renderRegionChips() {
-          if (!mapRegionsBar) return;
-          var list = Object.keys(regionsByName)
-            .map(function (k) { return regionsByName[k]; })
-            .sort(function (a, b) {
-              if (b.count !== a.count) return b.count - a.count;
-              return a.name.localeCompare(b.name);
-            });
-
-          if (list.length === 0) {
-            mapRegionsBar.hidden = true;
-            return;
-          }
-
-          mapRegionsBar.hidden = false;
-          mapRegionsBar.innerHTML = '<span class="map-regions-label">Locations:</span>';
-
-          list.forEach(function (region) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'region-chip' + (activeRegion === region.name ? ' active' : '');
-            btn.innerHTML =
-              '<span>' + escapeHTML(region.name) + '</span>' +
-              '<span class="region-chip-count">' + region.count + '</span>';
-
-            btn.addEventListener('click', function () {
-              if (activeRegion === region.name) {
-                setLocationFilter(null);
-              } else {
-                setRegionFilter(region);
-              }
-            });
-            mapRegionsBar.appendChild(btn);
-          });
-        }
-
-        function setRegionFilter(region) {
-          activeClusterId = null;
-          activeRegion = region.name;
-          isGalleryExpanded = false;
-          if (activeLocLabel) activeLocLabel.textContent = 'Location: ' + region.name;
-          if (activeLocPill) activeLocPill.classList.add('visible');
-          rebuildMapMarkers();
-          renderGallery();
-        }
-
-        function setLocationFilter(clusterId) {
-          activeClusterId = clusterId;
-          activeRegion = null;
-          isGalleryExpanded = false;
-          var group = clusterId ? clustersById[clusterId] : null;
-          if (group) {
-            if (activeLocLabel) activeLocLabel.textContent = 'Location: ' + group.location;
-            if (activeLocPill) activeLocPill.classList.add('visible');
-          } else {
-            if (activeLocPill) activeLocPill.classList.remove('visible');
-          }
-          rebuildMapMarkers();
-          renderGallery();
-        }
-
-        if (clearLocBtn) {
-          clearLocBtn.addEventListener('click', function () {
-            setLocationFilter(null);
-          });
-        }
-
-        /* ====================================================================
-           DYNAMIC CATEGORY FILTER PILLS
-           ==================================================================== */
-        function renderFilterPills() {
-          if (!filterPills) return;
-          var counts = {};
-          photos.forEach(function (item) {
-            var cat = normalizeCategory(item.category);
-            counts[cat] = (counts[cat] || 0) + 1;
-          });
-
-          var cats = Object.keys(counts).sort(function (a, b) {
-            if (a === 'Other') return 1;
-            if (b === 'Other') return -1;
-            if (counts[b] !== counts[a]) return counts[b] - counts[a];
-            return a.localeCompare(b);
-          });
-
-          filterPills.innerHTML = '';
-
-          function addPill(catKey, label, count) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'filter-pill' + (activeCategory === catKey ? ' active' : '');
-            btn.setAttribute('role', 'tab');
-            btn.setAttribute('aria-selected', activeCategory === catKey ? 'true' : 'false');
-            btn.innerHTML =
-              '<span>' + escapeHTML(label) + '</span>' +
-              '<span class="filter-pill-count">' + count + '</span>';
-            btn.addEventListener('click', function () {
-              activeCategory = catKey;
-              activeClusterId = null;
-              activeRegion = null;
-              isGalleryExpanded = false;
-              if (activeLocPill) activeLocPill.classList.remove('visible');
-              renderFilterPills();
-              rebuildMapMarkers();
-              renderGallery();
-            });
-            filterPills.appendChild(btn);
-          }
-
-          addPill('all', 'All', photos.length);
-          cats.forEach(function (cat) {
-            addPill(cat, cat, counts[cat]);
-          });
-        }
-
-        /* ====================================================================
-           BALANCED MASONRY COLLAGE & RESPONSIVE PREVIEW LIMIT
-           ==================================================================== */
-        function getClampedRatio(item) {
-          var r = item.aspectRatio;
-          if (!r && item.width && item.height) {
-            r = item.width / item.height;
-          }
-          if (!r || !isFinite(r) || r <= 0) return 4 / 3;
-          return Math.max(0.62, Math.min(1.85, r));
-        }
-
-        function renderEmptyState(title, message) {
-          if (!grid) return;
-          grid.innerHTML =
-            '<div class="gallery-empty-card">' +
-              '<div class="gallery-empty-title">' + escapeHTML(title) + '</div>' +
-              '<p class="gallery-empty-text">' + escapeHTML(message) + '</p>' +
-            '</div>';
-          if (galleryMoreWrap) galleryMoreWrap.hidden = true;
-        }
-
+<!-- ... existing code ... -->
         function renderGallery() {
           if (!grid) return;
 
-          filteredPhotos = photos.filter(function (item) {
+          if (!hasRunStaticEnhancements) {
+            hasRunStaticEnhancements = true;
+            initLightboxSwipe();
+            loadPlacesArchive();
+          }
+          if (!hasRunPhotoEnhancements && photos.length > 0) {
+            hasRunPhotoEnhancements = true;
+            renderHeroPhoto();
+            renderFeaturedStrip();
+            syncMusicPhotosButton();
+          }
+
+          allMatchingPhotos = photos.filter(function (item) {
             var itemCat = normalizeCategory(item.category);
             var matchCat = activeCategory === 'all' || itemCat === activeCategory;
             var matchLoc =
@@ -2892,16 +932,16 @@
             return matchCat && matchLoc;
           });
 
-          var totalMatching = filteredPhotos.length;
+          var totalMatching = allMatchingPhotos.length;
           var initialLimit = getInitialPhotoLimit();
-          if (!isGalleryExpanded && totalMatching > initialLimit) {
-            filteredPhotos = filteredPhotos.slice(0, initialLimit);
-          }
-          updateGalleryMoreUI(totalMatching, filteredPhotos.length);
+          visiblePhotos = (!isGalleryExpanded && totalMatching > initialLimit)
+            ? allMatchingPhotos.slice(0, initialLimit)
+            : allMatchingPhotos.slice();
+          updateGalleryMoreUI(totalMatching, visiblePhotos.length);
 
           grid.innerHTML = '';
 
-          if (filteredPhotos.length === 0) {
+          if (visiblePhotos.length === 0) {
             renderEmptyState(
               'No matching photos',
               'Try selecting a different category or clearing the location filter.'
@@ -2920,7 +960,7 @@
             colHeights.push(0);
           }
 
-          filteredPhotos.forEach(function (item, idx) {
+          visiblePhotos.forEach(function (item, idx) {
             var ratio = getClampedRatio(item);
             // Find shortest column
             var shortestIdx = 0;
@@ -2935,32 +975,36 @@
             card.className = 'photo-card';
             card.tabIndex = 0;
             card.setAttribute('role', 'button');
-            card.setAttribute('aria-label', 'View photo: ' + (item.title || 'Photo'));
+            card.setAttribute('aria-label', 'View photo: ' + getAltText(item));
 
             var media = document.createElement('div');
             media.className = 'photo-card-media';
             media.style.aspectRatio = ratio.toFixed(4);
 
             var img = document.createElement('img');
-            img.src = item.thumb || item.src;
-            img.alt = item.caption || item.title || 'Portfolio photo';
+            img.alt = getAltText(item);
             img.decoding = 'async';
             img.loading = idx < 6 ? 'eager' : 'lazy';
             if (idx < 3 && 'fetchPriority' in img) {
               img.fetchPriority = 'high';
             }
 
+            // Attach listeners BEFORE setting src so cached images never miss the load event
             img.addEventListener('load', function () {
               img.classList.add('is-loaded');
               if (!item.width && img.naturalWidth && img.naturalHeight) {
-                var natRatio = Math.max(0.62, Math.min(1.85, img.naturalWidth / img.naturalHeight));
+                item.width = img.naturalWidth;
+                item.height = img.naturalHeight;
+                item.aspectRatio = img.naturalWidth / img.naturalHeight;
+                var natRatio = Math.max(0.62, Math.min(1.85, item.aspectRatio));
                 media.style.aspectRatio = natRatio.toFixed(4);
               }
             });
 
             img.addEventListener('error', function () {
               // Fall back from WebP thumb to original full-res src once
-              if (item.thumb && img.src.indexOf(item.thumb) !== -1 && item.src && item.src !== item.thumb) {
+              if (item.thumb && img.dataset.fallbackTried !== '1' && item.src && item.src !== item.thumb) {
+                img.dataset.fallbackTried = '1';
                 img.src = item.src;
                 return;
               }
@@ -2973,6 +1017,11 @@
                 '</div>';
             });
 
+            img.src = item.thumb || item.src;
+            if (img.complete && img.naturalWidth > 0) {
+              img.classList.add('is-loaded');
+            }
+
             media.appendChild(img);
 
             var badge = document.createElement('span');
@@ -2982,12 +1031,17 @@
 
             var overlay = document.createElement('div');
             overlay.className = 'photo-card-overlay';
+            var displayTitle = getDisplayTitle(item);
             var metaParts = [];
-            if (item.location) metaParts.push(item.location);
-            if (item.date) metaParts.push(item.date);
-            overlay.innerHTML =
-              '<div class="photo-card-title">' + escapeHTML(item.title || 'Untitled') + '</div>' +
-              (metaParts.length ? '<div class="photo-card-meta">' + escapeHTML(metaParts.join(' · ')) + '</div>' : '');
+            if (item.location && item.location !== displayTitle) metaParts.push(item.location);
+            if (item.date && item.date !== displayTitle) metaParts.push(item.date);
+            if (displayTitle || metaParts.length) {
+              overlay.innerHTML =
+                (displayTitle ? '<div class="photo-card-title">' + escapeHTML(displayTitle) + '</div>' : '') +
+                (metaParts.length ? '<div class="photo-card-meta">' + escapeHTML(metaParts.join(' · ')) + '</div>' : '');
+            } else {
+              overlay.style.display = 'none';
+            }
 
             card.appendChild(media);
             card.appendChild(overlay);
@@ -3005,45 +1059,14 @@
             columns[shortestIdx].appendChild(card);
           });
         }
-
-        if (galleryMoreBtn) {
-          galleryMoreBtn.addEventListener('click', function () {
-            var wasExpanded = isGalleryExpanded;
-            isGalleryExpanded = !isGalleryExpanded;
-            renderGallery();
-            if (wasExpanded) {
-              var target = document.querySelector('#photos .gallery-controls') || document.getElementById('photos');
-              if (target && typeof target.scrollIntoView === 'function') {
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              }
-            }
-          });
-        }
-
-        // Re-balance masonry & responsive preview count on resize
-        var lastColCount = getColumnCount();
-        var lastInitialLimit = getInitialPhotoLimit();
-        var resizeTimer = null;
-        window.addEventListener('resize', function () {
-          clearTimeout(resizeTimer);
-          resizeTimer = setTimeout(function () {
-            var nextCols = getColumnCount();
-            var nextLimit = getInitialPhotoLimit();
-            if (nextCols !== lastColCount || (!isGalleryExpanded && nextLimit !== lastInitialLimit)) {
-              lastColCount = nextCols;
-              lastInitialLimit = nextLimit;
-              if (photos.length > 0) renderGallery();
-            }
-          }, 180);
-        });
-
+<!-- ... existing code ... -->
         /* ====================================================================
            PROGRESSIVE FULL-RES LIGHTBOX WITH ADJACENT PRELOADING
            ==================================================================== */
         function preloadFullRes(index) {
-          if (filteredPhotos.length === 0) return;
-          var wrapped = (index + filteredPhotos.length) % filteredPhotos.length;
-          var item = filteredPhotos[wrapped];
+          if (allMatchingPhotos.length === 0) return;
+          var wrapped = (index + allMatchingPhotos.length) % allMatchingPhotos.length;
+          var item = allMatchingPhotos[wrapped];
           if (!item || !item.src || preloadedSrcs[item.src]) return;
           preloadedSrcs[item.src] = true;
           var pre = new Image();
@@ -3051,14 +1074,20 @@
         }
 
         function renderLightboxSlide() {
-          var item = filteredPhotos[currentIndex];
+          var item = allMatchingPhotos[currentIndex];
           if (!item || !lightboxImg) return;
 
           var previewSrc = item.thumb || item.src;
           var fullSrc = item.src || previewSrc;
           var slideToken = String(currentIndex) + ':' + fullSrc;
           lightboxImg.dataset.slideToken = slideToken;
-          lightboxImg.alt = item.caption || item.title || 'Photo';
+          lightboxImg.alt = getAltText(item);
+
+          lightboxImg.onerror = function () {
+            if (lightboxImg.dataset.slideToken === slideToken && lightboxImg.src !== fullSrc) {
+              lightboxImg.src = fullSrc;
+            }
+          };
 
           // Instant cached preview, then seamless upgrade to full resolution
           lightboxImg.src = previewSrc;
@@ -3072,7 +1101,11 @@
             hiRes.src = fullSrc;
           }
 
-          if (lightboxTitle) lightboxTitle.textContent = item.title || 'Photo';
+          var slideTitle = getDisplayTitle(item);
+          if (lightboxTitle) {
+            lightboxTitle.textContent = slideTitle;
+            lightboxTitle.style.display = slideTitle ? 'block' : 'none';
+          }
           if (lightboxDesc) {
             lightboxDesc.textContent = item.caption || '';
             lightboxDesc.style.display = item.caption ? 'block' : 'none';
@@ -3083,7 +1116,7 @@
             pills.push('<span class="lightbox-pill">' + escapeHTML(normalizeCategory(item.category)) + '</span>');
             if (item.location) pills.push('<span class="lightbox-pill">' + escapeHTML(item.location) + '</span>');
             if (item.date) pills.push('<span class="lightbox-pill">' + escapeHTML(item.date) + '</span>');
-            pills.push('<span>' + (currentIndex + 1) + ' / ' + filteredPhotos.length + '</span>');
+            pills.push('<span>' + (currentIndex + 1) + ' / ' + allMatchingPhotos.length + '</span>');
             lightboxMetaPills.innerHTML = pills.join('');
           }
 
@@ -3092,219 +1125,42 @@
         }
 
         function openLightbox(idx) {
-          if (!lightbox || filteredPhotos.length === 0) return;
-          currentIndex = Math.max(0, Math.min(idx, filteredPhotos.length - 1));
+          if (!lightbox || allMatchingPhotos.length === 0) return;
+          lastFocusedEl = document.activeElement;
+          currentIndex = Math.max(0, Math.min(idx, allMatchingPhotos.length - 1));
           renderLightboxSlide();
           lightbox.classList.add('open');
           document.body.style.overflow = 'hidden';
+          if (lightboxClose) lightboxClose.focus();
         }
 
         function closeLightbox() {
           if (!lightbox) return;
           lightbox.classList.remove('open');
           document.body.style.overflow = '';
+          if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
+            lastFocusedEl.focus();
+          }
         }
 
         function openLightboxById(photoId) {
-          var idx = filteredPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
-          if (idx === -1 && !isGalleryExpanded) {
-            isGalleryExpanded = true;
-            renderGallery();
-            idx = filteredPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
-          }
+          var idx = allMatchingPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
           if (idx === -1) {
             activeCategory = 'all';
             activeClusterId = null;
             activeRegion = null;
-            isGalleryExpanded = true;
             if (activeLocPill) activeLocPill.classList.remove('visible');
             renderFilterPills();
+            rebuildMapMarkers();
             renderGallery();
-            idx = filteredPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
+            idx = allMatchingPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
           }
           if (idx !== -1) openLightbox(idx);
         }
 
         function stepLightbox(delta) {
-          if (filteredPhotos.length <= 1) return;
-          currentIndex = (currentIndex + delta + filteredPhotos.length) % filteredPhotos.length;
+          if (allMatchingPhotos.length <= 1) return;
+          currentIndex = (currentIndex + delta + allMatchingPhotos.length) % allMatchingPhotos.length;
           renderLightboxSlide();
         }
-
-        if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
-        if (lightboxPrev) lightboxPrev.addEventListener('click', function () { stepLightbox(-1); });
-        if (lightboxNext) lightboxNext.addEventListener('click', function () { stepLightbox(1); });
-
-        if (lightbox) {
-          lightbox.addEventListener('click', function (e) {
-            if (e.target === lightbox) closeLightbox();
-          });
-
-          // Touch swipe support for mobile
-          var touchStartX = 0;
-          lightbox.addEventListener('touchstart', function (e) {
-            if (e.changedTouches && e.changedTouches[0]) {
-              touchStartX = e.changedTouches[0].screenX;
-            }
-          }, { passive: true });
-          lightbox.addEventListener('touchend', function (e) {
-            if (!e.changedTouches || !e.changedTouches[0]) return;
-            var dx = e.changedTouches[0].screenX - touchStartX;
-            if (Math.abs(dx) > 45) {
-              stepLightbox(dx < 0 ? 1 : -1);
-            }
-          }, { passive: true });
-        }
-
-        document.addEventListener('keydown', function (e) {
-          if (!lightbox || !lightbox.classList.contains('open')) return;
-          if (e.key === 'Escape') closeLightbox();
-          else if (e.key === 'ArrowRight') stepLightbox(1);
-          else if (e.key === 'ArrowLeft') stepLightbox(-1);
-        });
-
-        /* ====================================================================
-           MUSIC SECTION -> GALLERY JUMP BUTTON
-           ==================================================================== */
-        if (jumpMusicBtn) {
-          jumpMusicBtn.addEventListener('click', function () {
-            var hasMusicCat = photos.some(function (p) {
-              return normalizeCategory(p.category) === 'Music';
-            });
-            if (hasMusicCat) {
-              activeCategory = 'Music';
-              activeClusterId = null;
-              activeRegion = null;
-              isGalleryExpanded = false;
-              if (activeLocPill) activeLocPill.classList.remove('visible');
-              renderFilterPills();
-              rebuildMapMarkers();
-              renderGallery();
-            }
-            var photosSection = document.getElementById('photos');
-            if (photosSection) {
-              photosSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-          });
-        }
-
-        /* ====================================================================
-           FETCH media/photos.json & BOOT GALLERY
-           ==================================================================== */
-        initMap();
-
-        fetch('media/photos.json?v=' + Date.now())
-          .then(function (resp) {
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            return resp.json();
-          })
-          .then(function (data) {
-            var list = Array.isArray(data) ? data : (data && Array.isArray(data.photos) ? data.photos : []);
-            photos = list.map(function (item, idx) {
-              var copy = Object.assign({}, item);
-              copy._id = item.id || ('photo-' + (idx + 1));
-              copy._region = getRegionLabel(item.location);
-              copy._clusterId = null;
-              return copy;
-            });
-
-            if (photos.length === 0) {
-              if (mapStatusPill) mapStatusPill.textContent = 'No photos yet';
-              renderEmptyState(
-                'Photo gallery ready',
-                'Upload photos into media/ and run the Process Media & Build Gallery GitHub Action to populate your map and collage automatically.'
-              );
-              return;
-            }
-
-            renderFilterPills();
-            rebuildMapMarkers();
-            renderGallery();
-          })
-          .catch(function () {
-            if (mapStatusPill) mapStatusPill.textContent = 'Awaiting media/photos.json';
-            renderEmptyState(
-              'Waiting for media/photos.json',
-              'Run the Process Media & Build Gallery action in GitHub Actions to generate media/photos.json and WebP previews.'
-            );
-          });
-      } catch (err) {
-        console.error('Gallery init error:', err);
-      }
-    })();
-  </script>
-
-  <!-- ========================================================================
-       ISOLATED COPY EMAIL HANDLER (Works on HTTPS, Safari, Mobile & file://)
-       ======================================================================== -->
-  <script>
-    (function () {
-      var EMAIL = 'roanjriordan@gmail.com';
-      var CHECK_SVG =
-        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:block" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-      var toast = document.getElementById('copyToast');
-      var toastTimer = null;
-
-      function showToast() {
-        if (!toast) return;
-        toast.classList.add('visible');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          toast.classList.remove('visible');
-        }, 2000);
-      }
-
-      function fallbackCopy(text) {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text;
-          ta.setAttribute('readonly', '');
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          ta.setSelectionRange(0, text.length);
-          var ok = document.execCommand('copy');
-          document.body.removeChild(ta);
-          return ok;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      async function copyText(text) {
-        if (navigator.clipboard && window.isSecureContext) {
-          try {
-            await navigator.clipboard.writeText(text);
-            return true;
-          } catch (_) {
-            return fallbackCopy(text);
-          }
-        }
-        return fallbackCopy(text);
-      }
-
-      document.querySelectorAll('[data-copy-email]').forEach(function (btn) {
-        var originalHTML = btn.innerHTML;
-        var originalBorder = btn.style.borderColor;
-        var timer = null;
-
-        btn.addEventListener('click', async function (e) {
-          e.preventDefault();
-          var targetEmail = btn.getAttribute('data-copy-email') || EMAIL;
-          var ok = await copyText(targetEmail);
-          if (!ok) return;
-          btn.innerHTML = CHECK_SVG;
-          btn.style.borderColor = '#16a34a';
-          showToast();
-          clearTimeout(timer);
-          timer = setTimeout(function () {
-            btn.innerHTML = originalHTML;
-            btn.style.borderColor = originalBorder;
-          }, 2000);
-        });
-      });
-    })();
-  </script>
-</body>
-</html>
+<!-- ... existing code ... -->
