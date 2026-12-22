@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roan Riordan — Clinical Engineering & Biomedical Engineer</title>
+  <meta name="description" content="Personal portfolio and resume of Roan Riordan, Clinical Engineering Graduate Intern at Mass General Brigham and Biomedical Engineer based in Boston / Cambridge, MA." />
+
+  <!-- Google Fonts: Inter (UI/Body) & JetBrains Mono (Dates/Tags/Metadata) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Prevent flash of incorrect theme on initial load -->
+  <script>
+    (function () {
+      try {
+        const saved = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (saved === 'dark' || (!saved && prefersDark)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & THEME VARIABLES
+       ========================================================================== */
+    :root {
+      /* Light Mode (Default) */
+      --bg-page: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-nav: rgba(248, 250, 252, 0.85);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.1);
+      --accent-border: rgba(13, 148, 136, 0.25);
+
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 20px 35px -10px rgba(15, 23, 42, 0.12);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --max-width: 1040px;
+      --nav-height: 68px;
+      --transition: 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --bg-nav: rgba(11, 17, 32, 0.85);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --accent: #2dd4bf;
+      --accent-hover: #5eead4;
+      --accent-soft: rgba(45, 212, 191, 0.12);
+      --accent-border: rgba(45, 212, 191, 0.28);
+
+      --border-color: #1e293b;
+      --border-strong: #334155;
+
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 16px -4px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 48px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* ==========================================================================
+       2. BASE & RESET STYLES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--nav-height) + 24px);
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      transition: background-color var(--transition), color var(--transition);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ==========================================================================
+       3. LAYOUT UTILITIES
+       ========================================================================== */
+    .container {
+      width: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .section-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-primary);
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       4. STICKY NAVIGATION
+       ========================================================================== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--nav-height);
+      background-color: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .nav-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .brand-monogram {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.03em;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    /* Theme icon visibility */
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    [data-theme="dark"] .icon-sun { display: block; }
+    [data-theme="dark"] .icon-moon { display: none; }
+
+    /* Mobile Nav Drawer */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 24px 24px;
+      box-shadow: var(--shadow-lg);
+      z-index: 99;
+    }
+
+    .mobile-nav.open {
+      display: block;
+    }
+
+    .mobile-nav ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav a {
+      display: block;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-weight: 500;
+      color: var(--text-primary);
+      transition: background-color var(--transition), color var(--transition);
+    }
+
+    .mobile-nav a:hover {
+      background-color: var(--bg-subtle);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       5. HERO / ABOUT SECTION
+       ========================================================================== */
+    .hero {
+      padding: 96px 0 88px;
+    }
+
+    .hero-content {
+      max-width: 740px;
+    }
+
+    .location-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      margin-bottom: 24px;
+    }
+
+    .location-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+    }
+
+    .hero-title {
+      font-size: clamp(2.5rem, 6vw, 3.75rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: -0.015em;
+      margin-bottom: 24px;
+    }
+
+    .hero-bio {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      margin-bottom: 36px;
+      max-width: 660px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: all var(--transition);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    [data-theme="dark"] .btn-primary {
+      color: #0b1120;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .hero-socials {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 6px;
+    }
+
+    /* ==========================================================================
+       6. RESUME SECTION
+       ========================================================================== */
+    .resume-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .subsection-title {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .subsection-title::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border-color);
+    }
+
+    .resume-block {
+      margin-bottom: 56px;
+    }
+
+    .resume-block:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Experience Timeline */
+    .timeline {
+      position: relative;
+      padding-left: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background-color: var(--border-color);
+    }
+
+    .timeline-item {
+      position: relative;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: -28px;
+      top: 22px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background-color: var(--bg-page);
+      border: 2.5px solid var(--accent);
+      z-index: 1;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    .exp-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px 16px;
+      margin-bottom: 6px;
+    }
+
+    .exp-role {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .exp-date {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .exp-org {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .exp-location {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .exp-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .exp-bullets li {
+      position: relative;
+      padding-left: 18px;
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .exp-bullets li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 10px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--border-strong);
+    }
+
+    /* Education 2-Column Grid */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .edu-degree {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .edu-school {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .edu-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .edu-notes {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    /* Technical Skills Grid */
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .skill-category-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 14px;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      transition: border-color var(--transition), color var(--transition);
+    }
+
+    .tag:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       7. INTERESTS SECTION
+       ========================================================================== */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .interest-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .interest-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .interest-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.015em;
+    }
+
+    .interest-desc {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+    }
+
+    /* ==========================================================================
+       8. PHOTO GALLERY SECTION
+       ========================================================================== */
+    .gallery-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .filter-pill.active {
+      color: #0b1120;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .photo-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      aspect-ratio: 4 / 3;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .photo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent-border);
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.04);
+    }
+
+    .photo-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.15) 45%, transparent 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .photo-card:hover .photo-overlay,
+    .photo-card:focus-visible .photo-overlay {
+      opacity: 1;
+    }
+
+    .photo-title {
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    .photo-location {
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      margin-top: 3px;
+    }
+
+    /* ==========================================================================
+       9. LIGHTBOX MODAL
+       ========================================================================== */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: rgba(11, 17, 32, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+      animation: lightboxFade 0.2s ease;
+    }
+
+    @keyframes lightboxFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .lightbox-dialog {
+      position: relative;
+      width: 100%;
+      max-width: 960px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lightbox-topbar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      color: #f1f5f9;
+    }
+
+    .lightbox-counter {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .lightbox-close {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background-color: rgba(255, 255, 255, 0.08);
+      color: #f1f5f9;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color var(--transition);
+    }
+
+    .lightbox-close:hover {
+      background-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .lightbox-stage {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: var(--radius-md);
+      object-fit: contain;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background-color: #111827;
+    }
+
+    .lightbox-nav {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: var(--radius-full);
+      background-color: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+
+    .lightbox-nav:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
+    }
+
+    .lightbox-prev { left: 12px; }
+    .lightbox-next { right: 12px; }
+
+    .lightbox-caption {
+      width: 100%;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #f1f5f9;
+    }
+
+    .lightbox-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .lightbox-location {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .lightbox-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: var(--radius-full);
+      background-color: rgba(45, 212, 191, 0.14);
+      border: 1px solid rgba(45, 212, 191, 0.3);
+      color: #2dd4bf;
+    }
+
+    /* ==========================================================================
+       10. FOOTER / CONTACT
+       ========================================================================== */
+    .site-footer {
+      padding: 56px 0 64px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .footer-heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .footer-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .footer-link:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .footer-bottom {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       11. RESPONSIVE BREAKPOINTS
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .photo-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      section {
+        padding: 60px 0;
+      }
+
+      .hero {
+        padding: 68px 0 64px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .edu-grid,
+      .skills-grid,
+      .interests-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-socials {
+        margin-left: 0;
+        width: 100%;
+        margin-top: 4px;
+      }
+
+      /* Always show subtle caption on touch devices */
+      .photo-overlay {
+        opacity: 1;
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.75) 0%, transparent 55%);
+      }
+    }
+
+    @media (max-width: 540px) {
+      .photo-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline {
+        padding-left: 22px;
+      }
+
+      .timeline-dot {
+        left: -22px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+
+      .lightbox {
+        padding: 14px;
+      }
+
+      .lightbox-nav {
+        width: 38px;
+        height: 38px;
+      }
+    }
+
+    /* ==========================================================================
+       12. PRINT STYLESHEET (Clean PDF Fallback via Browser Print)
+       ========================================================================== */
+    @media print {
+      :root, [data-theme="dark"] {
+        --bg-page: #ffffff;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f8fafc;
+        --text-primary: #0f172a;
+        --text-secondary: #334155;
+        --text-muted: #475569;
+        --accent: #0f766e;
+        --border-color: #cbd5e1;
+      }
+
+      .site-header,
+      .mobile-nav,
+      .hero-actions,
+      .resume-actions,
+      #interests,
+      #photos,
+      .lightbox,
+      .site-footer {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+        color: #0f172a;
+      }
+
+      section {
+        padding: 16px 0;
+        border: none;
+      }
+
+      .card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY NAVIGATION BAR
+       ======================================================================== -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#about" class="brand" aria-label="Roan Riordan Home">
+        <span class="brand-monogram">RR</span>
+        <span>Roan Riordan</span>
+      </a>
+
+      <nav aria-label="Primary Navigation">
+        <ul class="nav-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#resume">Resume</a></li>
+          <li><a href="#interests">Interests</a></li>
+          <li><a href="#photos">Photos</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          id="themeToggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle light and dark theme"
+          title="Toggle theme"
+        >
+          <!-- Moon Icon (shown in light mode) -->
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <!-- Sun Icon (shown in dark mode) -->
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+
+        <button
+          id="mobileMenuBtn"
+          class="icon-btn mobile-menu-btn"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobileNav"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileNav" class="mobile-nav" aria-label="Mobile Navigation">
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#resume">Resume</a></li>
+      <li><a href="#interests">Interests</a></li>
+      <li><a href="#photos">Photos</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         SECTION 1: HERO / ABOUT
+         ====================================================================== -->
+    <section id="about" class="hero">
+      <div class="container">
+        <div class="hero-content">
+          <div class="location-badge">
+            <span class="location-dot" aria-hidden="true"></span>
+            <span>Boston / Cambridge, MA</span>
+          </div>
+
+          <h1 class="hero-title">Roan Riordan</h1>
+          <p class="hero-subtitle">Clinical Engineering Graduate Intern &amp; Biomedical Engineer</p>
+
+          <p class="hero-bio">
+            I am a biomedical engineer focused on hospital technology management, medical device connectivity, and clinical systems integration. Currently, I support clinical operations and medical device integration initiatives across Massachusetts General Hospital and Brigham and Women's Hospital at Mass General Brigham while pursuing my graduate degree in Biomedical Engineering (Clinical Engineering track) at the University of Connecticut.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#resume" class="btn btn-primary">View Resume</a>
+            <a href="#photos" class="btn btn-secondary">Photo Gallery</a>
+
+            <!-- UPDATE LINKS: Replace placeholder URLs and email with your real profiles -->
+            <div class="hero-socials">
+              <a
+                href="https://linkedin.com/in/your-profile"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="icon-btn"
+                aria-label="LinkedIn Profile"
+                title="LinkedIn"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+              </a>
+              <a
+                href="https://github.com/your-username"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="icon-btn"
+                aria-label="GitHub Profile"
+                title="GitHub"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                </svg>
+              </a>
+              <a
+                href="mailto:roan@example.com"
+                class="icon-btn"
+                aria-label="Send Email"
+                title="Email"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 2: RESUME
+         ====================================================================== -->
+    <section id="resume">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Curriculum Vitae</span>
+            <h2 class="section-title">Resume</h2>
+          </div>
+
+          <div class="resume-actions">
+            <!-- UPLOAD NOTE: Place your resume.pdf file in the root of your GitHub Pages repo -->
+            <a href="resume.pdf" download class="btn btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Download PDF</span>
+            </a>
+            <button type="button" class="btn btn-secondary" onclick="window.print()" title="Print-friendly resume view">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>Print</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Experience Timeline -->
+        <div class="resume-block">
+          <h3 class="subsection-title">Experience</h3>
+          <div class="timeline">
+
+            <!-- Role 1 -->
+            <article class="timeline-item">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="card">
+                <div class="exp-header">
+                  <h4 class="exp-role">Clinical Engineering Intern (Graduate)</h4>
+                  <span class="exp-date">Aug 2026 &ndash; Present</span>
+                </div>
+                <div class="exp-org">
+                  <span>Mass General Brigham (MGH &amp; BWH)</span>
+                  <span class="exp-location">&bull; Boston, MA</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Support clinical operations, equipment lifecycle replacements, and medical device integration initiatives across Massachusetts General Hospital and Brigham and Women's Hospital.</li>
+                  <li>Analyze CMMS data, collaborate with clinical staff on hardware setups, and assist with biomedical equipment requisitions and workflow optimization.</li>
+                  <li>Work with clinical connectivity systems including GE CARESCAPE patient monitors, GE Gateway, Capsule SmartLinx, Ensemble, and Epic EHR.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Role 2 -->
+            <article class="timeline-item">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="card">
+                <div class="exp-header">
+                  <h4 class="exp-role">Biomedical Equipment Technician I &amp; Support Technician</h4>
+                  <span class="exp-date">Dec 2025 &ndash; Aug 2026</span>
+                </div>
+                <div class="exp-org">
+                  <span>MedStar Georgetown University Hospital</span>
+                  <span class="exp-location">&bull; Washington, D.C.</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Performed preventive maintenance, troubleshooting, and NFPA 99 electrical safety testing on infusion pumps, blood warmers, EKG machines, and clinical devices.</li>
+                  <li>Managed hospital-wide Real-Time Location System (RTLS) hardware and software tracking and deployed/maintained 400+ temperature monitoring devices.</li>
+                  <li>Collaborated on vacuum and air regulator installations and documented regulatory compliance in the CMMS.</li>
+                </ul>
+              </div>
+            </article>
+
+            <!-- Role 3 -->
+            <article class="timeline-item">
+              <span class="timeline-dot" aria-hidden="true"></span>
+              <div class="card">
+                <div class="exp-header">
+                  <h4 class="exp-role">Medical Equipment Program Intern (Volunteer)</h4>
+                  <span class="exp-date">May 2025 &ndash; Nov 2025</span>
+                </div>
+                <div class="exp-org">
+                  <span>DC Shares (DC Assistive Technology Program)</span>
+                  <span class="exp-location">&bull; Washington, D.C.</span>
+                </div>
+                <ul class="exp-bullets">
+                  <li>Troubleshot, repaired, inspected, and documented donated durable medical equipment including wheelchairs and walkers for community redistribution.</li>
+                  <li>Maintained inventory databases and compiled clinical and community accessibility resource lists.</li>
+                </ul>
+              </div>
+            </article>
+
+          </div>
+        </div>
+
+        <!-- Education -->
+        <div class="resume-block">
+          <h3 class="subsection-title">Education</h3>
+          <div class="edu-grid">
+            <article class="card">
+              <h4 class="edu-degree">Graduate Degree in Biomedical Engineering</h4>
+              <p class="edu-school">University of Connecticut (UConn)</p>
+              <p class="edu-meta">2026 &ndash; 2028 (Expected) &bull; Clinical Engineering Track</p>
+              <p class="edu-notes">Clinical Engineering Internship Program (CEIP) fellow combining graduate coursework with hands-on hospital clinical engineering rotations.</p>
+            </article>
+
+            <article class="card">
+              <h4 class="edu-degree">B.S. in Biomedical Engineering</h4>
+              <p class="edu-school">The George Washington University</p>
+              <p class="edu-meta">May 2026 &bull; Washington, D.C.</p>
+              <p class="edu-notes">Completed electrical engineering electives including electronics design, biomedical instrumentation, and systems analysis.</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Technical Skills & Coursework -->
+        <div class="resume-block">
+          <h3 class="subsection-title">Technical Skills &amp; Coursework</h3>
+          <div class="skills-grid">
+
+            <div class="card">
+              <h4 class="skill-category-title">Clinical Connectivity &amp; Standards</h4>
+              <div class="tag-list">
+                <span class="tag">HL7</span>
+                <span class="tag">FHIR</span>
+                <span class="tag">IEEE 11073</span>
+                <span class="tag">NFPA 99</span>
+                <span class="tag">Epic EHR</span>
+                <span class="tag">Capsule SmartLinx</span>
+                <span class="tag">Ensemble</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 class="skill-category-title">Medical Systems &amp; Operations</h4>
+              <div class="tag-list">
+                <span class="tag">GE CARESCAPE (B450/B850)</span>
+                <span class="tag">GE Gateway</span>
+                <span class="tag">Unity ID</span>
+                <span class="tag">CMMS</span>
+                <span class="tag">RTLS</span>
+                <span class="tag">Preventive Maintenance</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 class="skill-category-title">Software &amp; Engineering</h4>
+              <div class="tag-list">
+                <span class="tag">Python</span>
+                <span class="tag">MATLAB</span>
+                <span class="tag">Java</span>
+                <span class="tag">Kotlin</span>
+                <span class="tag">C / Monkey C</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <h4 class="skill-category-title">Continuing Education</h4>
+              <div class="tag-list">
+                <span class="tag">CompTIA A+ Core 1 (LinkedIn Learning)</span>
+                <span class="tag">Biomedical Equipment Maintenance (edX)</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 3: INTERESTS
+         ====================================================================== -->
+    <section id="interests">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Outside the Hospital</span>
+            <h2 class="section-title">Interests</h2>
+          </div>
+        </div>
+
+        <div class="interests-grid">
+          <!-- Ultimate Frisbee -->
+          <article class="card interest-card">
+            <div class="interest-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <ellipse cx="12" cy="12" rx="10" ry="4.5"></ellipse>
+                <ellipse cx="12" cy="12" rx="5" ry="2"></ellipse>
+              </svg>
+            </div>
+            <div>
+              <h3 class="interest-title">Ultimate Frisbee</h3>
+              <p class="interest-desc">
+                Four years of collegiate competition under USAU rules, plus Boston/Cambridge leagues and beach tournaments.
+              </p>
+            </div>
+          </article>
+
+          <!-- High-Altitude Backpacking -->
+          <article class="card interest-card">
+            <div class="interest-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 3l4 8 5-5 5 15H2L8 3z"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="interest-title">High-Altitude Backpacking</h3>
+              <p class="interest-desc">
+                Multi-day treks including the Salkantay Trek to Machu Picchu (Peru), Quilotoa Loop (Ecuador), and Acatenango Volcano (Guatemala).
+              </p>
+            </div>
+          </article>
+
+          <!-- Gravel Biking & Running -->
+          <article class="card interest-card">
+            <div class="interest-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="interest-title">Gravel Biking &amp; Running</h3>
+              <p class="interest-desc">
+                Year-round gravel biking and daily commuting around Cambridge and Boston, paired with regular distance running.
+              </p>
+            </div>
+          </article>
+
+          <!-- Cooking & Sports -->
+          <article class="card interest-card">
+            <div class="interest-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+                <path d="M7 2v20"></path>
+                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
+              </svg>
+            </div>
+            <div>
+              <h3 class="interest-title">Cooking &amp; Sports</h3>
+              <p class="interest-desc">
+                Home cooking and baking, UConn &amp; GW basketball, college football, NFL (32-team IDP fantasy), and Liverpool FC.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SECTION 4: PHOTO GALLERY
+         ====================================================================== -->
+    <section id="photos">
+      <div class="container">
+        <div class="section-header">
+          <div>
+            <span class="section-eyebrow">Field Notes &amp; Snapshots</span>
+            <h2 class="section-title">Photo Gallery</h2>
+          </div>
+        </div>
+
+        <!-- Category Filter Pills -->
+        <div class="gallery-filters" role="tablist" aria-label="Filter photos by category">
+          <button type="button" class="filter-pill active" data-filter="All" role="tab" aria-selected="true">All</button>
+          <button type="button" class="filter-pill" data-filter="Treks & Travel" role="tab" aria-selected="false">Treks &amp; Travel</button>
+          <button type="button" class="filter-pill" data-filter="Outdoors & Cycling" role="tab" aria-selected="false">Outdoors &amp; Cycling</button>
+          <button type="button" class="filter-pill" data-filter="City & Everyday" role="tab" aria-selected="false">City &amp; Everyday</button>
+        </div>
+
+        <!-- Responsive Photo Grid (populated by JavaScript) -->
+        <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER / CONTACT
+       ======================================================================== -->
+  <footer id="contact" class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div>
+          <h2 class="footer-heading">Get in Touch</h2>
+          <p class="footer-sub">Based in Boston / Cambridge, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
+        </div>
+
+        <!-- UPDATE LINKS: Replace placeholder email and social URLs below -->
+        <div class="footer-links">
+          <a href="mailto:roan@example.com" class="footer-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+            <span>Email</span>
+          </a>
+          <a href="https://linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+              <rect x="2" y="9" width="4" height="12"></rect>
+              <circle cx="4" cy="4" r="2"></circle>
+            </svg>
+            <span>LinkedIn</span>
+          </a>
+          <a href="https://github.com/your-username" target="_blank" rel="noopener noreferrer" class="footer-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+            </svg>
+            <span>GitHub</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>&copy; 2026 Roan Riordan. All rights reserved.</span>
+        <span>Boston / Cambridge, MA</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       LIGHTBOX MODAL VIEWER
+       ======================================================================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo Lightbox Viewer">
+    <div class="lightbox-dialog">
+      <div class="lightbox-topbar">
+        <span id="lightboxCounter" class="lightbox-counter">1 / 9</span>
+        <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close lightbox">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lightbox-stage">
+        <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+        </button>
+
+        <img id="lightboxImg" class="lightbox-img" src="" alt="" />
+
+        <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="lightbox-caption">
+        <div>
+          <div id="lightboxTitle" class="lightbox-title"></div>
+          <div id="lightboxLocation" class="lightbox-location"></div>
+        </div>
+        <span id="lightboxBadge" class="lightbox-badge"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       ======================================================================== -->
+  <script>
+    /**
+     * PHOTO GALLERY DATA
+     * ------------------------------------------------------------------------
+     * To use your own photos on GitHub Pages:
+     * 1. Create a `/photos` folder in your repository root.
+     * 2. Upload your JPG/WebP images (e.g., `photos/salkantay.jpg`).
+     * 3. Replace the `src` URLs below with `'photos/your-image.jpg'`.
+     */
+    const PHOTOS = [
+      {
+        src: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80",
+        title: "Salkantay Trek Approach",
+        location: "Cusco Region, Peru",
+        category: "Treks & Travel"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
+        title: "High-Altitude Alpine Ridge",
+        location: "Andes Mountains",
+        category: "Treks & Travel"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80",
+        title: "Crater Lake Overlook",
+        location: "Quilotoa Loop, Ecuador",
+        category: "Treks & Travel"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=1200&q=80",
+        title: "Early Morning Gravel Loop",
+        location: "Greater Boston, MA",
+        category: "Outdoors & Cycling"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&q=80",
+        title: "Trail Run at Sunrise",
+        location: "Middlesex Fells, MA",
+        category: "Outdoors & Cycling"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
+        title: "Coastal Beach Tournament",
+        location: "New England Coast",
+        category: "Outdoors & Cycling"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1501979376754-2ff867a4f659?auto=format&fit=crop&w=1200&q=80",
+        title: "Charles River Skyline",
+        location: "Boston / Cambridge, MA",
+        category: "City & Everyday"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1509440159596-0249088772ff?auto=format&fit=crop&w=1200&q=80",
+        title: "Weekend Sourdough Bake",
+        location: "Cambridge, MA",
+        category: "City & Everyday"
+      },
+      {
+        src: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
+        title: "Autumn Commute",
+        location: "Cambridge, MA",
+        category: "City & Everyday"
+      }
+    ];
+
+    /* ------------------------------------------------------------------------
+       1. THEME TOGGLE (Light / Dark Mode with localStorage persistence)
+       ------------------------------------------------------------------------ */
+    (function initThemeToggle() {
+      const toggleBtn = document.getElementById('themeToggle');
+      if (!toggleBtn) return;
+
+      toggleBtn.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        const next = current === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        try {
+          localStorage.setItem('theme', next);
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+      });
+    })();
+
+    /* ------------------------------------------------------------------------
+       2. MOBILE NAVIGATION MENU
+       ------------------------------------------------------------------------ */
+    (function initMobileMenu() {
+      const btn = document.getElementById('mobileMenuBtn');
+      const drawer = document.getElementById('mobileNav');
+      if (!btn || !drawer) return;
+
+      const closeMenu = () => {
+        drawer.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      };
+
+      btn.addEventListener('click', () => {
+        const isOpen = drawer.classList.toggle('open');
+        btn.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      // Close drawer when any mobile nav link is clicked
+      drawer.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', closeMenu);
+      });
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer.classList.contains('open')) {
+          closeMenu();
+        }
+      });
+    })();
+
+    /* ------------------------------------------------------------------------
+       3. PHOTO GALLERY & LIGHTBOX VIEWER
+       ------------------------------------------------------------------------ */
+    (function initGalleryAndLightbox() {
+      const grid = document.getElementById('photoGrid');
+      const filterBtns = document.querySelectorAll('.filter-pill');
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      const lbTitle = document.getElementById('lightboxTitle');
+      const lbLocation = document.getElementById('lightboxLocation');
+      const lbBadge = document.getElementById('lightboxBadge');
+      const lbCounter = document.getElementById('lightboxCounter');
+      const lbClose = document.getElementById('lightboxClose');
+      const lbPrev = document.getElementById('lightboxPrev');
+      const lbNext = document.getElementById('lightboxNext');
+
+      if (!grid || !lightbox) return;
+
+      let activeCategory = 'All';
+      let filteredPhotos = [...PHOTOS];
+      let currentIndex = 0;
+
+      // Fallback placeholder if an image fails to load
+      const getFallbackUrl = (title) =>
+        `https://placehold.co/800x600/1e293b/94a3b8?text=${encodeURIComponent(title)}`;
+
+      // Render filtered photo cards
+      function renderGallery() {
+        filteredPhotos =
+          activeCategory === 'All'
+            ? [...PHOTOS]
+            : PHOTOS.filter((p) => p.category === activeCategory);
+
+        grid.innerHTML = '';
+
+        filteredPhotos.forEach((photo, idx) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'photo-card';
+          card.setAttribute('aria-label', `View photo: ${photo.title}, ${photo.location}`);
+
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = `${photo.title} — ${photo.location}`;
+          img.loading = 'lazy';
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = getFallbackUrl(photo.title);
+          };
+
+          const overlay = document.createElement('div');
+          overlay.className = 'photo-overlay';
+          overlay.innerHTML = `
+            <span class="photo-title">${photo.title}</span>
+            <span class="photo-location">${photo.location}</span>
+          `;
+
+          card.appendChild(img);
+          card.appendChild(overlay);
+          card.addEventListener('click', () => openLightbox(idx));
+          grid.appendChild(card);
+        });
+      }
+
+      // Filter pill click handlers
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-filter') || 'All';
+          filterBtns.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-selected', String(isActive));
+          });
+          renderGallery();
+        });
+      });
+
+      // Lightbox controls
+      function updateLightbox() {
+        const photo = filteredPhotos[currentIndex];
+        if (!photo) return;
+
+        lbImg.src = photo.src;
+        lbImg.alt = `${photo.title} — ${photo.location}`;
+        lbImg.onerror = function () {
+          this.onerror = null;
+          this.src = getFallbackUrl(photo.title);
+        };
+        lbTitle.textContent = photo.title;
+        lbLocation.textContent = photo.location;
+        lbBadge.textContent = photo.category;
+        lbCounter.textContent = `${currentIndex + 1} / ${filteredPhotos.length}`;
+      }
+
+      function openLightbox(index) {
+        currentIndex = index;
+        updateLightbox();
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        lbClose.focus();
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function showPrev() {
+        currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+        updateLightbox();
+      }
+
+      function showNext() {
+        currentIndex = (currentIndex + 1) % filteredPhotos.length;
+        updateLightbox();
+      }
+
+      lbClose.addEventListener('click', closeLightbox);
+      lbPrev.addEventListener('click', showPrev);
+      lbNext.addEventListener('click', showNext);
+
+      // Backdrop click to close
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) {
+          closeLightbox();
+        }
+      });
+
+      // Keyboard navigation
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
+      });
+
+      // Touch swipe navigation on mobile
+      let touchStartX = 0;
+      lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      lightbox.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) > 50) {
+          if (delta > 0) showPrev();
+          else showNext();
+        }
+      }, { passive: true });
+
+      // Initial render
+      renderGallery();
+    })();
+  </script>
+</body>
+</html>
