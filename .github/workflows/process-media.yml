@@ -7,6 +7,9 @@ on:
       - '!media/photos.json'
       - '!media/thumbs/**'
       - '!media/og-preview.jpg'
+  schedule:
+    # Automatically check your Google Drive folder for new photos every 6 hours
+    - cron: '0 */6 * * *'
   workflow_dispatch:
     inputs:
       reprocess_ai:
@@ -23,6 +26,11 @@ on:
         description: 'Force regenerate all WebP preview thumbnails & Open Graph preview'
         required: false
         default: false
+        type: boolean
+      prune_deleted_drive_files:
+        description: 'Delete photos from the site when removed from your Google Drive folder'
+        required: false
+        default: true
         type: boolean
 
 permissions:
@@ -41,15 +49,20 @@ jobs:
           python-version: '3.12'
 
       - name: Install dependencies
-        run: pip install pillow pillow-heif requests
+        run: pip install pillow pillow-heif requests google-auth
 
-      - name: Process images, protect GPS privacy, build WebP thumbs & OG preview, and generate media/photos.json
+      - name: Sync Google Drive, process images, protect GPS privacy, build WebP thumbs & OG preview, and generate media/photos.json
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PRIVATE_GPS_ZONES: ${{ secrets.PRIVATE_GPS_ZONES }}
+          GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+          GDRIVE_API_KEY: ${{ secrets.GDRIVE_API_KEY }}
+          GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
           REPROCESS_AI: ${{ inputs.reprocess_ai || 'false' }}
           AI_WRITE_CAPTIONS: ${{ inputs.ai_write_captions || 'false' }}
           REGENERATE_THUMBS: ${{ inputs.regenerate_thumbs || 'false' }}
+          EVENT_NAME: ${{ github.event_name }}
+          PRUNE_DELETED_DRIVE: ${{ inputs.prune_deleted_drive_files }}
         run: |
           python3 - << 'EOF'
           import base64
@@ -57,6 +70,7 @@ jobs:
           import json
           import math
           import os
+          import re
           import time
           from datetime import datetime
           from pathlib import Path
@@ -73,6 +87,14 @@ jobs:
           OG_PREVIEW_PATH = MEDIA_DIR / "og-preview.jpg"
           IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
           CONVERT_EXTS = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".webp"}
+          MIME_TO_EXT = {
+              "image/jpeg": ".jpg",
+              "image/jpg": ".jpg",
+              "image/png": ".png",
+              "image/webp": ".webp",
+              "image/heic": ".heic",
+              "image/heif": ".heif",
+          }
           MAX_EDGE_PX = 2000
           THUMB_MAX_EDGE_PX = 800
           THUMB_WEBP_QUALITY = 84
@@ -80,9 +102,19 @@ jobs:
           # Round published map coordinates to ~1.1 km neighborhood precision by default
           DEFAULT_GPS_DECIMALS = 2
           GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+          GDRIVE_FOLDER_RAW = os.environ.get("GDRIVE_FOLDER_ID", "").strip()
+          GDRIVE_API_KEY = os.environ.get("GDRIVE_API_KEY", "").strip()
+          GDRIVE_SA_JSON = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
           REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
           AI_WRITE_CAPTIONS = os.environ.get("AI_WRITE_CAPTIONS", "false").strip().lower() == "true"
           REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
+          EVENT_NAME = os.environ.get("EVENT_NAME", "").strip()
+          # Auto-prune deletions on scheduled/push runs; honor checkbox on manual workflow_dispatch runs
+          PRUNE_DELETED_DRIVE = (
+              True
+              if EVENT_NAME != "workflow_dispatch"
+              else os.environ.get("PRUNE_DELETED_DRIVE", "true").strip().lower() != "false"
+          )
 
           # Optional secret PRIVATE_GPS_ZONES JSON list:
           # [{"name": "Home", "lat": 42.36, "lng": -71.06, "radius_km": 2.0, "mode": "hide"}]
@@ -132,6 +164,256 @@ jobs:
 
           MEDIA_DIR.mkdir(exist_ok=True)
           THUMBS_DIR.mkdir(exist_ok=True)
+
+          def extract_drive_folder_id(raw_value):
+              """Accept either a raw Google Drive folder ID or a full Drive folder URL."""
+              val = str(raw_value or "").strip()
+              if not val:
+                  return ""
+              match = re.search(r"/folders/([a-zA-Z0-9_-]+)", val)
+              if match:
+                  return match.group(1)
+              match = re.search(r"[?&]id=([a-zA-Z0-9_-]+)", val)
+              if match:
+                  return match.group(1)
+              return val.split("?")[0].strip("/")
+
+          def sanitize_drive_filename(name, mime_type, file_id):
+              """Produce a safe local filename with a valid image extension."""
+              clean = re.sub(r"[\\/:\*\?\"<>\|]+", "_", str(name or "").strip()).lstrip(".")
+              if not clean:
+                  clean = f"drive_{file_id[:8]}"
+              p = Path(clean)
+              ext = p.suffix.lower()
+              if ext not in CONVERT_EXTS:
+                  inferred = MIME_TO_EXT.get(str(mime_type or "").lower())
+                  if inferred:
+                      clean = f"{p.stem}{inferred}"
+              return clean
+
+          def load_existing_manifest():
+              existing = {}
+              if MANIFEST_PATH.exists():
+                  try:
+                      raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+                      items = raw if isinstance(raw, list) else raw.get("photos", [])
+                      for item in items:
+                          if isinstance(item, dict) and item.get("src"):
+                              existing[item["src"]] = item
+                  except Exception as e:
+                      print(f"Could not parse existing photos.json: {e}")
+              return existing
+
+          def sync_from_google_drive(existing_by_src):
+              """Download newly added images from a shared Google Drive folder into media/."""
+              drive_meta_by_stem = {}
+              folder_id = extract_drive_folder_id(GDRIVE_FOLDER_RAW)
+              if not folder_id or (not GDRIVE_API_KEY and not GDRIVE_SA_JSON):
+                  print("Google Drive sync skipped (set GDRIVE_FOLDER_ID and GDRIVE_API_KEY or GDRIVE_SERVICE_ACCOUNT_JSON).")
+                  return drive_meta_by_stem
+
+              # Support either a Service Account JSON key or a plain-text Google Drive API Key
+              api_key_param = GDRIVE_API_KEY
+              use_service_account = GDRIVE_SA_JSON.startswith("{")
+              if not api_key_param and GDRIVE_SA_JSON and not use_service_account:
+                  # Fallback if a plain-text API key was pasted into GDRIVE_SERVICE_ACCOUNT_JSON
+                  api_key_param = GDRIVE_SA_JSON
+
+              if use_service_account:
+                  try:
+                      from google.auth.transport.requests import AuthorizedSession
+                      from google.oauth2 import service_account
+
+                      creds_info = json.loads(GDRIVE_SA_JSON)
+                      creds = service_account.Credentials.from_service_account_info(
+                          creds_info,
+                          scopes=["https://www.googleapis.com/auth/drive.readonly"],
+                      )
+                      session = AuthorizedSession(creds)
+                      api_key_param = ""
+                  except Exception as e:
+                      print(f"Google Drive service account auth error: {e}")
+                      return drive_meta_by_stem
+              else:
+                  session = requests.Session()
+
+              # Verify read access to the Drive folder before listing or pruning
+              # (prevents wiping photos if folder sharing settings or keys break)
+              folder_check_params = {
+                  "fields": "id, name, mimeType, trashed",
+                  "supportsAllDrives": "true",
+              }
+              if api_key_param:
+                  folder_check_params["key"] = api_key_param
+              folder_resp = session.get(
+                  f"https://www.googleapis.com/drive/v3/files/{folder_id}",
+                  params=folder_check_params,
+                  timeout=30,
+              )
+              if not folder_resp.ok:
+                  tip = (
+                      "Tip: With a plain API key, set the Drive folder's General access to 'Anyone with the link' -> 'Viewer'."
+                      if api_key_param
+                      else "Tip: Ensure the Drive folder is shared (Viewer) with your service account email."
+                  )
+                  print(f"Google Drive folder check failed ({folder_resp.status_code}): {folder_resp.text[:250]}\n{tip}")
+                  return drive_meta_by_stem
+              if folder_resp.json().get("trashed"):
+                  print("Google Drive folder is in Trash; skipping sync and pruning to avoid accidental deletions.")
+                  return drive_meta_by_stem
+
+              # Index already-synced Drive IDs and pre-existing local stems to avoid re-downloading
+              synced_by_drive_id = {}
+              stem_to_existing = {}
+              for src, item in existing_by_src.items():
+                  stem = Path(src).stem.lower()
+                  stem_to_existing[stem] = item
+                  if item.get("driveFileId"):
+                      synced_by_drive_id[item["driveFileId"]] = item
+
+              local_stems = {
+                  p.stem.lower()
+                  for p in MEDIA_DIR.iterdir()
+                  if p.is_file() and not p.name.startswith(".") and p.name != OG_PREVIEW_PATH.name
+              }
+
+              # List all non-trashed files inside the target Drive folder (paginated)
+              drive_files = []
+              page_token = None
+              while True:
+                  params = {
+                      "q": f"'{folder_id}' in parents and trashed = false",
+                      "fields": "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+                      "pageSize": 100,
+                      "includeItemsFromAllDrives": "true",
+                      "supportsAllDrives": "true",
+                  }
+                  if page_token:
+                      params["pageToken"] = page_token
+                  if api_key_param:
+                      params["key"] = api_key_param
+
+                  resp = session.get(
+                      "https://www.googleapis.com/drive/v3/files",
+                      params=params,
+                      timeout=30,
+                  )
+                  if not resp.ok:
+                      tip = (
+                          "Tip: With a plain API key, set the Drive folder's General access to 'Anyone with the link' -> 'Viewer'."
+                          if api_key_param
+                          else "Tip: Ensure the Drive folder is shared (Viewer) with your service account email."
+                      )
+                      print(f"Google Drive list error ({resp.status_code}): {resp.text[:250]}\n{tip}")
+                      return drive_meta_by_stem
+
+                  payload = resp.json()
+                  drive_files.extend(payload.get("files", []))
+                  page_token = payload.get("nextPageToken")
+                  if not page_token:
+                      break
+
+              print(f"Found {len(drive_files)} item(s) in Google Drive folder {folder_id}.")
+              seen_drive_ids = set()
+              downloaded_count = 0
+
+              for f in drive_files:
+                  file_id = f.get("id", "")
+                  name = f.get("name", "")
+                  mime = str(f.get("mimeType", "")).lower()
+                  modified_time = f.get("modifiedTime", "")
+                  if not file_id or mime.startswith("application/vnd.google-apps."):
+                      continue
+
+                  safe_name = sanitize_drive_filename(name, mime, file_id)
+                  ext = Path(safe_name).suffix.lower()
+                  if not (mime.startswith("image/") or ext in CONVERT_EXTS):
+                      print(f"Skipping non-image Drive file: {name} ({mime})")
+                      continue
+                  if ext not in CONVERT_EXTS:
+                      print(f"Skipping unsupported image format: {name} ({mime})")
+                      continue
+
+                  seen_drive_ids.add(file_id)
+
+                  # 1) Already synced by Drive file ID and still exists locally
+                  prev_synced = synced_by_drive_id.get(file_id)
+                  if prev_synced and Path(prev_synced["src"]).exists():
+                      stem_key = Path(prev_synced["src"]).stem.lower()
+                      drive_meta_by_stem[stem_key] = {
+                          "driveFileId": file_id,
+                          "driveModifiedTime": modified_time,
+                      }
+                      continue
+
+                  # 2) Pre-existing manually uploaded photo with matching stem (link without re-downloading)
+                  candidate_stem = Path(safe_name).stem.lower()
+                  existing_same_stem = stem_to_existing.get(candidate_stem)
+                  if (
+                      candidate_stem in local_stems
+                      and (not existing_same_stem or not existing_same_stem.get("driveFileId"))
+                  ):
+                      drive_meta_by_stem[candidate_stem] = {
+                          "driveFileId": file_id,
+                          "driveModifiedTime": modified_time,
+                      }
+                      print(f"Linked existing local photo '{candidate_stem}' to Drive file '{name}'.")
+                      continue
+
+                  # Avoid overwriting a different Drive file that shares the exact same filename
+                  if candidate_stem in local_stems:
+                      safe_name = f"{Path(safe_name).stem}_{file_id[:6]}{ext}"
+                      candidate_stem = Path(safe_name).stem.lower()
+
+                  dest_path = MEDIA_DIR / safe_name
+                  tmp_path = MEDIA_DIR / f".{safe_name}.download"
+                  try:
+                      dl_params = {"alt": "media", "supportsAllDrives": "true"}
+                      if api_key_param:
+                          dl_params["key"] = api_key_param
+                      dl = session.get(
+                          f"https://www.googleapis.com/drive/v3/files/{file_id}",
+                          params=dl_params,
+                          stream=True,
+                          timeout=60,
+                      )
+                      if not dl.ok:
+                          print(f"Failed downloading '{name}' ({dl.status_code}): {dl.text[:160]}")
+                          continue
+                      with tmp_path.open("wb") as fh:
+                          for chunk in dl.iter_content(chunk_size=1024 * 256):
+                              if chunk:
+                                  fh.write(chunk)
+                      tmp_path.replace(dest_path)
+                      local_stems.add(candidate_stem)
+                      drive_meta_by_stem[candidate_stem] = {
+                          "driveFileId": file_id,
+                          "driveModifiedTime": modified_time,
+                      }
+                      downloaded_count += 1
+                      print(f"Downloaded from Drive: {name} -> {dest_path.name}")
+                  except Exception as e:
+                      if tmp_path.exists():
+                          tmp_path.unlink()
+                      print(f"Download error for '{name}': {e}")
+
+              # Automatic pruning: removes local photos synced/linked from Drive once deleted from the folder
+              # (never touches manual GitHub-only uploads that do not have a driveFileId)
+              pruned_count = 0
+              if PRUNE_DELETED_DRIVE:
+                  for drive_id, item in synced_by_drive_id.items():
+                      if drive_id not in seen_drive_ids:
+                          stale_path = Path(item["src"])
+                          if stale_path.exists():
+                              stale_path.unlink()
+                              pruned_count += 1
+                              print(f"Deleted photo removed from Drive: {stale_path.name}")
+
+              print(
+                  f"Google Drive sync complete ({downloaded_count} new photo(s) downloaded, "
+                  f"{pruned_count} deleted photo(s) removed)."
+              )
+              return drive_meta_by_stem
 
           def normalize_category(raw_cat):
               cleaned = " ".join(str(raw_cat or "").strip().split())
@@ -313,6 +595,11 @@ jobs:
               except Exception as e:
                   print(f"Thumbnail warning for {src_path.name}: {e}")
                   return f"media/{src_path.name}"
+
+          # 0. Load existing photos.json and sync any new photos from Google Drive
+          existing_by_src = load_existing_manifest()
+          drive_meta_by_stem = sync_from_google_drive(existing_by_src)
+
           # 1. Convert HEIC (including misnamed .jpg), bake upright rotation, strip raw GPS EXIF, cap max edge, and generate WebP thumbs
           exif_cache = {}
           for path in sorted(MEDIA_DIR.iterdir()):
@@ -375,18 +662,7 @@ jobs:
               except Exception as e:
                   print(f"Processing warning for {path.name}: {e}")
 
-          # 2. Load existing photos.json to preserve manual edits and previous AI captions
-          existing_by_src = {}
-          if MANIFEST_PATH.exists():
-              try:
-                  raw = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
-                  items = raw if isinstance(raw, list) else raw.get("photos", [])
-                  for item in items:
-                      if isinstance(item, dict) and item.get("src"):
-                          existing_by_src[item["src"]] = item
-              except Exception as e:
-                  print(f"Could not parse existing photos.json: {e}")
-
+          # 2. Reverse geocoding & Gemini category tagging helpers
           geo_cache = {}
           last_geo_call = 0.0
 
@@ -612,10 +888,26 @@ jobs:
                   "aspectRatio": aspect_ratio,
                   "captionSource": caption_source or "exif",
               }
-              # Preserve optional manual metadata fields
-              for opt_key in ("alt", "featured", "hero", "ogPreview", "hideLocation", "exactLocation"):
+
+              # Preserve optional manual metadata fields & Google Drive sync tracking
+              for opt_key in (
+                  "alt",
+                  "featured",
+                  "hero",
+                  "ogPreview",
+                  "hideLocation",
+                  "exactLocation",
+                  "driveFileId",
+                  "driveModifiedTime",
+              ):
                   if opt_key in prev:
                       entry[opt_key] = prev[opt_key]
+
+              drive_meta = drive_meta_by_stem.get(path.stem.lower())
+              if drive_meta:
+                  entry["driveFileId"] = drive_meta["driveFileId"]
+                  if drive_meta.get("driveModifiedTime"):
+                      entry["driveModifiedTime"] = drive_meta["driveModifiedTime"]
 
               photos.append(entry)
 
@@ -645,7 +937,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add media/
+          git add -A media/
           if ! git diff --cached --quiet; then
             git commit -m "Process media, build WebP previews, and update photos.json"
             git push
