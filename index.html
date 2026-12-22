@@ -11,6 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
+  <!-- Leaflet.js CSS for Interactive Photo Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
   <!-- Prevent flash of incorrect theme on initial load -->
   <script>
     (function () {
@@ -198,7 +201,7 @@
     .site-header {
       position: sticky;
       top: 0;
-      z-index: 100;
+      z-index: 1000;
       height: var(--nav-height);
       background-color: var(--bg-nav);
       backdrop-filter: blur(12px);
@@ -305,7 +308,7 @@
       border-bottom: 1px solid var(--border-color);
       padding: 16px 24px 24px;
       box-shadow: var(--shadow-lg);
-      z-index: 99;
+      z-index: 999;
     }
 
     .mobile-nav.open {
@@ -448,18 +451,77 @@
       border-top: 1px solid var(--border-color);
     }
 
-    .social-pill {
+    .contact-inline-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .email-text-link {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 13px;
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      transition: color var(--transition);
+    }
+
+    .email-text-link:hover {
+      color: var(--accent);
+    }
+
+    .contact-icon-btn {
+      width: 34px;
+      height: 34px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
       background-color: var(--bg-surface);
-      font-size: 0.85rem;
-      font-weight: 500;
       color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
       transition: all var(--transition);
+    }
+
+    .contact-icon-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .contact-icon-btn .icon-copy,
+    .contact-icon-btn .icon-check {
+      position: absolute;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .contact-icon-btn .icon-check {
+      opacity: 0;
+      transform: scale(0.6);
+      color: #16a34a;
+    }
+
+    [data-theme="dark"] .contact-icon-btn .icon-check {
+      color: #4ade80;
+    }
+
+    .contact-icon-btn.copied {
+      border-color: rgba(22, 163, 74, 0.45);
+      background-color: rgba(22, 163, 74, 0.1);
+    }
+
+    .contact-icon-btn.copied .icon-copy {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+
+    .contact-icon-btn.copied .icon-check {
+      opacity: 1;
+      transform: scale(1);
     }
 
     .social-pill:hover {
@@ -737,13 +799,303 @@
     }
 
     /* ==========================================================================
-       8. PHOTO GALLERY SECTION
+       8. INTERACTIVE PHOTO MAP & GALLERY SECTION
        ========================================================================== */
+    .map-wrapper {
+      margin-bottom: 32px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .map-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+    }
+
+    .map-chips {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .map-chip {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .map-chip:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .map-chip.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .map-reset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .map-reset-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .map-status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .map-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      max-width: 640px;
+    }
+
+    #photoMap {
+      width: 100%;
+      height: 400px;
+      position: relative;
+      z-index: 1;
+      background-color: var(--bg-subtle);
+    }
+
+    /* Custom Leaflet Pin Marker */
+    .custom-map-pin {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    [data-theme="dark"] .custom-map-pin {
+      color: #0b1120;
+      border-color: #0b1120;
+    }
+
+    .custom-map-pin:hover {
+      transform: scale(1.14);
+    }
+
+    /* Custom Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 0;
+    }
+
+    .leaflet-popup-tip {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+    }
+
+    .leaflet-popup-content {
+      margin: 14px;
+      min-width: 220px;
+      max-width: 260px;
+      font-family: var(--font-sans);
+    }
+
+    .popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .popup-location {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .popup-count {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      background-color: var(--accent-soft);
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+    }
+
+    .popup-thumbs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .popup-thumb-btn {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--border-color);
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .popup-thumb-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+
+    .popup-thumb-btn:hover img {
+      transform: scale(1.06);
+    }
+
+    .popup-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .popup-btn {
+      flex: 1;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      text-align: center;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      transition: all var(--transition);
+    }
+
+    .popup-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .popup-btn-primary {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .popup-btn-primary {
+      color: #0b1120;
+    }
+
+    .popup-btn-primary:hover {
+      background-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .popup-btn-primary:hover {
+      color: #0b1120;
+    }
+
+    .gallery-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
     .gallery-filters {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 28px;
+    }
+
+    .active-location-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+    }
+
+    .active-location-pill.visible {
+      display: inline-flex;
+    }
+
+    .clear-loc-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      color: #ffffff;
+      font-size: 0.75rem;
+      line-height: 1;
+    }
+
+    [data-theme="dark"] .clear-loc-btn {
+      color: #0b1120;
     }
 
     .filter-pill {
@@ -845,13 +1197,85 @@
       margin-top: 3px;
     }
 
+    /* Minimalist Placeholder Card for Local /media/ Files Not Yet Uploaded */
+    .media-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      text-align: center;
+      background: linear-gradient(145deg, var(--bg-subtle) 0%, var(--bg-surface) 100%);
+      color: var(--text-muted);
+    }
+
+    .media-placeholder-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .media-placeholder-name {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-all;
+      max-width: 100%;
+    }
+
+    .media-placeholder-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--text-muted);
+    }
+
+    .media-format-badge {
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Lightbox Fallback Box */
+    .lightbox-fallback {
+      width: 100%;
+      max-width: 560px;
+      min-height: 280px;
+      border-radius: var(--radius-md);
+      background-color: #111827;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      text-align: center;
+    }
+
     /* ==========================================================================
        9. LIGHTBOX MODAL
        ========================================================================== */
     .lightbox {
       position: fixed;
       inset: 0;
-      z-index: 1000;
+      z-index: 2000;
       background-color: rgba(11, 17, 32, 0.92);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
@@ -961,7 +1385,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       color: #f1f5f9;
     }
 
@@ -970,11 +1394,50 @@
       font-weight: 600;
     }
 
+    .lightbox-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 3px;
+    }
+
     .lightbox-location {
       font-family: var(--font-mono);
       font-size: 0.8rem;
       color: #94a3b8;
-      margin-top: 2px;
+    }
+
+    .lightbox-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .lightbox-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lightbox-map-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 5px 12px;
+      border-radius: var(--radius-full);
+      background-color: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f1f5f9;
+      transition: all var(--transition);
+    }
+
+    .lightbox-map-btn:hover {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #0b1120;
     }
 
     .lightbox-badge {
@@ -1113,6 +1576,10 @@
     @media (max-width: 540px) {
       .photo-grid {
         grid-template-columns: 1fr;
+      }
+
+      #photoMap {
+        height: 320px;
       }
 
       .timeline {
@@ -1280,33 +1747,45 @@
             <a href="#resume" class="btn btn-primary">View Resume</a>
           </div>
 
-          <!-- Compact social & contact row -->
+          <!-- Compact inline contact & social row -->
           <div class="hero-socials">
-            <a href="mailto:roanjriordan@gmail.com" class="social-pill">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                <polyline points="22,6 12,13 2,6"></polyline>
-              </svg>
-              <span>roanjriordan@gmail.com</span>
-            </a>
-            <button type="button" class="social-pill copy-email-btn" data-feedback="heroCopyFeedback" aria-label="Copy email address to clipboard">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-              </svg>
-              <span>Copy Email</span>
-            </button>
-            <span id="heroCopyFeedback" class="copy-feedback" role="status" aria-live="polite">Copied!</span>
-
-            <!-- UPDATE LINKS: Replace placeholder LinkedIn URL with your real profile -->
-            <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="social-pill">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                <rect x="2" y="9" width="4" height="12"></rect>
-                <circle cx="4" cy="4" r="2"></circle>
-              </svg>
-              <span>LinkedIn</span>
-            </a>
+            <div class="contact-inline-group">
+              <a href="mailto:roanjriordan@gmail.com" class="email-text-link">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                  <polyline points="22,6 12,13 2,6"></polyline>
+                </svg>
+                <span>roanjriordan@gmail.com</span>
+              </a>
+              <button
+                type="button"
+                class="contact-icon-btn copy-email-btn"
+                title="Copy email"
+                aria-label="Copy email address"
+              >
+                <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+              </button>
+              <a
+                href="https://www.linkedin.com/in/roan-riordan"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="contact-icon-btn"
+                title="LinkedIn"
+                aria-label="Roan Riordan on LinkedIn"
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                  <rect x="2" y="9" width="4" height="12"></rect>
+                  <circle cx="4" cy="4" r="2"></circle>
+                </svg>
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -1433,7 +1912,9 @@
                 <span class="tag">HL7</span>
                 <span class="tag">FHIR</span>
                 <span class="tag">IEEE 11073</span>
-                <span class="tag">NFPA 99 Electrical Safety Testing</span>
+                <span class="tag">NFPA 99</span>
+                <span class="tag">CMMS</span>
+                <span class="tag">Epic EHR</span>
               </div>
             </div>
 
@@ -1445,10 +1926,8 @@
                 <span class="tag">Unity ID</span>
                 <span class="tag">Capsule SmartLinx</span>
                 <span class="tag">Ensemble</span>
-                <span class="tag">Epic EHR</span>
-                <span class="tag">CMMS</span>
                 <span class="tag">RTLS</span>
-                <span class="tag">Digital Voltmeters (DVM)</span>
+                <span class="tag">Electrical Safety Testing</span>
               </div>
             </div>
 
@@ -1457,7 +1936,6 @@
               <div class="tag-list">
                 <span class="tag">Python</span>
                 <span class="tag">MATLAB</span>
-                <span class="tag">C</span>
                 <span class="tag">Java</span>
                 <span class="tag">Kotlin</span>
                 <span class="tag">Monkey C</span>
@@ -1471,8 +1949,9 @@
         <div class="resume-block">
           <h3 class="subsection-title">Certifications</h3>
           <div class="card">
-            <div class="tag-list">
-              <span class="tag">CompTIA A+ Core 1 &mdash; LinkedIn Learning</span>
+            <div class="exp-header" style="margin-bottom: 0;">
+              <h4 class="exp-role" style="font-size: 1rem;">CompTIA A+ Core 1</h4>
+              <span class="exp-date">LinkedIn Learning</span>
             </div>
           </div>
         </div>
@@ -1563,23 +2042,49 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 4: PHOTO GALLERY
+         SECTION 4: INTERACTIVE PHOTO MAP & GALLERY
          ====================================================================== -->
     <section id="photos">
       <div class="container">
         <div class="section-header">
           <div>
             <span class="section-eyebrow">Field Notes &amp; Snapshots</span>
-            <h2 class="section-title">Photo Gallery</h2>
+            <h2 class="section-title">Photos</h2>
+            <p class="section-subtitle">Explore geotagged shots on the interactive map or browse the full photo gallery below.</p>
           </div>
         </div>
 
-        <!-- Category Filter Pills -->
-        <div class="gallery-filters" role="tablist" aria-label="Filter photos by category">
-          <button type="button" class="filter-pill active" data-filter="All" role="tab" aria-selected="true">All</button>
-          <button type="button" class="filter-pill" data-filter="Travel" role="tab" aria-selected="false">Travel</button>
-          <button type="button" class="filter-pill" data-filter="Ultimate Frisbee" role="tab" aria-selected="false">Ultimate Frisbee</button>
-          <button type="button" class="filter-pill" data-filter="City & Biking" role="tab" aria-selected="false">City &amp; Biking</button>
+        <!-- Interactive Leaflet Map -->
+        <div class="map-wrapper">
+          <div class="map-toolbar">
+            <div id="mapChips" class="map-chips" aria-label="Quick location jumps"></div>
+            <div class="map-toolbar-right">
+              <span id="mapStatusBadge" class="map-status-badge">1 mapped &middot; 42 scanning EXIF...</span>
+              <button id="resetMapBtn" type="button" class="map-reset-btn" title="Reset map view to all pins">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="1 4 1 10 7 10"></polyline>
+                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+                <span>Reset Map View</span>
+              </button>
+            </div>
+          </div>
+          <div id="photoMap" aria-label="Interactive map of photo locations"></div>
+        </div>
+
+        <!-- Category Filter Pills & Active Location Indicator -->
+        <div class="gallery-controls">
+          <div class="gallery-filters" role="tablist" aria-label="Filter photos by category">
+            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All (<span data-count="all">43</span>)</button>
+            <button type="button" class="filter-pill" data-filter="Travel" role="tab" aria-selected="false">Travel (<span data-count="Travel">42</span>)</button>
+            <button type="button" class="filter-pill" data-filter="Ultimate Frisbee" role="tab" aria-selected="false">Ultimate Frisbee (<span data-count="Ultimate Frisbee">1</span>)</button>
+            <button type="button" class="filter-pill" data-filter="City & Biking" role="tab" aria-selected="false">City &amp; Biking (<span data-count="City & Biking">0</span>)</button>
+          </div>
+
+          <div id="activeLocationPill" class="active-location-pill">
+            <span id="activeLocationLabel">Location</span>
+            <button id="clearLocationBtn" type="button" class="clear-loc-btn" aria-label="Clear location filter">&times;</button>
+          </div>
         </div>
 
         <!-- Responsive Photo Grid (populated by JavaScript) -->
@@ -1599,31 +2104,41 @@
           <p class="footer-sub">Based in Cambridge / Boston, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
         </div>
 
-        <div class="footer-links">
-          <a href="mailto:roanjriordan@gmail.com" class="footer-link">
+        <div class="contact-inline-group">
+          <a href="mailto:roanjriordan@gmail.com" class="email-text-link">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
               <polyline points="22,6 12,13 2,6"></polyline>
             </svg>
             <span>roanjriordan@gmail.com</span>
           </a>
-          <button type="button" class="footer-link copy-email-btn" data-feedback="copyFeedback" aria-label="Copy email address to clipboard">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <button
+            type="button"
+            class="contact-icon-btn copy-email-btn"
+            title="Copy email"
+            aria-label="Copy email address"
+          >
+            <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <span>Copy Email</span>
+            <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
           </button>
-          <span id="copyFeedback" class="copy-feedback" role="status" aria-live="polite">Copied!</span>
-
-          <!-- UPDATE LINKS: Replace placeholder LinkedIn URL with your real profile -->
-          <a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener noreferrer" class="footer-link">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <a
+            href="https://www.linkedin.com/in/roan-riordan"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-icon-btn"
+            title="LinkedIn"
+            aria-label="Roan Riordan on LinkedIn"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
               <rect x="2" y="9" width="4" height="12"></rect>
               <circle cx="4" cy="4" r="2"></circle>
             </svg>
-            <span>LinkedIn</span>
           </a>
         </div>
       </div>
@@ -1659,6 +2174,19 @@
 
         <img id="lightboxImg" class="lightbox-img" src="" alt="" />
 
+        <div id="lightboxFallback" class="lightbox-fallback">
+          <div class="media-placeholder-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <div id="lightboxFallbackFile" class="media-placeholder-name" style="color: #f8fafc; font-size: 0.9rem;"></div>
+          <p style="font-size: 0.84rem; color: #94a3b8; max-width: 380px;">
+            Place this file in your repository's <code class="mono">/media/</code> folder to display it here.
+          </p>
+        </div>
+
         <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="9 18 15 12 9 6"></polyline>
@@ -1669,93 +2197,683 @@
       <div class="lightbox-caption">
         <div>
           <div id="lightboxTitle" class="lightbox-title"></div>
-          <div id="lightboxLocation" class="lightbox-location"></div>
+          <div class="lightbox-meta-row">
+            <span id="lightboxLocation" class="lightbox-location"></span>
+          </div>
+          <div id="lightboxDesc" class="lightbox-desc"></div>
         </div>
-        <span id="lightboxBadge" class="lightbox-badge"></span>
+        <div class="lightbox-right-actions">
+          <button id="lightboxShowOnMap" type="button" class="lightbox-map-btn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+              <circle cx="12" cy="10" r="3"></circle>
+            </svg>
+            <span>Show on Map</span>
+          </button>
+          <span id="lightboxBadge" class="lightbox-badge"></span>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Leaflet.js Library -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <!-- exifr Lite UMD for automatic client-side EXIF GPS & Date reading -->
+  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
+
   <!-- ========================================================================
-       VANILLA JAVASCRIPT (ZERO EXTERNAL DEPENDENCIES)
+       VANILLA JAVASCRIPT
        ======================================================================== -->
   <script>
     /**
-     * PHOTO GALLERY DATA
+     * PHOTOS DATA (SINGLE SOURCE OF TRUTH — ALL 43 POST-ACTION PHOTOS IN /media/)
      * ------------------------------------------------------------------------
-     * To use your own photos on GitHub Pages:
-     * 1. Create a `/photos` folder in your repository root.
-     * 2. Upload your JPG/WebP images (e.g., `photos/salkantay.jpg`).
-     * 3. Replace the `src` URLs below with `'photos/your-image.jpg'`.
+     * Customize any item below by editing its `title`, `caption`, `category`
+     * ('Travel' | 'Ultimate Frisbee' | 'City & Biking'), `location`, `date`,
+     * or manual `lat` / `lng`. Any photo with `lat: null, lng: null` will
+     * automatically be scanned for embedded EXIF GPS & DateTimeOriginal on load.
      */
     const PHOTOS = [
       {
-        src: "https://images.unsplash.com/photo-1526392060635-9d6019884377?auto=format&fit=crop&w=1200&q=80",
-        title: "Andean Mountain Views",
-        location: "Cusco Region, Peru",
-        category: "Travel"
+        id: '20251025_RK_HoH_G1_0018',
+        src: 'media/20251025_RK_HoH_G1_0018.JPG',
+        title: 'Hucks off the Hilltop',
+        caption: "GDUB Men's Ultimate B at Hucks off the Hilltop hosted by Georgetown University. Photo by Raphael Kellner.",
+        category: 'Ultimate Frisbee',
+        location: 'Reston, VA',
+        date: 'Oct 25, 2025',
+        lat: 38.9586,
+        lng: -77.3570
       },
-      {
-        src: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80",
-        title: "Volcano Ridge Sunrise",
-        location: "Antigua, Guatemala",
-        category: "Travel"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=80",
-        title: "Alpine Lake Overlook",
-        location: "Europe",
-        category: "Travel"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80",
-        title: "Beach Ultimate Tournament",
-        location: "New England Coast",
-        category: "Ultimate Frisbee"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1526232761682-d26e03ac148e?auto=format&fit=crop&w=1200&q=80",
-        title: "Collegiate Grass Fields",
-        location: "USAU League Play",
-        category: "Ultimate Frisbee"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1541625602330-2277a4c46182?auto=format&fit=crop&w=1200&q=80",
-        title: "Early Morning Bike Ride",
-        location: "Greater Boston, MA",
-        category: "City & Biking"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1501979376754-2ff867a4f659?auto=format&fit=crop&w=1200&q=80",
-        title: "Charles River Skyline",
-        location: "Cambridge / Boston, MA",
-        category: "City & Biking"
-      },
-      {
-        src: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
-        title: "Autumn Bike Commute",
-        location: "Cambridge, MA",
-        category: "City & Biking"
-      }
+      { id: 'DSCF0175', src: 'media/DSCF0175.JPG', title: 'DSCF0175', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'File_036', src: 'media/File_036.png', title: 'File_036', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'File_038', src: 'media/File_038.png', title: 'File_038', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_0119', src: 'media/IMG_0119.jpg', title: 'IMG_0119', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_1545', src: 'media/IMG_1545.jpg', title: 'IMG_1545', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_1618', src: 'media/IMG_1618.jpg', title: 'IMG_1618', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_1629', src: 'media/IMG_1629.jpg', title: 'IMG_1629', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_1633', src: 'media/IMG_1633.jpg', title: 'IMG_1633', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_1915', src: 'media/IMG_1915.jpg', title: 'IMG_1915', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2239', src: 'media/IMG_2239.jpg', title: 'IMG_2239', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2376', src: 'media/IMG_2376.JPG', title: 'IMG_2376', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2410', src: 'media/IMG_2410.jpg', title: 'IMG_2410', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2481', src: 'media/IMG_2481.jpg', title: 'IMG_2481', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2564', src: 'media/IMG_2564.jpg', title: 'IMG_2564', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2621', src: 'media/IMG_2621.jpg', title: 'IMG_2621', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2641', src: 'media/IMG_2641.jpg', title: 'IMG_2641', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2671', src: 'media/IMG_2671.jpg', title: 'IMG_2671', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2738', src: 'media/IMG_2738.jpg', title: 'IMG_2738', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2816', src: 'media/IMG_2816.jpg', title: 'IMG_2816', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2838', src: 'media/IMG_2838.jpg', title: 'IMG_2838', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_2972', src: 'media/IMG_2972.jpg', title: 'IMG_2972', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_3254', src: 'media/IMG_3254.jpg', title: 'IMG_3254', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_3723', src: 'media/IMG_3723.jpg', title: 'IMG_3723', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_3744', src: 'media/IMG_3744.jpg', title: 'IMG_3744', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_3783', src: 'media/IMG_3783.jpg', title: 'IMG_3783', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_3818', src: 'media/IMG_3818.jpg', title: 'IMG_3818', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4059', src: 'media/IMG_4059.jpg', title: 'IMG_4059', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4063', src: 'media/IMG_4063.jpg', title: 'IMG_4063', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4324', src: 'media/IMG_4324.jpg', title: 'IMG_4324', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4363', src: 'media/IMG_4363.jpg', title: 'IMG_4363', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4415', src: 'media/IMG_4415.jpg', title: 'IMG_4415', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4531', src: 'media/IMG_4531.jpg', title: 'IMG_4531', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4708', src: 'media/IMG_4708.JPG', title: 'IMG_4708', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4710', src: 'media/IMG_4710.JPG', title: 'IMG_4710', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_4956', src: 'media/IMG_4956.jpg', title: 'IMG_4956', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_5387', src: 'media/IMG_5387.jpg', title: 'IMG_5387', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_5408', src: 'media/IMG_5408.jpg', title: 'IMG_5408', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_5589', src: 'media/IMG_5589.jpg', title: 'IMG_5589', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_5926', src: 'media/IMG_5926.jpg', title: 'IMG_5926', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_8165', src: 'media/IMG_8165.jpg', title: 'IMG_8165', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_8966', src: 'media/IMG_8966.jpeg', title: 'IMG_8966', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
+      { id: 'IMG_9971', src: 'media/IMG_9971.jpg', title: 'IMG_9971', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null }
     ];
 
-    /* ------------------------------------------------------------------------
-       1. THEME TOGGLE (Light / Dark Mode with localStorage persistence)
-       ------------------------------------------------------------------------ */
-    (function initThemeToggle() {
-      const toggleBtn = document.getElementById('themeToggle');
-      if (!toggleBtn) return;
+    const KNOWN_PLACES = [
+      { name: 'Cambridge / Boston, MA', lat: 42.365, lng: -71.104, radiusKm: 25 },
+      { name: 'Washington, D.C.', lat: 38.907, lng: -77.037, radiusKm: 20 },
+      { name: 'Reston, VA', lat: 38.959, lng: -77.357, radiusKm: 15 },
+      { name: 'Monroe, CT', lat: 41.332, lng: -73.207, radiusKm: 20 },
+      { name: 'Storrs, CT', lat: 41.808, lng: -72.254, radiusKm: 20 },
+      { name: 'Ocean City, MD', lat: 38.336, lng: -75.085, radiusKm: 20 },
+      { name: 'Harrisonburg, VA', lat: 38.449, lng: -78.869, radiusKm: 20 },
+      { name: 'Quito, Ecuador', lat: -0.181, lng: -78.468, radiusKm: 30 },
+      { name: 'Quilotoa Loop, Ecuador', lat: -0.859, lng: -78.904, radiusKm: 40 },
+      { name: 'Antigua, Guatemala', lat: 14.559, lng: -90.729, radiusKm: 25 },
+      { name: 'Lake Atitlán, Guatemala', lat: 14.691, lng: -91.203, radiusKm: 35 },
+      { name: 'Cusco & Salkantay, Peru', lat: -13.332, lng: -72.545, radiusKm: 70 },
+      { name: 'Ireland', lat: 53.350, lng: -6.260, radiusKm: 45 }
+    ];
 
-      toggleBtn.addEventListener('click', () => {
-        const current = document.documentElement.getAttribute('data-theme');
-        const next = current === 'dark' ? 'light' : 'dark';
-        document.documentElement.setAttribute('data-theme', next);
-        try {
-          localStorage.setItem('theme', next);
-        } catch (e) {
-          // Ignore storage errors in restricted environments
+    const CATEGORY_LABELS = {
+      ultimate: 'Ultimate Frisbee',
+      travel: 'Travel',
+      city: 'City & Biking',
+      unsorted: 'Unsorted'
+    };
+
+    /* ------------------------------------------------------------------------
+       3. INTERACTIVE PHOTO MAP, EXIF SCANNER, GALLERY & LIGHTBOX VIEWER
+       ------------------------------------------------------------------------ */
+    (function initMapGalleryAndLightbox() {
+      const grid = document.getElementById('photoGrid');
+      const filterBtns = document.querySelectorAll('.filter-pill');
+      const mapChipsEl = document.getElementById('mapChips');
+      const mapStatusBadge = document.getElementById('mapStatusBadge');
+      const resetMapBtn = document.getElementById('resetMapBtn');
+      const activeLocPill = document.getElementById('activeLocationPill');
+      const activeLocLabel = document.getElementById('activeLocationLabel');
+      const clearLocBtn = document.getElementById('clearLocationBtn');
+
+      const lightbox = document.getElementById('lightbox');
+      const lbImg = document.getElementById('lightboxImg');
+      const lbFallback = document.getElementById('lightboxFallback');
+      const lbFallbackFile = document.getElementById('lightboxFallbackFile');
+      const lbTitle = document.getElementById('lightboxTitle');
+      const lbLocation = document.getElementById('lightboxLocation');
+      const lbDesc = document.getElementById('lightboxDesc');
+      const lbBadge = document.getElementById('lightboxBadge');
+      const lbCounter = document.getElementById('lightboxCounter');
+      const lbClose = document.getElementById('lightboxClose');
+      const lbPrev = document.getElementById('lightboxPrev');
+      const lbNext = document.getElementById('lightboxNext');
+      const lbShowOnMap = document.getElementById('lightboxShowOnMap');
+
+      if (!grid || !lightbox) return;
+
+      let activeCategory = 'all';
+      let activeClusterId = null;
+      let filteredPhotos = [...PHOTOS];
+      let currentIndex = 0;
+      let clusters = [];
+
+      const hasCoords = (item) =>
+        typeof item.lat === 'number' &&
+        !Number.isNaN(item.lat) &&
+        typeof item.lng === 'number' &&
+        !Number.isNaN(item.lng);
+
+      const getFileName = (src) => (src || '').split('/').pop() || '';
+
+      function haversineKm(lat1, lng1, lat2, lng2) {
+        const toRad = (deg) => (deg * Math.PI) / 180;
+        const R = 6371;
+        const dLat = toRad(lat2 - lat1);
+        const dLng = toRad(lng2 - lng1);
+        const a =
+          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+          Math.sin(dLng / 2) * Math.sin(dLng / 2);
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function inferLocationLabel(lat, lng) {
+        let best = null;
+        let bestDist = Infinity;
+        for (const place of KNOWN_PLACES) {
+          const dist = haversineKm(lat, lng, place.lat, place.lng);
+          if (dist <= place.radiusKm && dist < bestDist) {
+            best = place.name;
+            bestDist = dist;
+          }
         }
+        if (best) return best;
+        const ns = lat >= 0 ? 'N' : 'S';
+        const ew = lng >= 0 ? 'E' : 'W';
+        return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lng).toFixed(2)}° ${ew}`;
+      }
+
+      function formatExifDate(dateVal) {
+        if (!dateVal) return '';
+        const d = dateVal instanceof Date ? dateVal : new Date(dateVal);
+        if (Number.isNaN(d.getTime())) return '';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      function updateFilterCounts() {
+        const counts = {
+          all: PHOTOS.length,
+          Travel: 0,
+          'Ultimate Frisbee': 0,
+          'City & Biking': 0
+        };
+        PHOTOS.forEach((p) => {
+          if (Object.prototype.hasOwnProperty.call(counts, p.category)) {
+            counts[p.category] += 1;
+          }
+        });
+        document.querySelectorAll('[data-count]').forEach((el) => {
+          const key = el.getAttribute('data-count');
+          if (key && Object.prototype.hasOwnProperty.call(counts, key)) {
+            el.textContent = String(counts[key]);
+          }
+        });
+      }
+
+      function buildClusters() {
+        const result = [];
+        const THRESHOLD_DEG = 0.12;
+
+        PHOTOS.forEach((photo) => {
+          if (!hasCoords(photo)) return;
+          let target = result.find(
+            (c) =>
+              Math.abs(c.lat - photo.lat) <= THRESHOLD_DEG &&
+              Math.abs(c.lng - photo.lng) <= THRESHOLD_DEG
+          );
+          if (!target) {
+            target = {
+              id: `cluster-${result.length}`,
+              location: photo.location || inferLocationLabel(photo.lat, photo.lng),
+              lat: photo.lat,
+              lng: photo.lng,
+              items: []
+            };
+            result.push(target);
+          }
+          target.items.push(photo);
+          photo._clusterId = target.id;
+        });
+
+        return result;
+      }
+
+      /* --- Leaflet Map Initialization --- */
+      let map = null;
+      let tileLayer = null;
+      let markerLayerGroup = null;
+      let markersByClusterId = {};
+      let boundsCoords = [];
+
+      if (typeof L !== 'undefined' && document.getElementById('photoMap')) {
+        map = L.map('photoMap', { scrollWheelZoom: false });
+        markerLayerGroup = L.layerGroup().addTo(map);
+
+        const CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
+
+        const getTileUrl = (theme) =>
+          theme === 'dark'
+            ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
+            : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`;
+
+        updateMapTiles = (theme) => {
+          if (tileLayer) map.removeLayer(tileLayer);
+          tileLayer = L.tileLayer(getTileUrl(theme), {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            maxZoom: 20
+          }).addTo(map);
+        };
+
+        const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        updateMapTiles(initialTheme);
+
+        map.on('popupopen', (e) => {
+          const popupEl = e.popup.getElement();
+          if (!popupEl) return;
+
+          popupEl.querySelectorAll('.popup-thumb-btn, .popup-lightbox-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const photoId = btn.getAttribute('data-photo-id');
+              openLightboxById(photoId);
+            });
+          });
+
+          const filterBtn = popupEl.querySelector('.popup-filter-btn');
+          if (filterBtn) {
+            filterBtn.addEventListener('click', () => {
+              const cid = filterBtn.getAttribute('data-cluster-id');
+              setLocationFilter(cid);
+              grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          }
+        });
+
+        if (resetMapBtn) {
+          resetMapBtn.addEventListener('click', () => {
+            setLocationFilter(null);
+            fitAllMarkers();
+            map.closePopup();
+          });
+        }
+      }
+
+      function fitAllMarkers() {
+        if (!map) return;
+        if (boundsCoords.length === 1) {
+          map.setView(boundsCoords[0], 10);
+        } else if (boundsCoords.length > 1) {
+          map.fitBounds(boundsCoords, { padding: [36, 36], maxZoom: 8 });
+        } else {
+          map.setView([39.8283, -98.5795], 4);
+        }
+      }
+
+      function rebuildMapMarkers(isScanning) {
+        clusters = buildClusters();
+        const mappedCount = PHOTOS.filter(hasCoords).length;
+        const unmappedCount = PHOTOS.length - mappedCount;
+
+        if (mapStatusBadge) {
+          mapStatusBadge.textContent = isScanning
+            ? `${mappedCount} mapped · ${unmappedCount} scanning EXIF...`
+            : `${mappedCount} mapped · ${unmappedCount} unmapped`;
+        }
+
+        if (!map || !markerLayerGroup) return;
+
+        markerLayerGroup.clearLayers();
+        markersByClusterId = {};
+        boundsCoords = [];
+
+        clusters.forEach((group) => {
+          boundsCoords.push([group.lat, group.lng]);
+
+          const pinIcon = L.divIcon({
+            className: 'custom-pin-wrapper',
+            html: `<div class="custom-map-pin">${group.items.length}</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16]
+          });
+
+          const marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(markerLayerGroup);
+
+          const thumbsHtml = group.items
+            .slice(0, 4)
+            .map(
+              (p) => `
+                <button type="button" class="popup-thumb-btn" data-photo-id="${p.id}" title="${p.title}">
+                  <img src="${p.src}" alt="${p.title}" onerror="this.style.display='none';this.parentElement.style.background='var(--bg-subtle)';this.parentElement.innerHTML='<span style=font-size:0.65rem;font-family:var(--font-mono);color:var(--text-muted);padding:4px>${getFileName(p.src)}</span>';" />
+                </button>
+              `
+            )
+            .join('');
+
+          const popupHtml = `
+            <div class="popup-header">
+              <span class="popup-location">${group.location}</span>
+              <span class="popup-count">${group.items.length} ${group.items.length === 1 ? 'photo' : 'photos'}</span>
+            </div>
+            <div class="popup-thumbs">${thumbsHtml}</div>
+            <div class="popup-actions">
+              <button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-cluster-id="${group.id}">Filter Grid</button>
+              <button type="button" class="popup-btn popup-lightbox-btn" data-photo-id="${group.items[0].id}">Open Lightbox</button>
+            </div>
+          `;
+
+          marker.bindPopup(popupHtml, { maxWidth: 280 });
+          markersByClusterId[group.id] = marker;
+        });
+
+        // Rebuild quick location jump chips
+        if (mapChipsEl) {
+          mapChipsEl.innerHTML = '';
+
+          const allChip = document.createElement('button');
+          allChip.type = 'button';
+          allChip.className = 'map-chip' + (!activeClusterId ? ' active' : '');
+          allChip.textContent = 'All Mapped';
+          allChip.addEventListener('click', () => {
+            setLocationFilter(null);
+            fitAllMarkers();
+            map.closePopup();
+          });
+          mapChipsEl.appendChild(allChip);
+
+          clusters.forEach((group) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'map-chip' + (activeClusterId === group.id ? ' active' : '');
+            chip.textContent = group.location;
+            chip.dataset.clusterId = group.id;
+            chip.addEventListener('click', () => flyToCluster(group.id));
+            mapChipsEl.appendChild(chip);
+          });
+        }
+
+        fitAllMarkers();
+      }
+
+      function flyToCluster(clusterId) {
+        const group = clusters.find((c) => c.id === clusterId);
+        if (!map || !group) return;
+        map.flyTo([group.lat, group.lng], 11, { duration: 0.9 });
+        const marker = markersByClusterId[clusterId];
+        if (marker) {
+          setTimeout(() => marker.openPopup(), 450);
+        }
+        updateMapChipHighlight(clusterId);
+      }
+
+      function updateMapChipHighlight(clusterId) {
+        if (!mapChipsEl) return;
+        mapChipsEl.querySelectorAll('.map-chip').forEach((chip) => {
+          const cid = chip.dataset.clusterId || null;
+          chip.classList.toggle('active', cid === clusterId);
+        });
+      }
+
+      function setLocationFilter(clusterId) {
+        activeClusterId = clusterId;
+        const group = clusters.find((c) => c.id === clusterId);
+        if (group) {
+          activeLocLabel.textContent = `Location: ${group.location}`;
+          activeLocPill.classList.add('visible');
+        } else {
+          activeClusterId = null;
+          activeLocPill.classList.remove('visible');
+        }
+        updateMapChipHighlight(activeClusterId);
+        renderGallery();
+      }
+
+      if (clearLocBtn) {
+        clearLocBtn.addEventListener('click', () => setLocationFilter(null));
+      }
+
+      function buildPlaceholderNode(item) {
+        const wrap = document.createElement('div');
+        wrap.className = 'media-placeholder';
+        wrap.innerHTML = `
+          <div class="media-placeholder-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <span class="media-placeholder-name">${getFileName(item.src)}</span>
+          <div class="media-placeholder-meta">
+            <span>Add to /media/</span>
+          </div>
+        `;
+        return wrap;
+      }
+
+      function renderGallery() {
+        filteredPhotos = PHOTOS.filter((item) => {
+          const matchCat = activeCategory === 'all' || item.category === activeCategory;
+          const matchLoc = !activeClusterId || item._clusterId === activeClusterId;
+          return matchCat && matchLoc;
+        });
+
+        grid.innerHTML = '';
+
+        if (!filteredPhotos.length) {
+          const empty = document.createElement('div');
+          empty.className = 'card';
+          empty.style.gridColumn = '1 / -1';
+          empty.style.textAlign = 'center';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = 'No photos in this category yet.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        filteredPhotos.forEach((item, idx) => {
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'photo-card';
+          card.setAttribute('aria-label', `View photo: ${item.title}`);
+
+          const img = document.createElement('img');
+          img.src = item.src;
+          img.alt = item.location ? `${item.title} — ${item.location}` : item.title;
+          img.loading = 'lazy';
+          img.onerror = function () {
+            this.onerror = null;
+            card.innerHTML = '';
+            card.appendChild(buildPlaceholderNode(item));
+          };
+
+          const metaText = [item.location, item.date].filter(Boolean).join(' · ');
+          const overlay = document.createElement('div');
+          overlay.className = 'photo-overlay';
+          overlay.innerHTML = `
+            <span class="photo-title">${item.title}</span>
+            ${metaText ? `<span class="photo-location">${metaText}</span>` : ''}
+          `;
+
+          card.appendChild(img);
+          card.appendChild(overlay);
+          card.addEventListener('click', () => openLightbox(idx));
+          grid.appendChild(card);
+        });
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCategory = btn.getAttribute('data-filter') || 'all';
+          filterBtns.forEach((b) => {
+            const isActive = b === btn;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-selected', String(isActive));
+          });
+          renderGallery();
+        });
       });
+
+      function updateLightbox() {
+        const item = filteredPhotos[currentIndex];
+        if (!item) return;
+
+        lbFallback.style.display = 'none';
+        lbImg.style.display = 'block';
+        lbImg.src = item.src;
+        lbImg.alt = item.location ? `${item.title} — ${item.location}` : item.title;
+        lbImg.onerror = function () {
+          this.onerror = null;
+          lbImg.style.display = 'none';
+          lbFallbackFile.textContent = getFileName(item.src);
+          lbFallback.style.display = 'flex';
+        };
+
+        lbTitle.textContent = item.title;
+        lbLocation.textContent = [item.location, item.date].filter(Boolean).join(' · ');
+        lbDesc.textContent = item.caption || '';
+        lbBadge.textContent = item.category;
+        lbCounter.textContent = `${currentIndex + 1} / ${filteredPhotos.length}`;
+
+        if (lbShowOnMap) {
+          lbShowOnMap.style.display = hasCoords(item) ? 'inline-flex' : 'none';
+        }
+      }
+
+      function openLightbox(index) {
+        currentIndex = index;
+        updateLightbox();
+        lightbox.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        lbClose.focus();
+      }
+
+      function openLightboxById(photoId) {
+        let idx = filteredPhotos.findIndex((p) => String(p.id) === String(photoId));
+        if (idx === -1) {
+          activeCategory = 'all';
+          activeClusterId = null;
+          activeLocPill.classList.remove('visible');
+          filterBtns.forEach((b) => {
+            const isAll = b.getAttribute('data-filter') === 'all';
+            b.classList.toggle('active', isAll);
+            b.setAttribute('aria-selected', String(isAll));
+          });
+          renderGallery();
+          idx = filteredPhotos.findIndex((p) => String(p.id) === String(photoId));
+        }
+        if (idx !== -1) openLightbox(idx);
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      function showPrev() {
+        currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+        updateLightbox();
+      }
+
+      function showNext() {
+        currentIndex = (currentIndex + 1) % filteredPhotos.length;
+        updateLightbox();
+      }
+
+      lbClose.addEventListener('click', closeLightbox);
+      lbPrev.addEventListener('click', showPrev);
+      lbNext.addEventListener('click', showNext);
+
+      if (lbShowOnMap) {
+        lbShowOnMap.addEventListener('click', () => {
+          const item = filteredPhotos[currentIndex];
+          if (!item || !hasCoords(item) || !item._clusterId) return;
+          closeLightbox();
+          const mapEl = document.getElementById('photoMap');
+          if (mapEl) {
+            mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          flyToCluster(item._clusterId);
+        });
+      }
+
+      lightbox.addEventListener('click', (e) => {
+        if (e.target === lightbox) closeLightbox();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (!lightbox.classList.contains('open')) return;
+        if (e.key === 'Escape') closeLightbox();
+        if (e.key === 'ArrowLeft') showPrev();
+        if (e.key === 'ArrowRight') showNext();
+      });
+
+      let touchStartX = 0;
+      lightbox.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+
+      lightbox.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const delta = touchEndX - touchStartX;
+        if (Math.abs(delta) > 50) {
+          if (delta > 0) showPrev();
+          else showNext();
+        }
+      }, { passive: true });
+
+      // Client-side EXIF GPS & Date scanner (batches of 5)
+      async function scanExifInBatches() {
+        if (typeof exifr === 'undefined') {
+          rebuildMapMarkers(false);
+          return;
+        }
+
+        const toScan = PHOTOS.filter((p) => !hasCoords(p) && !p.src.toLowerCase().endsWith('.png'));
+        const BATCH_SIZE = 5;
+        let foundAny = false;
+
+        for (let i = 0; i < toScan.length; i += BATCH_SIZE) {
+          const batch = toScan.slice(i, i + BATCH_SIZE);
+          await Promise.all(
+            batch.map(async (photo) => {
+              try {
+                const data = await exifr.parse(photo.src, {
+                  gps: true,
+                  pick: ['DateTimeOriginal', 'CreateDate']
+                });
+                if (!data) return;
+
+                if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+                  photo.lat = data.latitude;
+                  photo.lng = data.longitude;
+                  if (!photo.location) {
+                    photo.location = inferLocationLabel(photo.lat, photo.lng);
+                  }
+                  foundAny = true;
+                }
+
+                if (!photo.date && (data.DateTimeOriginal || data.CreateDate)) {
+                  photo.date = formatExifDate(data.DateTimeOriginal || data.CreateDate);
+                  foundAny = true;
+                }
+              } catch (err) {
+                // Silent fallback if file is missing, offline, or lacks EXIF
+              }
+            })
+          );
+        }
+
+        rebuildMapMarkers(false);
+        if (foundAny) {
+          renderGallery();
+        }
+      }
+
+      // Initial render & kick off EXIF scan
+      updateFilterCounts();
+      rebuildMapMarkers(true);
+      renderGallery();
+      scanExifInBatches();
     })();
 
     /* ------------------------------------------------------------------------
@@ -1790,74 +2908,372 @@
     })();
 
     /* ------------------------------------------------------------------------
-       3. PHOTO GALLERY & LIGHTBOX VIEWER
+       3. INTERACTIVE PHOTO & VIDEO MAP, GALLERY & LIGHTBOX VIEWER
        ------------------------------------------------------------------------ */
-    (function initGalleryAndLightbox() {
+    (function initMapGalleryAndLightbox() {
       const grid = document.getElementById('photoGrid');
       const filterBtns = document.querySelectorAll('.filter-pill');
+      const countAllEl = document.getElementById('countAll');
+      const mapChipsEl = document.getElementById('mapChips');
+      const mapStatusBadge = document.getElementById('mapStatusBadge');
+      const resetMapBtn = document.getElementById('resetMapBtn');
+      const activeLocPill = document.getElementById('activeLocationPill');
+      const activeLocLabel = document.getElementById('activeLocationLabel');
+      const clearLocBtn = document.getElementById('clearLocationBtn');
 
       const lightbox = document.getElementById('lightbox');
       const lbImg = document.getElementById('lightboxImg');
+      const lbVideo = document.getElementById('lightboxVideo');
+      const lbFallback = document.getElementById('lightboxFallback');
+      const lbFallbackFile = document.getElementById('lightboxFallbackFile');
       const lbTitle = document.getElementById('lightboxTitle');
       const lbLocation = document.getElementById('lightboxLocation');
+      const lbDesc = document.getElementById('lightboxDesc');
       const lbBadge = document.getElementById('lightboxBadge');
       const lbCounter = document.getElementById('lightboxCounter');
       const lbClose = document.getElementById('lightboxClose');
       const lbPrev = document.getElementById('lightboxPrev');
       const lbNext = document.getElementById('lightboxNext');
+      const lbShowOnMap = document.getElementById('lightboxShowOnMap');
 
       if (!grid || !lightbox) return;
 
-      let activeCategory = 'All';
-      let filteredPhotos = [...PHOTOS];
+      if (countAllEl) {
+        countAllEl.textContent = String(MEDIA.length);
+      }
+
+      let activeCategory = 'all';
+      let activeLocation = null;
+      let filteredMedia = [...MEDIA];
       let currentIndex = 0;
 
-      // Fallback placeholder if an image fails to load
-      const getFallbackUrl = (title) =>
-        `https://placehold.co/800x600/1e293b/94a3b8?text=${encodeURIComponent(title)}`;
+      // Helper: check if item has valid numeric coordinates
+      const hasCoords = (item) =>
+        typeof item.lat === 'number' &&
+        !Number.isNaN(item.lat) &&
+        typeof item.lng === 'number' &&
+        !Number.isNaN(item.lng);
 
-      // Render filtered photo cards
+      // Helper: derive format badge label (JPG / PNG / HEIC→JPG / MOV→MP4)
+      const getFormatBadge = (item) => {
+        const orig = (item.originalFile || item.src || '').toLowerCase();
+        if (item.type === 'video') return 'MOV→MP4';
+        if (orig.endsWith('.heic')) return 'HEIC→JPG';
+        if (orig.endsWith('.png')) return 'PNG';
+        if (orig.endsWith('.jpeg')) return 'JPEG';
+        return 'JPG';
+      };
+
+      // Group ONLY mapped items by location
+      const locationGroups = {};
+      let mappedCount = 0;
+      MEDIA.forEach((item) => {
+        if (!hasCoords(item)) return;
+        mappedCount += 1;
+        if (!locationGroups[item.location]) {
+          locationGroups[item.location] = {
+            location: item.location,
+            lat: item.lat,
+            lng: item.lng,
+            items: []
+          };
+        }
+        locationGroups[item.location].items.push(item);
+      });
+      const locationList = Object.values(locationGroups);
+      const pendingCount = MEDIA.length - mappedCount;
+
+      if (mapStatusBadge) {
+        mapStatusBadge.textContent = `${mappedCount} mapped · ${pendingCount} awaiting GPS/location metadata`;
+      }
+
+      /* --- Leaflet Map Initialization --- */
+      let map = null;
+      let tileLayer = null;
+      const markersByLocation = {};
+
+      if (typeof L !== 'undefined' && document.getElementById('photoMap')) {
+        map = L.map('photoMap', {
+          scrollWheelZoom: false
+        });
+
+        const CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
+
+        const getTileUrl = (theme) =>
+          theme === 'dark'
+            ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
+            : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`;
+
+        updateMapTiles = (theme) => {
+          if (tileLayer) {
+            map.removeLayer(tileLayer);
+          }
+          tileLayer = L.tileLayer(getTileUrl(theme), {
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+            maxZoom: 20
+          }).addTo(map);
+        };
+
+        const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+        updateMapTiles(initialTheme);
+
+        // Add grouped circular count pin markers ONLY for mapped locations
+        const boundsCoords = [];
+        locationList.forEach((group) => {
+          boundsCoords.push([group.lat, group.lng]);
+
+          const pinIcon = L.divIcon({
+            className: 'custom-pin-wrapper',
+            html: `<div class="custom-map-pin">${group.items.length}</div>`,
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16]
+          });
+
+          const marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(map);
+
+          const thumbsHtml = group.items
+            .slice(0, 4)
+            .map((p) => {
+              if (p.type === 'video') {
+                return `
+                  <button type="button" class="popup-thumb-btn" data-media-id="${p.id}" title="${p.title}" style="background:#0f172a;color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.7rem;">
+                    &#9654; VIDEO
+                  </button>
+                `;
+              }
+              return `
+                <button type="button" class="popup-thumb-btn" data-media-id="${p.id}" title="${p.title}">
+                  <img src="${p.src}" alt="${p.title}" onerror="this.style.display='none';this.parentElement.style.background='var(--bg-subtle)';this.parentElement.innerHTML='<span style=font-size:0.65rem;font-family:var(--font-mono);color:var(--text-muted);padding:4px>${p.originalFile}</span>';" />
+                </button>
+              `;
+            })
+            .join('');
+
+          const popupHtml = `
+            <div class="popup-header">
+              <span class="popup-location">${group.location}</span>
+              <span class="popup-count">${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}</span>
+            </div>
+            <div class="popup-thumbs">${thumbsHtml}</div>
+            <div class="popup-actions">
+              <button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-location="${group.location}">Filter Grid</button>
+              <button type="button" class="popup-btn popup-lightbox-btn" data-media-id="${group.items[0].id}">Open Lightbox</button>
+            </div>
+          `;
+
+          marker.bindPopup(popupHtml, { maxWidth: 280 });
+          markersByLocation[group.location] = marker;
+        });
+
+        const fitAllMarkers = () => {
+          if (boundsCoords.length === 1) {
+            map.setView(boundsCoords[0], 10);
+          } else if (boundsCoords.length > 1) {
+            map.fitBounds(boundsCoords, { padding: [36, 36], maxZoom: 8 });
+          } else {
+            map.setView([39.8283, -98.5795], 4);
+          }
+        };
+
+        fitAllMarkers();
+
+        // Delegate clicks inside Leaflet popups
+        map.on('popupopen', (e) => {
+          const popupEl = e.popup.getElement();
+          if (!popupEl) return;
+
+          popupEl.querySelectorAll('.popup-thumb-btn, .popup-lightbox-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const mediaId = Number(btn.getAttribute('data-media-id'));
+              openLightboxById(mediaId);
+            });
+          });
+
+          const filterBtn = popupEl.querySelector('.popup-filter-btn');
+          if (filterBtn) {
+            filterBtn.addEventListener('click', () => {
+              const loc = filterBtn.getAttribute('data-location');
+              setLocationFilter(loc);
+              grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          }
+        });
+
+        // Build Quick Location Jump Chips from mapped locations
+        if (mapChipsEl) {
+          const allChip = document.createElement('button');
+          allChip.type = 'button';
+          allChip.className = 'map-chip active';
+          allChip.textContent = 'All Mapped';
+          allChip.addEventListener('click', () => {
+            setLocationFilter(null);
+            fitAllMarkers();
+            map.closePopup();
+          });
+          mapChipsEl.appendChild(allChip);
+
+          locationList.forEach((group) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'map-chip';
+            chip.textContent = group.location;
+            chip.dataset.location = group.location;
+            chip.addEventListener('click', () => {
+              flyToLocation(group.location);
+            });
+            mapChipsEl.appendChild(chip);
+          });
+        }
+
+        if (resetMapBtn) {
+          resetMapBtn.addEventListener('click', () => {
+            setLocationFilter(null);
+            fitAllMarkers();
+            map.closePopup();
+          });
+        }
+      }
+
+      function flyToLocation(locationName) {
+        if (!map || !locationGroups[locationName]) return;
+        const group = locationGroups[locationName];
+        map.flyTo([group.lat, group.lng], 11, { duration: 0.9 });
+        const marker = markersByLocation[locationName];
+        if (marker) {
+          setTimeout(() => marker.openPopup(), 450);
+        }
+        updateMapChipHighlight(locationName);
+      }
+
+      function updateMapChipHighlight(locationName) {
+        if (!mapChipsEl) return;
+        mapChipsEl.querySelectorAll('.map-chip').forEach((chip) => {
+          const chipLoc = chip.dataset.location || null;
+          chip.classList.toggle('active', chipLoc === locationName);
+        });
+      }
+
+      function setLocationFilter(locationName) {
+        activeLocation = locationName;
+        if (activeLocation) {
+          activeLocLabel.textContent = `Location: ${activeLocation}`;
+          activeLocPill.classList.add('visible');
+        } else {
+          activeLocPill.classList.remove('visible');
+        }
+        updateMapChipHighlight(activeLocation);
+        renderGallery();
+      }
+
+      if (clearLocBtn) {
+        clearLocBtn.addEventListener('click', () => setLocationFilter(null));
+      }
+
+      // Build minimalist placeholder element when a local /media/ image isn't present yet
+      function buildPlaceholderNode(item) {
+        const wrap = document.createElement('div');
+        wrap.className = 'media-placeholder';
+        wrap.innerHTML = `
+          <div class="media-placeholder-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+          </div>
+          <span class="media-placeholder-name">${item.originalFile}</span>
+          <div class="media-placeholder-meta">
+            <span class="media-format-badge">${getFormatBadge(item)}</span>
+            <span>Add to /media/</span>
+          </div>
+        `;
+        return wrap;
+      }
+
+      // Render filtered photo & video cards
       function renderGallery() {
-        filteredPhotos =
-          activeCategory === 'All'
-            ? [...PHOTOS]
-            : PHOTOS.filter((p) => p.category === activeCategory);
+        filteredMedia = MEDIA.filter((item) => {
+          let matchCat = true;
+          if (activeCategory === 'videos') {
+            matchCat = item.type === 'video';
+          } else if (activeCategory !== 'all') {
+            matchCat = item.category === activeCategory;
+          }
+          const matchLoc = !activeLocation || item.location === activeLocation;
+          return matchCat && matchLoc;
+        });
 
         grid.innerHTML = '';
 
-        filteredPhotos.forEach((photo, idx) => {
+        if (!filteredMedia.length) {
+          const empty = document.createElement('div');
+          empty.className = 'card';
+          empty.style.gridColumn = '1 / -1';
+          empty.style.textAlign = 'center';
+          empty.style.color = 'var(--text-muted)';
+          empty.textContent = 'No photos or videos in this category yet.';
+          grid.appendChild(empty);
+          return;
+        }
+
+        filteredMedia.forEach((item, idx) => {
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'photo-card';
-          card.setAttribute('aria-label', `View photo: ${photo.title}, ${photo.location}`);
+          card.setAttribute('aria-label', `View ${item.type}: ${item.title}`);
 
-          const img = document.createElement('img');
-          img.src = photo.src;
-          img.alt = `${photo.title} — ${photo.location}`;
-          img.loading = 'lazy';
-          img.onerror = function () {
-            this.onerror = null;
-            this.src = getFallbackUrl(photo.title);
-          };
+          if (item.type === 'video') {
+            const badge = document.createElement('span');
+            badge.className = 'video-badge-pill';
+            badge.innerHTML = '&#9654; VIDEO';
 
-          const overlay = document.createElement('div');
-          overlay.className = 'photo-overlay';
-          overlay.innerHTML = `
-            <span class="photo-title">${photo.title}</span>
-            <span class="photo-location">${photo.location}</span>
-          `;
+            const frame = document.createElement('div');
+            frame.className = 'video-card-frame';
+            frame.innerHTML = `
+              <div class="video-play-circle" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </div>
+              <span class="media-placeholder-name" style="color: #f8fafc;">${item.originalFile}</span>
+              <div class="media-placeholder-meta" style="color: #94a3b8;">
+                <span class="media-format-badge" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #e2e8f0;">${getFormatBadge(item)}</span>
+              </div>
+            `;
 
-          card.appendChild(img);
-          card.appendChild(overlay);
+            card.appendChild(badge);
+            card.appendChild(frame);
+          } else {
+            const img = document.createElement('img');
+            img.src = item.src;
+            img.alt = `${item.title} — ${item.location}`;
+            img.loading = 'lazy';
+            img.onerror = function () {
+              this.onerror = null;
+              card.innerHTML = '';
+              card.appendChild(buildPlaceholderNode(item));
+            };
+
+            const overlay = document.createElement('div');
+            overlay.className = 'photo-overlay';
+            overlay.innerHTML = `
+              <span class="photo-title">${item.title}</span>
+              <span class="photo-location">${item.location}${item.date ? ' &middot; ' + item.date : ''}</span>
+            `;
+
+            card.appendChild(img);
+            card.appendChild(overlay);
+          }
+
           card.addEventListener('click', () => openLightbox(idx));
           grid.appendChild(card);
         });
       }
 
-      // Filter pill click handlers
+      // Category filter pill click handlers
       filterBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          activeCategory = btn.getAttribute('data-filter') || 'All';
+          activeCategory = btn.getAttribute('data-filter') || 'all';
           filterBtns.forEach((b) => {
             const isActive = b === btn;
             b.classList.toggle('active', isActive);
@@ -1868,20 +3284,52 @@
       });
 
       // Lightbox controls
-      function updateLightbox() {
-        const photo = filteredPhotos[currentIndex];
-        if (!photo) return;
+      function stopLightboxVideo() {
+        if (lbVideo) {
+          lbVideo.pause();
+          lbVideo.removeAttribute('src');
+          lbVideo.innerHTML = '';
+          lbVideo.load();
+        }
+      }
 
-        lbImg.src = photo.src;
-        lbImg.alt = `${photo.title} — ${photo.location}`;
-        lbImg.onerror = function () {
-          this.onerror = null;
-          this.src = getFallbackUrl(photo.title);
-        };
-        lbTitle.textContent = photo.title;
-        lbLocation.textContent = photo.location;
-        lbBadge.textContent = photo.category;
-        lbCounter.textContent = `${currentIndex + 1} / ${filteredPhotos.length}`;
+      function updateLightbox() {
+        const item = filteredMedia[currentIndex];
+        if (!item) return;
+
+        stopLightboxVideo();
+        lbImg.style.display = 'none';
+        lbVideo.style.display = 'none';
+        lbFallback.style.display = 'none';
+
+        if (item.type === 'video') {
+          lbVideo.style.display = 'block';
+          lbVideo.innerHTML = `
+            <source src="${item.src}" type="video/mp4" />
+            ${item.fallbackSrc ? `<source src="${item.fallbackSrc}" type="video/quicktime" />` : ''}
+          `;
+          lbVideo.load();
+        } else {
+          lbImg.style.display = 'block';
+          lbImg.src = item.src;
+          lbImg.alt = `${item.title} — ${item.location}`;
+          lbImg.onerror = function () {
+            this.onerror = null;
+            lbImg.style.display = 'none';
+            lbFallbackFile.textContent = `${item.originalFile} (${getFormatBadge(item)})`;
+            lbFallback.style.display = 'flex';
+          };
+        }
+
+        lbTitle.textContent = item.title;
+        lbLocation.textContent = item.date ? `${item.location} · ${item.date}` : item.location;
+        lbDesc.textContent = item.caption || '';
+        lbBadge.textContent = item.type === 'video' ? 'Video' : (CATEGORY_LABELS[item.category] || item.category);
+        lbCounter.textContent = `${currentIndex + 1} / ${filteredMedia.length}`;
+
+        if (lbShowOnMap) {
+          lbShowOnMap.style.display = hasCoords(item) ? 'inline-flex' : 'none';
+        }
       }
 
       function openLightbox(index) {
@@ -1892,24 +3340,55 @@
         lbClose.focus();
       }
 
+      function openLightboxById(mediaId) {
+        let idx = filteredMedia.findIndex((p) => p.id === mediaId);
+        if (idx === -1) {
+          activeCategory = 'all';
+          activeLocation = null;
+          activeLocPill.classList.remove('visible');
+          filterBtns.forEach((b) => {
+            const isAll = b.getAttribute('data-filter') === 'all';
+            b.classList.toggle('active', isAll);
+            b.setAttribute('aria-selected', String(isAll));
+          });
+          renderGallery();
+          idx = filteredMedia.findIndex((p) => p.id === mediaId);
+        }
+        if (idx !== -1) openLightbox(idx);
+      }
+
       function closeLightbox() {
+        stopLightboxVideo();
         lightbox.classList.remove('open');
         document.body.style.overflow = '';
       }
 
       function showPrev() {
-        currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+        currentIndex = (currentIndex - 1 + filteredMedia.length) % filteredMedia.length;
         updateLightbox();
       }
 
       function showNext() {
-        currentIndex = (currentIndex + 1) % filteredPhotos.length;
+        currentIndex = (currentIndex + 1) % filteredMedia.length;
         updateLightbox();
       }
 
       lbClose.addEventListener('click', closeLightbox);
       lbPrev.addEventListener('click', showPrev);
       lbNext.addEventListener('click', showNext);
+
+      if (lbShowOnMap) {
+        lbShowOnMap.addEventListener('click', () => {
+          const item = filteredMedia[currentIndex];
+          if (!item || !hasCoords(item)) return;
+          closeLightbox();
+          const mapEl = document.getElementById('photoMap');
+          if (mapEl) {
+            mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          flyToLocation(item.location);
+        });
+      }
 
       // Backdrop click to close
       lightbox.addEventListener('click', (e) => {
@@ -1946,7 +3425,7 @@
     })();
 
     /* ------------------------------------------------------------------------
-       4. COPY EMAIL TO CLIPBOARD
+       4. ICON-ONLY COPY EMAIL BUTTON (Morphs to Green Checkmark)
        ------------------------------------------------------------------------ */
     (function initCopyEmail() {
       const copyBtns = document.querySelectorAll('.copy-email-btn');
@@ -1957,8 +3436,6 @@
       copyBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           const email = 'roanjriordan@gmail.com';
-          const feedbackId = btn.getAttribute('data-feedback');
-          const feedback = feedbackId ? document.getElementById(feedbackId) : null;
 
           try {
             const tempInput = document.createElement('textarea');
@@ -1971,16 +3448,14 @@
             document.execCommand('copy');
             document.body.removeChild(tempInput);
 
-            if (feedback) {
-              feedback.classList.add('visible');
-              clearTimeout(timers.get(feedback));
-              timers.set(
-                feedback,
-                setTimeout(() => {
-                  feedback.classList.remove('visible');
-                }, 2200)
-              );
-            }
+            btn.classList.add('copied');
+            clearTimeout(timers.get(btn));
+            timers.set(
+              btn,
+              setTimeout(() => {
+                btn.classList.remove('copied');
+              }, 2000)
+            );
           } catch (e) {
             window.location.href = `mailto:${email}`;
           }
