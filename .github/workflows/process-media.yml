@@ -6,6 +6,7 @@ on:
       - 'media/**'
       - '!media/photos.json'
       - '!media/thumbs/**'
+      - '!media/og-preview.jpg'
   workflow_dispatch:
     inputs:
       reprocess_ai:
@@ -144,6 +145,64 @@ jobs:
               if len(words) > 3:
                   cleaned = " ".join(words[:3])
               return cleaned.title()
+
+          def to_float(v):
+              if isinstance(v, tuple) and len(v) == 2:
+                  return float(v[0]) / float(v[1]) if v[1] else 0.0
+              return float(v)
+
+          def dms_to_decimal(dms, ref):
+              try:
+                  deg = to_float(dms[0])
+                  mins = to_float(dms[1])
+                  secs = to_float(dms[2])
+                  val = deg + (mins / 60.0) + (secs / 3600.0)
+                  if math.isnan(val) or math.isinf(val):
+                      return None
+                  ref_str = (
+                      ref.decode("utf-8", errors="ignore").strip().upper()
+                      if isinstance(ref, bytes)
+                      else str(ref).strip().upper()
+                  )
+                  if ref_str in ("S", "W"):
+                      val = -val
+                  return round(val, 6)
+              except Exception:
+                  return None
+
+          def read_exif_metadata(img):
+              """Extract GPS coordinates, capture date, and EXIF orientation from an open PIL image."""
+              lat = lng = date_iso = date_label = None
+              orientation = 1
+              try:
+                  exif = img.getexif()
+                  if not exif:
+                      return None, None, None, None, 1
+
+                  orientation = int(exif.get(274, 1) or 1)
+
+                  exif_ifd = exif.get_ifd(0x8769) or {}
+                  raw_date = (
+                      exif_ifd.get(36867)  # DateTimeOriginal
+                      or exif_ifd.get(36868)  # DateTimeDigitized
+                      or exif.get(306)  # DateTime
+                  )
+                  if isinstance(raw_date, str) and len(raw_date) >= 10:
+                      try:
+                          dt = datetime.strptime(raw_date[:10], "%Y:%m:%d")
+                          date_iso = dt.strftime("%Y-%m-%d")
+                          date_label = dt.strftime("%b %Y")
+                      except ValueError:
+                          pass
+
+                  gps = exif.get_ifd(0x8825) or {}
+                  if 1 in gps and 2 in gps and 3 in gps and 4 in gps:
+                      lat = dms_to_decimal(gps[2], gps[1])
+                      lng = dms_to_decimal(gps[4], gps[3])
+              except Exception as e:
+                  print(f"EXIF parse warning: {e}")
+              return lat, lng, date_iso, date_label, orientation
+
           def reset_exif_orientation(img, strip_gps=True):
               """Return EXIF bytes with Orientation=1 and raw GPS IFD stripped for privacy."""
               try:
@@ -583,3 +642,11 @@ jobs:
           EOF
 
       - name: Commit updated media, WebP previews, OG preview, and photos.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/
+          if ! git diff --cached --quiet; then
+            git commit -m "Process media, build WebP previews, and update photos.json"
+            git push
+          fi
