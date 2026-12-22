@@ -9,12 +9,17 @@ on:
   workflow_dispatch:
     inputs:
       reprocess_ai:
-        description: 'Re-run AI titles, captions & categories for existing photos (preserves manual edits)'
+        description: 'Re-run AI categories for existing photos (preserves manual edits)'
+        required: false
+        default: false
+        type: boolean
+      ai_write_captions:
+        description: 'Allow AI to suggest titles & captions (off by default to avoid invented descriptions)'
         required: false
         default: false
         type: boolean
       regenerate_thumbs:
-        description: 'Force regenerate all WebP preview thumbnails'
+        description: 'Force regenerate all WebP preview thumbnails & Open Graph preview'
         required: false
         default: false
         type: boolean
@@ -37,10 +42,12 @@ jobs:
       - name: Install dependencies
         run: pip install pillow pillow-heif requests
 
-      - name: Process images, fix orientation, build WebP thumbs, and generate media/photos.json
+      - name: Process images, protect GPS privacy, build WebP thumbs & OG preview, and generate media/photos.json
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PRIVATE_GPS_ZONES: ${{ secrets.PRIVATE_GPS_ZONES }}
           REPROCESS_AI: ${{ inputs.reprocess_ai || 'false' }}
+          AI_WRITE_CAPTIONS: ${{ inputs.ai_write_captions || 'false' }}
           REGENERATE_THUMBS: ${{ inputs.regenerate_thumbs || 'false' }}
         run: |
           python3 - << 'EOF'
@@ -62,15 +69,31 @@ jobs:
           MEDIA_DIR = Path("media")
           THUMBS_DIR = MEDIA_DIR / "thumbs"
           MANIFEST_PATH = MEDIA_DIR / "photos.json"
+          OG_PREVIEW_PATH = MEDIA_DIR / "og-preview.jpg"
           IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
           CONVERT_EXTS = {".heic", ".heif", ".jpg", ".jpeg", ".png", ".webp"}
           MAX_EDGE_PX = 2000
           THUMB_MAX_EDGE_PX = 800
           THUMB_WEBP_QUALITY = 84
           THUMB_SHARPEN = ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=3)
+          # Round published map coordinates to ~1.1 km neighborhood precision by default
+          DEFAULT_GPS_DECIMALS = 2
           GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
           REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
+          AI_WRITE_CAPTIONS = os.environ.get("AI_WRITE_CAPTIONS", "false").strip().lower() == "true"
           REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
+
+          # Optional secret PRIVATE_GPS_ZONES JSON list:
+          # [{"name": "Home", "lat": 42.36, "lng": -71.06, "radius_km": 2.0, "mode": "hide"}]
+          PRIVATE_ZONES = []
+          raw_zones = os.environ.get("PRIVATE_GPS_ZONES", "").strip()
+          if raw_zones:
+              try:
+                  parsed_zones = json.loads(raw_zones)
+                  if isinstance(parsed_zones, list):
+                      PRIVATE_ZONES = parsed_zones
+              except Exception as e:
+                  print(f"Could not parse PRIVATE_GPS_ZONES secret: {e}")
 
           # Normalize common AI synonyms so the filter bar stays cohesive
           CATEGORY_ALIASES = {
@@ -121,74 +144,74 @@ jobs:
               if len(words) > 3:
                   cleaned = " ".join(words[:3])
               return cleaned.title()
-
-          def to_float(v):
-              if isinstance(v, tuple) and len(v) == 2:
-                  return float(v[0]) / float(v[1]) if v[1] else 0.0
-              return float(v)
-
-          def dms_to_decimal(dms, ref):
-              try:
-                  deg = to_float(dms[0])
-                  mins = to_float(dms[1])
-                  secs = to_float(dms[2])
-                  val = deg + (mins / 60.0) + (secs / 3600.0)
-                  if math.isnan(val) or math.isinf(val):
-                      return None
-                  ref_str = (
-                      ref.decode("utf-8", errors="ignore").strip().upper()
-                      if isinstance(ref, bytes)
-                      else str(ref).strip().upper()
-                  )
-                  if ref_str in ("S", "W"):
-                      val = -val
-                  return round(val, 6)
-              except Exception:
-                  return None
-
-          def read_exif_metadata(img):
-              """Extract GPS coordinates, capture date, and EXIF orientation from an open PIL image."""
-              lat = lng = date_iso = date_label = None
-              orientation = 1
-              try:
-                  exif = img.getexif()
-                  if not exif:
-                      return None, None, None, None, 1
-
-                  orientation = int(exif.get(274, 1) or 1)
-
-                  exif_ifd = exif.get_ifd(0x8769) or {}
-                  raw_date = (
-                      exif_ifd.get(36867)  # DateTimeOriginal
-                      or exif_ifd.get(36868)  # DateTimeDigitized
-                      or exif.get(306)  # DateTime
-                  )
-                  if isinstance(raw_date, str) and len(raw_date) >= 10:
-                      try:
-                          dt = datetime.strptime(raw_date[:10], "%Y:%m:%d")
-                          date_iso = dt.strftime("%Y-%m-%d")
-                          date_label = dt.strftime("%b %Y")
-                      except ValueError:
-                          pass
-
-                  gps = exif.get_ifd(0x8825) or {}
-                  if 1 in gps and 2 in gps and 3 in gps and 4 in gps:
-                      lat = dms_to_decimal(gps[2], gps[1])
-                      lng = dms_to_decimal(gps[4], gps[3])
-              except Exception as e:
-                  print(f"EXIF parse warning: {e}")
-              return lat, lng, date_iso, date_label, orientation
-
-          def reset_exif_orientation(img):
-              """Return EXIF bytes with Orientation tag reset to 1 so upright pixels are never double-rotated."""
+          def reset_exif_orientation(img, strip_gps=True):
+              """Return EXIF bytes with Orientation=1 and raw GPS IFD stripped for privacy."""
               try:
                   exif = img.getexif()
                   if exif:
                       exif[274] = 1
+                      if strip_gps and 0x8825 in exif:
+                          del exif[0x8825]
                       return exif.tobytes()
               except Exception:
                   pass
-              return img.info.get("exif")
+              return None if strip_gps else img.info.get("exif")
+
+          def haversine_km(lat1, lng1, lat2, lng2):
+              r = 6371.0
+              p1, p2 = math.radians(lat1), math.radians(lat2)
+              dp = math.radians(lat2 - lat1)
+              dl = math.radians(lng2 - lng1)
+              a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+              return 2 * r * math.atan2(math.sqrt(a), math.sqrt(1 - a))
+
+          def apply_gps_privacy(lat, lng, hide_location=False, exact_location=False):
+              """Hide or coarsen coordinates to protect home, work, and private locations."""
+              if hide_location or lat is None or lng is None:
+                  return None, None, True
+
+              for zone in PRIVATE_ZONES:
+                  try:
+                      z_lat = float(zone["lat"])
+                      z_lng = float(zone["lng"])
+                      radius = float(zone.get("radius_km", 2.0))
+                      if haversine_km(lat, lng, z_lat, z_lng) <= radius:
+                          mode = str(zone.get("mode", "hide")).lower()
+                          if mode == "hide":
+                              return None, None, True
+                          # "city" mode: strongly coarsen to ~11 km city-level
+                          return round(lat, 1), round(lng, 1), False
+                  except Exception:
+                      continue
+
+              if exact_location:
+                  return round(lat, 5), round(lng, 5), False
+              return round(lat, DEFAULT_GPS_DECIMALS), round(lng, DEFAULT_GPS_DECIMALS), False
+
+          def build_og_preview(photos_list):
+              """Generate a crisp 1200x630 Open Graph preview image from an actual portfolio photo."""
+              if not photos_list:
+                  return
+              chosen = (
+                  next((p for p in photos_list if p.get("ogPreview") is True), None)
+                  or next((p for p in photos_list if p.get("hero") is True), None)
+                  or next((p for p in photos_list if p.get("featured") is True), None)
+                  or next((p for p in photos_list if (p.get("aspectRatio") or 0) >= 1.2), None)
+                  or photos_list[0]
+              )
+              src_path = Path(chosen["src"])
+              if not src_path.exists():
+                  return
+              try:
+                  with Image.open(src_path) as img:
+                      rgb = ImageOps.exif_transpose(img).convert("RGB")
+                      og_img = ImageOps.fit(rgb, (1200, 630), method=Image.Resampling.LANCZOS)
+                      tmp = OG_PREVIEW_PATH.with_name("og-preview.tmp.jpg")
+                      og_img.save(tmp, "JPEG", quality=85, optimize=True, progressive=True)
+                      tmp.replace(OG_PREVIEW_PATH)
+                  print(f"Generated {OG_PREVIEW_PATH} from {src_path.name}")
+              except Exception as e:
+                  print(f"OG preview warning: {e}")
 
           def ensure_thumbnail(src_path, force=False):
               """Generate a crisp, Retina-ready 800px WebP preview in media/thumbs/."""
@@ -231,11 +254,10 @@ jobs:
               except Exception as e:
                   print(f"Thumbnail warning for {src_path.name}: {e}")
                   return f"media/{src_path.name}"
-
-          # 1. Convert HEIC (including misnamed .jpg), bake upright rotation, cap max edge, and generate WebP thumbs
+          # 1. Convert HEIC (including misnamed .jpg), bake upright rotation, strip raw GPS EXIF, cap max edge, and generate WebP thumbs
           exif_cache = {}
           for path in sorted(MEDIA_DIR.iterdir()):
-              if not path.is_file() or path.name.startswith("."):
+              if not path.is_file() or path.name.startswith(".") or path.name == OG_PREVIEW_PATH.name:
                   continue
               if path.suffix.lower() not in CONVERT_EXTS:
                   continue
@@ -246,11 +268,12 @@ jobs:
                       is_heif = fmt in {"HEIF", "HEIC"} or path.suffix.lower() in {".heic", ".heif"}
                       needs_rotate = orientation not in (1, 0)
                       needs_resize = max(img.size) > MAX_EDGE_PX
+                      has_raw_gps_exif = (lat is not None and lng is not None)
 
                       out = path.with_suffix(".jpg") if is_heif else path
 
-                      if is_heif or needs_rotate or needs_resize:
-                          exif_bytes = reset_exif_orientation(img)
+                      if is_heif or needs_rotate or needs_resize or has_raw_gps_exif:
+                          exif_bytes = reset_exif_orientation(img, strip_gps=True)
                           upright = ImageOps.exif_transpose(img)
                           if max(upright.size) > MAX_EDGE_PX:
                               upright.thumbnail((MAX_EDGE_PX, MAX_EDGE_PX), Image.Resampling.LANCZOS)
@@ -431,7 +454,12 @@ jobs:
           # 3. Build manifest for every image in media/
           photos = []
           for path in sorted(MEDIA_DIR.iterdir()):
-              if not path.is_file() or path.name.startswith(".") or path.suffix.lower() not in IMAGE_EXTS:
+              if (
+                  not path.is_file()
+                  or path.name.startswith(".")
+                  or path.name == OG_PREVIEW_PATH.name
+                  or path.suffix.lower() not in IMAGE_EXTS
+              ):
                   continue
 
               src = f"media/{path.name}"
@@ -459,8 +487,17 @@ jobs:
               if not date_label and prev.get("date"):
                   date_label = prev.get("date")
 
-              location = prev.get("location") or ""
-              if not location and lat is not None and lng is not None:
+              hide_location = bool(prev.get("hideLocation", False))
+              exact_location = bool(prev.get("exactLocation", False))
+              lat, lng, hidden_by_privacy = apply_gps_privacy(
+                  lat,
+                  lng,
+                  hide_location=hide_location,
+                  exact_location=exact_location,
+              )
+
+              location = "" if hidden_by_privacy else (prev.get("location") or "")
+              if not hidden_by_privacy and not location and lat is not None and lng is not None:
                   location = reverse_geocode(lat, lng)
 
               title = prev.get("title") or ""
@@ -476,13 +513,12 @@ jobs:
               if should_run_ai:
                   ai = caption_with_gemini(path, location, date_label)
                   if ai:
-                      title = ai["title"] or title
-                      caption = ai["caption"] or caption
+                      if AI_WRITE_CAPTIONS:
+                          title = ai["title"] or title
+                          caption = ai["caption"] or caption
                       category = ai["category"]
                       caption_source = "ai"
 
-              if not title:
-                  title = location if location else path.stem.replace("_", " ")
               if not category:
                   low_name = path.name.lower()
                   if "hoh" in low_name or "frisbee" in low_name or "ult" in low_name:
@@ -499,7 +535,7 @@ jobs:
               aspect_ratio = round(width / height, 4) if (width and height) else None
               thumb_src = meta.get("thumb") or ensure_thumbnail(path, force=REGENERATE_THUMBS)
 
-              photos.append({
+              entry = {
                   "id": path.stem,
                   "src": src,
                   "thumb": thumb_src,
@@ -516,7 +552,13 @@ jobs:
                   "height": height,
                   "aspectRatio": aspect_ratio,
                   "captionSource": caption_source or "exif",
-              })
+              }
+              # Preserve optional manual metadata fields
+              for opt_key in ("alt", "featured", "hero", "ogPreview", "hideLocation", "exactLocation"):
+                  if opt_key in prev:
+                      entry[opt_key] = prev[opt_key]
+
+              photos.append(entry)
 
           # Remove orphaned thumbnails for photos no longer in media/
           valid_thumb_names = {
@@ -534,16 +576,10 @@ jobs:
           undated = sorted([p for p in photos if not p["dateIso"]], key=lambda p: p["src"])
           photos = dated + undated
 
+          build_og_preview(photos)
+
           MANIFEST_PATH.write_text(json.dumps(photos, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
           print(f"Wrote {len(photos)} photos to {MANIFEST_PATH}")
           EOF
 
-      - name: Commit updated media, WebP previews, and photos.json
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add media/
-          if ! git diff --cached --quiet; then
-            git commit -m "Process media, build WebP previews, and update photos.json"
-            git push
-          fi
+      - name: Commit updated media, WebP previews, OG preview, and photos.json
