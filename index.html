@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Roan Riordan — Clinical Engineering & Biomedical Engineer</title>
-  <meta name="description" content="Personal portfolio and resume of Roan Riordan, Clinical Engineering Graduate Intern at Mass General Brigham and Biomedical Engineer based in Boston / Cambridge, MA." />
+  <title>Roan Riordan — Clinical Engineering &amp; Biomedical Engineer</title>
+  <meta name="description" content="Personal portfolio and resume of Roan Riordan, Clinical Engineering Graduate Intern at Mass General Brigham and M.Eng Biomedical Engineering candidate at UConn, based in Cambridge, MA." />
 
   <!-- Google Fonts: Inter (UI/Body) & JetBrains Mono (Dates/Tags/Metadata) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <!-- Leaflet.js CSS for Interactive Photo Map -->
+  <!-- Leaflet.js CSS (v1.9.4) for Interactive Photo Map -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
 
   <!-- Prevent flash of incorrect theme on initial load -->
   <script>
     (function () {
       try {
-        const saved = localStorage.getItem('theme');
-        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var saved = localStorage.getItem('theme');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (saved === 'dark' || (!saved && prefersDark)) {
           document.documentElement.setAttribute('data-theme', 'dark');
         } else {
@@ -36,11 +36,10 @@
        1. DESIGN TOKENS & THEME VARIABLES
        ========================================================================== */
     :root {
-      /* Light Mode (Default) */
       --bg-page: #f8fafc;
       --bg-surface: #ffffff;
       --bg-subtle: #f1f5f9;
-      --bg-nav: rgba(248, 250, 252, 0.85);
+      --bg-nav: rgba(248, 250, 252, 0.88);
 
       --text-primary: #0f172a;
       --text-secondary: #475569;
@@ -63,7 +62,7 @@
       --radius-lg: 16px;
       --radius-full: 9999px;
 
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
       --max-width: 1040px;
@@ -75,7 +74,7 @@
       --bg-page: #0b1120;
       --bg-surface: #111827;
       --bg-subtle: #1e293b;
-      --bg-nav: rgba(11, 17, 32, 0.85);
+      --bg-nav: rgba(11, 17, 32, 0.88);
 
       --text-primary: #f1f5f9;
       --text-secondary: #cbd5e1;
@@ -95,7 +94,7 @@
     }
 
     /* ==========================================================================
-       2. BASE & RESET STYLES
+       2. BASE & RESET
        ========================================================================== */
     *, *::before, *::after {
       box-sizing: border-box;
@@ -191,12 +190,19 @@
       color: var(--text-primary);
     }
 
+    .section-subtitle {
+      font-size: 0.96rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      max-width: 640px;
+    }
+
     .mono {
       font-family: var(--font-mono);
     }
 
     /* ==========================================================================
-       4. STICKY NAVIGATION
+       4. STICKY NAVIGATION (z-index: 1000)
        ========================================================================== */
     .site-header {
       position: sticky;
@@ -291,7 +297,6 @@
       display: none;
     }
 
-    /* Theme icon visibility */
     .icon-sun { display: none; }
     .icon-moon { display: block; }
     [data-theme="dark"] .icon-sun { display: block; }
@@ -379,7 +384,7 @@
     }
 
     .hero-subtitle {
-      font-size: clamp(1.15rem, 2.5vw, 1.45rem);
+      font-size: clamp(1.1rem, 2.4vw, 1.4rem);
       font-weight: 500;
       color: var(--text-secondary);
       letter-spacing: -0.015em;
@@ -390,7 +395,7 @@
       font-size: 1.05rem;
       color: var(--text-secondary);
       line-height: 1.75;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
       max-width: 660px;
     }
 
@@ -473,6 +478,7 @@
       color: var(--accent);
     }
 
+    /* Compact 34x34px icon-only Copy Email & LinkedIn buttons */
     .contact-icon-btn {
       width: 34px;
       height: 34px;
@@ -505,12 +511,8 @@
       color: #16a34a;
     }
 
-    [data-theme="dark"] .contact-icon-btn .icon-check {
-      color: #4ade80;
-    }
-
     .contact-icon-btn.copied {
-      border-color: rgba(22, 163, 74, 0.45);
+      border-color: #16a34a;
       background-color: rgba(22, 163, 74, 0.1);
     }
 
@@ -522,12 +524,6 @@
     .contact-icon-btn.copied .icon-check {
       opacity: 1;
       transform: scale(1);
-    }
-
-    .social-pill:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
-      background-color: var(--accent-soft);
     }
 
     /* ==========================================================================
@@ -567,6 +563,55 @@
       margin-bottom: 0;
     }
 
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* Education 2-Column Grid */
+    .edu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .edu-degree {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+      letter-spacing: -0.01em;
+    }
+
+    .edu-school {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .edu-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .edu-notes {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
     /* Experience Timeline */
     .timeline {
       position: relative;
@@ -600,20 +645,6 @@
       background-color: var(--bg-page);
       border: 2.5px solid var(--accent);
       z-index: 1;
-    }
-
-    .card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius-md);
-      padding: 24px 26px;
-      box-shadow: var(--shadow-sm);
-      transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
-    }
-
-    .card:hover {
-      border-color: var(--border-strong);
-      box-shadow: var(--shadow-md);
     }
 
     .exp-header {
@@ -686,41 +717,6 @@
       background-color: var(--border-strong);
     }
 
-    /* Education 2-Column Grid */
-    .edu-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .edu-degree {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-      letter-spacing: -0.01em;
-    }
-
-    .edu-school {
-      font-size: 0.95rem;
-      font-weight: 500;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .edu-meta {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-    }
-
-    .edu-notes {
-      font-size: 0.9rem;
-      color: var(--text-secondary);
-      line-height: 1.55;
-    }
-
     /* Technical Skills Grid */
     .skills-grid {
       display: grid;
@@ -759,7 +755,7 @@
     }
 
     /* ==========================================================================
-       7. INTERESTS SECTION
+       7. INTERESTS SECTION (2x2 Grid)
        ========================================================================== */
     .interests-grid {
       display: grid;
@@ -799,7 +795,7 @@
     }
 
     /* ==========================================================================
-       8. INTERACTIVE PHOTO MAP & GALLERY SECTION
+       8. INTERACTIVE PHOTO MAP (z-index: 1) & GALLERY SECTION
        ========================================================================== */
     .map-wrapper {
       margin-bottom: 32px;
@@ -821,11 +817,53 @@
       background-color: var(--bg-surface);
     }
 
-    .map-chips {
+    .map-status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      padding: 5px 11px;
+      border-radius: var(--radius-full);
+      white-space: nowrap;
+    }
+
+    .map-reset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--transition);
+    }
+
+    .map-reset-btn:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    #photoMap {
+      width: 100%;
+      height: 400px;
+      position: relative;
+      z-index: 1;
+      background-color: var(--bg-subtle);
+    }
+
+    .map-chips-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
     }
 
     .map-chip {
@@ -849,59 +887,6 @@
       background-color: var(--accent-soft);
       border-color: var(--accent-border);
       color: var(--accent);
-    }
-
-    .map-reset-btn {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 500;
-      padding: 5px 11px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-page);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all var(--transition);
-    }
-
-    .map-reset-btn:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .map-status-badge {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background-color: var(--bg-subtle);
-      border: 1px solid var(--border-color);
-      padding: 4px 10px;
-      border-radius: var(--radius-full);
-      white-space: nowrap;
-    }
-
-    .map-toolbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .section-subtitle {
-      font-size: 0.96rem;
-      color: var(--text-secondary);
-      margin-top: 8px;
-      max-width: 640px;
-    }
-
-    #photoMap {
-      width: 100%;
-      height: 400px;
-      position: relative;
-      z-index: 1;
-      background-color: var(--bg-subtle);
     }
 
     /* Custom Leaflet Pin Marker */
@@ -974,6 +959,7 @@
       background-color: var(--accent-soft);
       padding: 2px 7px;
       border-radius: var(--radius-full);
+      white-space: nowrap;
     }
 
     .popup-thumbs {
@@ -1048,6 +1034,7 @@
       color: #0b1120;
     }
 
+    /* Gallery Controls & Filter Pills */
     .gallery-controls {
       display: flex;
       flex-wrap: wrap;
@@ -1061,6 +1048,33 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .filter-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+
+    .filter-pill:hover {
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .filter-pill.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .filter-pill.active {
+      color: #0b1120;
     }
 
     .active-location-pill {
@@ -1098,33 +1112,7 @@
       color: #0b1120;
     }
 
-    .filter-pill {
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 500;
-      padding: 8px 16px;
-      border-radius: var(--radius-full);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-surface);
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .filter-pill:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    .filter-pill.active {
-      background-color: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    [data-theme="dark"] .filter-pill.active {
-      color: #0b1120;
-    }
-
+    /* Responsive 3-Column Photo Grid */
     .photo-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -1169,13 +1157,14 @@
     .photo-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(to top, rgba(15, 23, 42, 0.82) 0%, rgba(15, 23, 42, 0.15) 45%, transparent 100%);
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.16) 45%, transparent 100%);
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       padding: 16px;
       opacity: 0;
       transition: opacity var(--transition);
+      text-align: left;
     }
 
     .photo-card:hover .photo-overlay,
@@ -1197,7 +1186,7 @@
       margin-top: 3px;
     }
 
-    /* Minimalist Placeholder Card for Local /media/ Files Not Yet Uploaded */
+    /* Graceful Image Error Placeholder Card */
     .media-placeholder {
       width: 100%;
       height: 100%;
@@ -1234,43 +1223,13 @@
     }
 
     .media-placeholder-meta {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       font-family: var(--font-mono);
       font-size: 0.68rem;
       color: var(--text-muted);
     }
 
-    .media-format-badge {
-      padding: 2px 7px;
-      border-radius: var(--radius-full);
-      background-color: var(--bg-page);
-      border: 1px solid var(--border-color);
-      color: var(--text-secondary);
-      font-weight: 600;
-    }
-
-    /* Lightbox Fallback Box */
-    .lightbox-fallback {
-      width: 100%;
-      max-width: 560px;
-      min-height: 280px;
-      border-radius: var(--radius-md);
-      background-color: #111827;
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 32px;
-      text-align: center;
-    }
-
     /* ==========================================================================
-       9. LIGHTBOX MODAL
+       9. LIGHTBOX MODAL (z-index: 2000)
        ========================================================================== */
     .lightbox {
       position: fixed;
@@ -1353,6 +1312,23 @@
       background-color: #111827;
     }
 
+    .lightbox-fallback {
+      width: 100%;
+      max-width: 560px;
+      min-height: 280px;
+      border-radius: var(--radius-md);
+      background-color: #111827;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 32px;
+      text-align: center;
+    }
+
     .lightbox-nav {
       position: absolute;
       top: 50%;
@@ -1394,18 +1370,12 @@
       font-weight: 600;
     }
 
-    .lightbox-meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin-top: 3px;
-    }
-
     .lightbox-location {
       font-family: var(--font-mono);
       font-size: 0.8rem;
       color: #94a3b8;
+      margin-top: 3px;
+      display: block;
     }
 
     .lightbox-desc {
@@ -1479,47 +1449,6 @@
       color: var(--text-muted);
     }
 
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .footer-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-color);
-      background-color: var(--bg-page);
-      font-size: 0.88rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: all var(--transition);
-    }
-
-    .footer-link:hover {
-      border-color: var(--accent-border);
-      color: var(--accent);
-      background-color: var(--accent-soft);
-    }
-
-    .copy-feedback {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: var(--accent);
-      font-weight: 600;
-      opacity: 0;
-      transition: opacity var(--transition);
-      pointer-events: none;
-    }
-
-    .copy-feedback.visible {
-      opacity: 1;
-    }
-
     .footer-bottom {
       margin-top: 36px;
       padding-top: 24px;
@@ -1566,10 +1495,9 @@
         grid-template-columns: 1fr;
       }
 
-      /* Always show subtle caption on touch devices */
       .photo-overlay {
         opacity: 1;
-        background: linear-gradient(to top, rgba(15, 23, 42, 0.75) 0%, transparent 55%);
+        background: linear-gradient(to top, rgba(15, 23, 42, 0.78) 0%, transparent 55%);
       }
     }
 
@@ -1605,7 +1533,7 @@
     }
 
     /* ==========================================================================
-       12. PRINT STYLESHEET (Clean PDF Fallback via Browser Print)
+       12. PRINT STYLESHEET (Clean Resume Printout)
        ========================================================================== */
     @media print {
       :root, [data-theme="dark"] {
@@ -1650,7 +1578,7 @@
 <body>
 
   <!-- ========================================================================
-       STICKY NAVIGATION BAR
+       STICKY NAVIGATION BAR (z-index: 1000)
        ======================================================================== -->
   <header class="site-header">
     <div class="container nav-inner">
@@ -1677,11 +1605,9 @@
           aria-label="Toggle light and dark theme"
           title="Toggle theme"
         >
-          <!-- Moon Icon (shown in light mode) -->
           <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
           </svg>
-          <!-- Sun Icon (shown in dark mode) -->
           <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="5"></circle>
             <line x1="12" y1="1" x2="12" y2="3"></line>
@@ -1733,21 +1659,21 @@
         <div class="hero-content">
           <div class="location-badge">
             <span class="location-dot" aria-hidden="true"></span>
-            <span>Cambridge / Boston, MA</span>
+            <span>Cambridge, MA</span>
           </div>
 
           <h1 class="hero-title">Roan Riordan</h1>
-          <p class="hero-subtitle">Clinical Engineering Graduate Intern at Mass General Brigham &middot; M.Eng Candidate in Biomedical Engineering at UConn</p>
+          <p class="hero-subtitle">Clinical Engineering Graduate Intern at Mass General Brigham &middot; M.Eng Biomedical Engineering Candidate at UConn</p>
 
           <p class="hero-bio">
-            Working at the intersection of biomedical engineering, hospital clinical operations, and medical device integration across Massachusetts General Hospital and Brigham and Women's Hospital. Currently pursuing an M.Eng in Biomedical Engineering through UConn's Clinical Engineering Internship Program after earning my B.S. in Biomedical Engineering from The George Washington University.
+            Focused on medical device integration, hospital clinical operations, and equipment lifecycle management across Massachusetts General Hospital and Brigham and Women's Hospital. Currently pursuing an M.Eng in Biomedical Engineering (Clinical Engineering Track) at the University of Connecticut while based in Cambridge, MA.
           </p>
 
           <div class="hero-actions">
             <a href="#resume" class="btn btn-primary">View Resume</a>
           </div>
 
-          <!-- Compact inline contact & social row -->
+          <!-- Compact Contact & LinkedIn Row -->
           <div class="hero-socials">
             <div class="contact-inline-group">
               <a href="mailto:roanjriordan@gmail.com" class="email-text-link">
@@ -1760,14 +1686,15 @@
               <button
                 type="button"
                 class="contact-icon-btn copy-email-btn"
-                title="Copy email"
+                data-copy-email="roanjriordan@gmail.com"
+                title="Copy roanjriordan@gmail.com"
                 aria-label="Copy email address"
               >
                 <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                   <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                 </svg>
-                <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="20 6 9 17 4 12"></polyline>
                 </svg>
               </button>
@@ -1802,7 +1729,6 @@
             <h2 class="section-title">Resume</h2>
           </div>
           <div class="resume-actions">
-            <!-- UPLOAD NOTE: Place your Roan_Riordan_Resume.pdf file in the root of your GitHub Pages repo -->
             <a href="Roan_Riordan_Resume.pdf" download="Roan_Riordan_Resume.pdf" class="btn btn-secondary">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -1814,22 +1740,22 @@
           </div>
         </div>
 
-        <!-- Education -->
+        <!-- Education (First) -->
         <div class="resume-block">
           <h3 class="subsection-title">Education</h3>
           <div class="edu-grid">
             <article class="card">
               <h4 class="edu-degree">M.Eng in Biomedical Engineering (Clinical Engineering Track)</h4>
-              <p class="edu-school">University of Connecticut (UConn)</p>
-              <p class="edu-meta">Aug 2026 &ndash; May 2028 (Expected)</p>
+              <p class="edu-school">University of Connecticut</p>
+              <p class="edu-meta">2026 &ndash; 2028</p>
               <p class="edu-notes">Clinical Engineering Internship Program (Online Graduate Coursework).</p>
             </article>
 
             <article class="card">
               <h4 class="edu-degree">B.S. in Biomedical Engineering</h4>
               <p class="edu-school">The George Washington University</p>
-              <p class="edu-meta">May 2026 &bull; Washington, D.C.</p>
-              <p class="edu-notes">Electrical Engineering electives including electronics design.</p>
+              <p class="edu-meta">May 2026</p>
+              <p class="edu-notes">Electrical engineering electives including Electronics Design.</p>
             </article>
           </div>
         </div>
@@ -1852,9 +1778,9 @@
                   <span class="exp-location">&bull; Boston, MA</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Support clinical operations and medical device integration across Massachusetts General Hospital and Brigham and Women's Hospital.</li>
-                  <li>Lead equipment lifecycle replacements, analyze CMMS fleet data, and coordinate equipment requisitions and purchase orders.</li>
-                  <li>Collaborate with clinical staff on patient monitoring hardware setups and medical device integration workflows (HL7, FHIR, Epic EHR).</li>
+                  <li>Lead medical equipment lifecycle replacement initiatives and analyze CMMS operational data across Massachusetts General Hospital and Brigham and Women's Hospital.</li>
+                  <li>Collaborate with clinical teams on hardware setups, clinical workflow validation, and medical device integration into Epic EHR.</li>
+                  <li>Manage departmental equipment requisitions, vendor coordination, and purchase order workflows.</li>
                 </ul>
               </div>
             </article>
@@ -1872,9 +1798,9 @@
                   <span class="exp-location">&bull; Washington, D.C.</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Performed preventive maintenance, troubleshooting, and NFPA 99 electrical safety testing on infusion pumps, blood warmers, and EKG machines.</li>
-                  <li>Managed hospital-wide Real-Time Location System (RTLS) asset tracking hardware and software and maintained CMMS inventory documentation.</li>
-                  <li>Installed and maintained 400+ temperature monitoring devices and assisted with clinical air and vacuum regulator installations.</li>
+                  <li>Performed scheduled preventive maintenance, NFPA 99 electrical safety testing, and hardware/software troubleshooting on infusion pumps, blood warmers, and EKG machines.</li>
+                  <li>Managed hospital-wide real-time location system (RTLS) asset tracking hardware and software, documenting inventory and service history in CMMS.</li>
+                  <li>Deployed and maintained 400+ temperature monitoring devices and assisted with clinical vacuum and air regulator installations.</li>
                 </ul>
               </div>
             </article>
@@ -1884,7 +1810,7 @@
               <span class="timeline-dot" aria-hidden="true"></span>
               <div class="card">
                 <div class="exp-header">
-                  <h4 class="exp-role">Medical Equipment Program Intern &amp; Volunteer</h4>
+                  <h4 class="exp-role">Medical Equipment Program Intern (Volunteer)</h4>
                   <span class="exp-date">May 2025 &ndash; Nov 2025</span>
                 </div>
                 <div class="exp-org">
@@ -1892,8 +1818,8 @@
                   <span class="exp-location">&bull; Washington, D.C.</span>
                 </div>
                 <ul class="exp-bullets">
-                  <li>Troubleshot, repaired, inspected, and documented donated durable medical equipment including wheelchairs and walkers.</li>
-                  <li>Maintained equipment inventory databases and compiled assistive technology resource lists for community recipients.</li>
+                  <li>Inspected, troubleshot, and repaired donated durable medical equipment including wheelchairs and walkers for community redistribution.</li>
+                  <li>Maintained inventory databases and compiled clinical accessibility resource documentation.</li>
                 </ul>
               </div>
             </article>
@@ -1901,7 +1827,7 @@
           </div>
         </div>
 
-        <!-- Technical Skills -->
+        <!-- Technical Skills (3 Categories) -->
         <div class="resume-block">
           <h3 class="subsection-title">Technical Skills</h3>
           <div class="skills-grid">
@@ -1912,22 +1838,22 @@
                 <span class="tag">HL7</span>
                 <span class="tag">FHIR</span>
                 <span class="tag">IEEE 11073</span>
-                <span class="tag">NFPA 99</span>
-                <span class="tag">CMMS</span>
+                <span class="tag">NFPA 99 Electrical Safety</span>
                 <span class="tag">Epic EHR</span>
+                <span class="tag">Capsule SmartLinx</span>
+                <span class="tag">Ensemble</span>
               </div>
             </div>
 
             <div class="card">
               <h4 class="skill-category-title">Medical Systems &amp; Equipment</h4>
               <div class="tag-list">
-                <span class="tag">GE CARESCAPE B450/B850</span>
+                <span class="tag">GE CARESCAPE B450 &amp; B850</span>
                 <span class="tag">GE Gateway</span>
                 <span class="tag">Unity ID</span>
-                <span class="tag">Capsule SmartLinx</span>
-                <span class="tag">Ensemble</span>
-                <span class="tag">RTLS</span>
-                <span class="tag">Electrical Safety Testing</span>
+                <span class="tag">CMMS</span>
+                <span class="tag">RTLS Asset Tracking</span>
+                <span class="tag">Digital Voltmeters (DVM)</span>
               </div>
             </div>
 
@@ -1959,7 +1885,7 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 3: INTERESTS
+         SECTION 3: INTERESTS (2x2 Grid)
          ====================================================================== -->
     <section id="interests">
       <div class="container">
@@ -1982,7 +1908,7 @@
             <div>
               <h3 class="interest-title">Ultimate Frisbee</h3>
               <p class="interest-desc">
-                Playing competitive and recreational ultimate frisbee, from four years of college competition (USAU) to local leagues and beach tournaments around Boston and D.C.
+                Four years of collegiate competition under USAU grass rules, beach tournaments (WFDF), and local pickup and league play in Boston and D.C.
               </p>
             </div>
           </article>
@@ -1999,7 +1925,7 @@
             <div>
               <h3 class="interest-title">Biking</h3>
               <p class="interest-desc">
-                Daily bike commuting around Cambridge and Boston, exploring the city on two wheels, and doing hands-on bike maintenance and repairs.
+                Daily commuting and exploring around Cambridge and Boston, plus hands-on maintenance and wrenching.
               </p>
             </div>
           </article>
@@ -2016,7 +1942,7 @@
             <div>
               <h3 class="interest-title">Travel</h3>
               <p class="interest-desc">
-                Exploring new cities, cultures, and landscapes domestically and internationally&mdash;from trips across Latin America and Europe to rail travel up and down the East Coast.
+                Exploring new cities, mountain trails, and regions&mdash;from solo trips and multi-day hikes to navigating new places by train.
               </p>
             </div>
           </article>
@@ -2033,7 +1959,7 @@
             <div>
               <h3 class="interest-title">Sports</h3>
               <p class="interest-desc">
-                Following UConn and GW basketball and football.
+                Following UConn and George Washington basketball and football throughout the season.
               </p>
             </div>
           </article>
@@ -2042,7 +1968,7 @@
     </section>
 
     <!-- ======================================================================
-         SECTION 4: INTERACTIVE PHOTO MAP & GALLERY
+         SECTION 4: PHOTOS & INTERACTIVE MAP
          ====================================================================== -->
     <section id="photos">
       <div class="container">
@@ -2050,36 +1976,32 @@
           <div>
             <span class="section-eyebrow">Field Notes &amp; Snapshots</span>
             <h2 class="section-title">Photos</h2>
-            <p class="section-subtitle">Explore geotagged shots on the interactive map or browse the full photo gallery below.</p>
+            <p class="section-subtitle">Explore geotagged shots on the interactive map or browse the full gallery below.</p>
           </div>
         </div>
 
-        <!-- Interactive Leaflet Map -->
+        <!-- Interactive Map Card -->
         <div class="map-wrapper">
           <div class="map-toolbar">
-            <div id="mapChips" class="map-chips" aria-label="Quick location jumps"></div>
-            <div class="map-toolbar-right">
-              <span id="mapStatusBadge" class="map-status-badge">1 mapped &middot; 42 scanning EXIF...</span>
-              <button id="resetMapBtn" type="button" class="map-reset-btn" title="Reset map view to all pins">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="1 4 1 10 7 10"></polyline>
-                  <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
-                </svg>
-                <span>Reset Map View</span>
-              </button>
-            </div>
+            <span id="mapStatusBadge" class="map-status-badge">Loading gallery&hellip;</span>
+            <button id="resetMapBtn" type="button" class="map-reset-btn" title="Reset map view to all pins">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="1 4 1 10 7 10"></polyline>
+                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+              </svg>
+              <span>Reset Map View</span>
+            </button>
           </div>
+
           <div id="photoMap" aria-label="Interactive map of photo locations"></div>
+
+          <!-- Quick Location Jump Chips Bar (below the map) -->
+          <div id="mapChips" class="map-chips-bar" aria-label="Quick location jumps"></div>
         </div>
 
-        <!-- Category Filter Pills & Active Location Indicator -->
+        <!-- Category Filter Pills & Active Location Filter Chip -->
         <div class="gallery-controls">
-          <div class="gallery-filters" role="tablist" aria-label="Filter photos by category">
-            <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true">All (<span data-count="all">43</span>)</button>
-            <button type="button" class="filter-pill" data-filter="Travel" role="tab" aria-selected="false">Travel (<span data-count="Travel">42</span>)</button>
-            <button type="button" class="filter-pill" data-filter="Ultimate Frisbee" role="tab" aria-selected="false">Ultimate Frisbee (<span data-count="Ultimate Frisbee">1</span>)</button>
-            <button type="button" class="filter-pill" data-filter="City & Biking" role="tab" aria-selected="false">City &amp; Biking (<span data-count="City & Biking">0</span>)</button>
-          </div>
+          <div id="galleryFilters" class="gallery-filters" role="tablist" aria-label="Filter photos by category"></div>
 
           <div id="activeLocationPill" class="active-location-pill">
             <span id="activeLocationLabel">Location</span>
@@ -2087,21 +2009,21 @@
           </div>
         </div>
 
-        <!-- Responsive Photo Grid (populated by JavaScript) -->
+        <!-- Responsive Photo Grid -->
         <div id="photoGrid" class="photo-grid" aria-live="polite"></div>
       </div>
     </section>
   </main>
 
   <!-- ========================================================================
-       FOOTER / CONTACT
+       SECTION 5: CONTACT FOOTER
        ======================================================================== -->
   <footer id="contact" class="site-footer">
     <div class="container">
       <div class="footer-inner">
         <div>
           <h2 class="footer-heading">Get in Touch</h2>
-          <p class="footer-sub">Based in Cambridge / Boston, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
+          <p class="footer-sub">Based in Cambridge, MA &mdash; always happy to connect on clinical engineering or local rides.</p>
         </div>
 
         <div class="contact-inline-group">
@@ -2115,14 +2037,15 @@
           <button
             type="button"
             class="contact-icon-btn copy-email-btn"
-            title="Copy email"
+            data-copy-email="roanjriordan@gmail.com"
+            title="Copy roanjriordan@gmail.com"
             aria-label="Copy email address"
           >
             <svg class="icon-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
               <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
             </svg>
-            <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="icon-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </button>
@@ -2145,18 +2068,18 @@
 
       <div class="footer-bottom">
         <span>&copy; 2026 Roan Riordan</span>
-        <span>Cambridge / Boston, MA</span>
+        <span>Cambridge, MA</span>
       </div>
     </div>
   </footer>
 
   <!-- ========================================================================
-       LIGHTBOX MODAL VIEWER
+       LIGHTBOX MODAL VIEWER (z-index: 2000)
        ======================================================================== -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo Lightbox Viewer">
     <div class="lightbox-dialog">
       <div class="lightbox-topbar">
-        <span id="lightboxCounter" class="lightbox-counter">1 / 9</span>
+        <span id="lightboxCounter" class="lightbox-counter">1 / 1</span>
         <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close lightbox">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -2183,7 +2106,7 @@
           </div>
           <div id="lightboxFallbackFile" class="media-placeholder-name" style="color: #f8fafc; font-size: 0.9rem;"></div>
           <p style="font-size: 0.84rem; color: #94a3b8; max-width: 380px;">
-            Place this file in your repository's <code class="mono">/media/</code> folder to display it here.
+            Could not decode image in <code class="mono">/media/</code>.
           </p>
         </div>
 
@@ -2197,9 +2120,7 @@
       <div class="lightbox-caption">
         <div>
           <div id="lightboxTitle" class="lightbox-title"></div>
-          <div class="lightbox-meta-row">
-            <span id="lightboxLocation" class="lightbox-location"></span>
-          </div>
+          <span id="lightboxLocation" class="lightbox-location"></span>
           <div id="lightboxDesc" class="lightbox-desc"></div>
         </div>
         <div class="lightbox-right-actions">
@@ -2216,857 +2137,351 @@
     </div>
   </div>
 
-  <!-- Leaflet.js Library -->
+  <!-- Leaflet.js Library (v1.9.4) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <!-- exifr Lite UMD for automatic client-side EXIF GPS & Date reading -->
-  <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/lite.umd.js"></script>
 
   <!-- ========================================================================
-       VANILLA JAVASCRIPT
+       ISOLATED SCRIPT 1: THEME TOGGLE & MOBILE NAV
        ======================================================================== -->
   <script>
-    /**
-     * PHOTOS DATA (SINGLE SOURCE OF TRUTH — ALL 43 POST-ACTION PHOTOS IN /media/)
-     * ------------------------------------------------------------------------
-     * Customize any item below by editing its `title`, `caption`, `category`
-     * ('Travel' | 'Ultimate Frisbee' | 'City & Biking'), `location`, `date`,
-     * or manual `lat` / `lng`. Any photo with `lat: null, lng: null` will
-     * automatically be scanned for embedded EXIF GPS & DateTimeOriginal on load.
-     */
-    const PHOTOS = [
-      {
-        id: '20251025_RK_HoH_G1_0018',
-        src: 'media/20251025_RK_HoH_G1_0018.JPG',
-        title: 'Hucks off the Hilltop',
-        caption: "GDUB Men's Ultimate B at Hucks off the Hilltop hosted by Georgetown University. Photo by Raphael Kellner.",
-        category: 'Ultimate Frisbee',
-        location: 'Reston, VA',
-        date: 'Oct 25, 2025',
-        lat: 38.9586,
-        lng: -77.3570
-      },
-      { id: 'DSCF0175', src: 'media/DSCF0175.JPG', title: 'DSCF0175', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'File_036', src: 'media/File_036.png', title: 'File_036', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'File_038', src: 'media/File_038.png', title: 'File_038', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_0119', src: 'media/IMG_0119.jpg', title: 'IMG_0119', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_1545', src: 'media/IMG_1545.jpg', title: 'IMG_1545', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_1618', src: 'media/IMG_1618.jpg', title: 'IMG_1618', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_1629', src: 'media/IMG_1629.jpg', title: 'IMG_1629', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_1633', src: 'media/IMG_1633.jpg', title: 'IMG_1633', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_1915', src: 'media/IMG_1915.jpg', title: 'IMG_1915', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2239', src: 'media/IMG_2239.jpg', title: 'IMG_2239', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2376', src: 'media/IMG_2376.JPG', title: 'IMG_2376', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2410', src: 'media/IMG_2410.jpg', title: 'IMG_2410', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2481', src: 'media/IMG_2481.jpg', title: 'IMG_2481', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2564', src: 'media/IMG_2564.jpg', title: 'IMG_2564', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2621', src: 'media/IMG_2621.jpg', title: 'IMG_2621', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2641', src: 'media/IMG_2641.jpg', title: 'IMG_2641', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2671', src: 'media/IMG_2671.jpg', title: 'IMG_2671', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2738', src: 'media/IMG_2738.jpg', title: 'IMG_2738', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2816', src: 'media/IMG_2816.jpg', title: 'IMG_2816', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2838', src: 'media/IMG_2838.jpg', title: 'IMG_2838', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_2972', src: 'media/IMG_2972.jpg', title: 'IMG_2972', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_3254', src: 'media/IMG_3254.jpg', title: 'IMG_3254', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_3723', src: 'media/IMG_3723.jpg', title: 'IMG_3723', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_3744', src: 'media/IMG_3744.jpg', title: 'IMG_3744', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_3783', src: 'media/IMG_3783.jpg', title: 'IMG_3783', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_3818', src: 'media/IMG_3818.jpg', title: 'IMG_3818', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4059', src: 'media/IMG_4059.jpg', title: 'IMG_4059', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4063', src: 'media/IMG_4063.jpg', title: 'IMG_4063', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4324', src: 'media/IMG_4324.jpg', title: 'IMG_4324', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4363', src: 'media/IMG_4363.jpg', title: 'IMG_4363', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4415', src: 'media/IMG_4415.jpg', title: 'IMG_4415', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4531', src: 'media/IMG_4531.jpg', title: 'IMG_4531', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4708', src: 'media/IMG_4708.JPG', title: 'IMG_4708', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4710', src: 'media/IMG_4710.JPG', title: 'IMG_4710', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_4956', src: 'media/IMG_4956.jpg', title: 'IMG_4956', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_5387', src: 'media/IMG_5387.jpg', title: 'IMG_5387', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_5408', src: 'media/IMG_5408.jpg', title: 'IMG_5408', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_5589', src: 'media/IMG_5589.jpg', title: 'IMG_5589', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_5926', src: 'media/IMG_5926.jpg', title: 'IMG_5926', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_8165', src: 'media/IMG_8165.jpg', title: 'IMG_8165', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_8966', src: 'media/IMG_8966.jpeg', title: 'IMG_8966', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null },
-      { id: 'IMG_9971', src: 'media/IMG_9971.jpg', title: 'IMG_9971', caption: '', category: 'Travel', location: '', date: '', lat: null, lng: null }
-    ];
-
-    const KNOWN_PLACES = [
-      { name: 'Cambridge / Boston, MA', lat: 42.365, lng: -71.104, radiusKm: 25 },
-      { name: 'Washington, D.C.', lat: 38.907, lng: -77.037, radiusKm: 20 },
-      { name: 'Reston, VA', lat: 38.959, lng: -77.357, radiusKm: 15 },
-      { name: 'Monroe, CT', lat: 41.332, lng: -73.207, radiusKm: 20 },
-      { name: 'Storrs, CT', lat: 41.808, lng: -72.254, radiusKm: 20 },
-      { name: 'Ocean City, MD', lat: 38.336, lng: -75.085, radiusKm: 20 },
-      { name: 'Harrisonburg, VA', lat: 38.449, lng: -78.869, radiusKm: 20 },
-      { name: 'Quito, Ecuador', lat: -0.181, lng: -78.468, radiusKm: 30 },
-      { name: 'Quilotoa Loop, Ecuador', lat: -0.859, lng: -78.904, radiusKm: 40 },
-      { name: 'Antigua, Guatemala', lat: 14.559, lng: -90.729, radiusKm: 25 },
-      { name: 'Lake Atitlán, Guatemala', lat: 14.691, lng: -91.203, radiusKm: 35 },
-      { name: 'Cusco & Salkantay, Peru', lat: -13.332, lng: -72.545, radiusKm: 70 },
-      { name: 'Ireland', lat: 53.350, lng: -6.260, radiusKm: 45 }
-    ];
-
-    const CATEGORY_LABELS = {
-      ultimate: 'Ultimate Frisbee',
-      travel: 'Travel',
-      city: 'City & Biking',
-      unsorted: 'Unsorted'
-    };
-
-    /* ------------------------------------------------------------------------
-       3. INTERACTIVE PHOTO MAP, EXIF SCANNER, GALLERY & LIGHTBOX VIEWER
-       ------------------------------------------------------------------------ */
-    (function initMapGalleryAndLightbox() {
-      const grid = document.getElementById('photoGrid');
-      const filterBtns = document.querySelectorAll('.filter-pill');
-      const mapChipsEl = document.getElementById('mapChips');
-      const mapStatusBadge = document.getElementById('mapStatusBadge');
-      const resetMapBtn = document.getElementById('resetMapBtn');
-      const activeLocPill = document.getElementById('activeLocationPill');
-      const activeLocLabel = document.getElementById('activeLocationLabel');
-      const clearLocBtn = document.getElementById('clearLocationBtn');
-
-      const lightbox = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      const lbFallback = document.getElementById('lightboxFallback');
-      const lbFallbackFile = document.getElementById('lightboxFallbackFile');
-      const lbTitle = document.getElementById('lightboxTitle');
-      const lbLocation = document.getElementById('lightboxLocation');
-      const lbDesc = document.getElementById('lightboxDesc');
-      const lbBadge = document.getElementById('lightboxBadge');
-      const lbCounter = document.getElementById('lightboxCounter');
-      const lbClose = document.getElementById('lightboxClose');
-      const lbPrev = document.getElementById('lightboxPrev');
-      const lbNext = document.getElementById('lightboxNext');
-      const lbShowOnMap = document.getElementById('lightboxShowOnMap');
-
-      if (!grid || !lightbox) return;
-
-      let activeCategory = 'all';
-      let activeClusterId = null;
-      let filteredPhotos = [...PHOTOS];
-      let currentIndex = 0;
-      let clusters = [];
-
-      const hasCoords = (item) =>
-        typeof item.lat === 'number' &&
-        !Number.isNaN(item.lat) &&
-        typeof item.lng === 'number' &&
-        !Number.isNaN(item.lng);
-
-      const getFileName = (src) => (src || '').split('/').pop() || '';
-
-      function haversineKm(lat1, lng1, lat2, lng2) {
-        const toRad = (deg) => (deg * Math.PI) / 180;
-        const R = 6371;
-        const dLat = toRad(lat2 - lat1);
-        const dLng = toRad(lng2 - lng1);
-        const a =
-          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-          Math.sin(dLng / 2) * Math.sin(dLng / 2);
-        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function inferLocationLabel(lat, lng) {
-        let best = null;
-        let bestDist = Infinity;
-        for (const place of KNOWN_PLACES) {
-          const dist = haversineKm(lat, lng, place.lat, place.lng);
-          if (dist <= place.radiusKm && dist < bestDist) {
-            best = place.name;
-            bestDist = dist;
-          }
-        }
-        if (best) return best;
-        const ns = lat >= 0 ? 'N' : 'S';
-        const ew = lng >= 0 ? 'E' : 'W';
-        return `${Math.abs(lat).toFixed(2)}° ${ns}, ${Math.abs(lng).toFixed(2)}° ${ew}`;
-      }
-
-      function formatExifDate(dateVal) {
-        if (!dateVal) return '';
-        const d = dateVal instanceof Date ? dateVal : new Date(dateVal);
-        if (Number.isNaN(d.getTime())) return '';
-        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return `${months[d.getMonth()]} ${d.getFullYear()}`;
-      }
-
-      function updateFilterCounts() {
-        const counts = {
-          all: PHOTOS.length,
-          Travel: 0,
-          'Ultimate Frisbee': 0,
-          'City & Biking': 0
-        };
-        PHOTOS.forEach((p) => {
-          if (Object.prototype.hasOwnProperty.call(counts, p.category)) {
-            counts[p.category] += 1;
-          }
-        });
-        document.querySelectorAll('[data-count]').forEach((el) => {
-          const key = el.getAttribute('data-count');
-          if (key && Object.prototype.hasOwnProperty.call(counts, key)) {
-            el.textContent = String(counts[key]);
-          }
-        });
-      }
-
-      function buildClusters() {
-        const result = [];
-        const THRESHOLD_DEG = 0.12;
-
-        PHOTOS.forEach((photo) => {
-          if (!hasCoords(photo)) return;
-          let target = result.find(
-            (c) =>
-              Math.abs(c.lat - photo.lat) <= THRESHOLD_DEG &&
-              Math.abs(c.lng - photo.lng) <= THRESHOLD_DEG
-          );
-          if (!target) {
-            target = {
-              id: `cluster-${result.length}`,
-              location: photo.location || inferLocationLabel(photo.lat, photo.lng),
-              lat: photo.lat,
-              lng: photo.lng,
-              items: []
-            };
-            result.push(target);
-          }
-          target.items.push(photo);
-          photo._clusterId = target.id;
-        });
-
-        return result;
-      }
-
-      /* --- Leaflet Map Initialization --- */
-      let map = null;
-      let tileLayer = null;
-      let markerLayerGroup = null;
-      let markersByClusterId = {};
-      let boundsCoords = [];
-
-      if (typeof L !== 'undefined' && document.getElementById('photoMap')) {
-        map = L.map('photoMap', { scrollWheelZoom: false });
-        markerLayerGroup = L.layerGroup().addTo(map);
-
-        const CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
-
-        const getTileUrl = (theme) =>
-          theme === 'dark'
-            ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-            : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`;
-
-        updateMapTiles = (theme) => {
-          if (tileLayer) map.removeLayer(tileLayer);
-          tileLayer = L.tileLayer(getTileUrl(theme), {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            maxZoom: 20
-          }).addTo(map);
-        };
-
-        const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        updateMapTiles(initialTheme);
-
-        map.on('popupopen', (e) => {
-          const popupEl = e.popup.getElement();
-          if (!popupEl) return;
-
-          popupEl.querySelectorAll('.popup-thumb-btn, .popup-lightbox-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const photoId = btn.getAttribute('data-photo-id');
-              openLightboxById(photoId);
-            });
-          });
-
-          const filterBtn = popupEl.querySelector('.popup-filter-btn');
-          if (filterBtn) {
-            filterBtn.addEventListener('click', () => {
-              const cid = filterBtn.getAttribute('data-cluster-id');
-              setLocationFilter(cid);
-              grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            });
-          }
-        });
-
-        if (resetMapBtn) {
-          resetMapBtn.addEventListener('click', () => {
-            setLocationFilter(null);
-            fitAllMarkers();
-            map.closePopup();
-          });
-        }
-      }
-
-      function fitAllMarkers() {
-        if (!map) return;
-        if (boundsCoords.length === 1) {
-          map.setView(boundsCoords[0], 10);
-        } else if (boundsCoords.length > 1) {
-          map.fitBounds(boundsCoords, { padding: [36, 36], maxZoom: 8 });
-        } else {
-          map.setView([39.8283, -98.5795], 4);
-        }
-      }
-
-      function rebuildMapMarkers(isScanning) {
-        clusters = buildClusters();
-        const mappedCount = PHOTOS.filter(hasCoords).length;
-        const unmappedCount = PHOTOS.length - mappedCount;
-
-        if (mapStatusBadge) {
-          mapStatusBadge.textContent = isScanning
-            ? `${mappedCount} mapped · ${unmappedCount} scanning EXIF...`
-            : `${mappedCount} mapped · ${unmappedCount} unmapped`;
-        }
-
-        if (!map || !markerLayerGroup) return;
-
-        markerLayerGroup.clearLayers();
-        markersByClusterId = {};
-        boundsCoords = [];
-
-        clusters.forEach((group) => {
-          boundsCoords.push([group.lat, group.lng]);
-
-          const pinIcon = L.divIcon({
-            className: 'custom-pin-wrapper',
-            html: `<div class="custom-map-pin">${group.items.length}</div>`,
-            iconSize: [32, 32],
-            iconAnchor: [16, 16],
-            popupAnchor: [0, -16]
-          });
-
-          const marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(markerLayerGroup);
-
-          const thumbsHtml = group.items
-            .slice(0, 4)
-            .map(
-              (p) => `
-                <button type="button" class="popup-thumb-btn" data-photo-id="${p.id}" title="${p.title}">
-                  <img src="${p.src}" alt="${p.title}" onerror="this.style.display='none';this.parentElement.style.background='var(--bg-subtle)';this.parentElement.innerHTML='<span style=font-size:0.65rem;font-family:var(--font-mono);color:var(--text-muted);padding:4px>${getFileName(p.src)}</span>';" />
-                </button>
-              `
-            )
-            .join('');
-
-          const popupHtml = `
-            <div class="popup-header">
-              <span class="popup-location">${group.location}</span>
-              <span class="popup-count">${group.items.length} ${group.items.length === 1 ? 'photo' : 'photos'}</span>
-            </div>
-            <div class="popup-thumbs">${thumbsHtml}</div>
-            <div class="popup-actions">
-              <button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-cluster-id="${group.id}">Filter Grid</button>
-              <button type="button" class="popup-btn popup-lightbox-btn" data-photo-id="${group.items[0].id}">Open Lightbox</button>
-            </div>
-          `;
-
-          marker.bindPopup(popupHtml, { maxWidth: 280 });
-          markersByClusterId[group.id] = marker;
-        });
-
-        // Rebuild quick location jump chips
-        if (mapChipsEl) {
-          mapChipsEl.innerHTML = '';
-
-          const allChip = document.createElement('button');
-          allChip.type = 'button';
-          allChip.className = 'map-chip' + (!activeClusterId ? ' active' : '');
-          allChip.textContent = 'All Mapped';
-          allChip.addEventListener('click', () => {
-            setLocationFilter(null);
-            fitAllMarkers();
-            map.closePopup();
-          });
-          mapChipsEl.appendChild(allChip);
-
-          clusters.forEach((group) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'map-chip' + (activeClusterId === group.id ? ' active' : '');
-            chip.textContent = group.location;
-            chip.dataset.clusterId = group.id;
-            chip.addEventListener('click', () => flyToCluster(group.id));
-            mapChipsEl.appendChild(chip);
-          });
-        }
-
-        fitAllMarkers();
-      }
-
-      function flyToCluster(clusterId) {
-        const group = clusters.find((c) => c.id === clusterId);
-        if (!map || !group) return;
-        map.flyTo([group.lat, group.lng], 11, { duration: 0.9 });
-        const marker = markersByClusterId[clusterId];
-        if (marker) {
-          setTimeout(() => marker.openPopup(), 450);
-        }
-        updateMapChipHighlight(clusterId);
-      }
-
-      function updateMapChipHighlight(clusterId) {
-        if (!mapChipsEl) return;
-        mapChipsEl.querySelectorAll('.map-chip').forEach((chip) => {
-          const cid = chip.dataset.clusterId || null;
-          chip.classList.toggle('active', cid === clusterId);
-        });
-      }
-
-      function setLocationFilter(clusterId) {
-        activeClusterId = clusterId;
-        const group = clusters.find((c) => c.id === clusterId);
-        if (group) {
-          activeLocLabel.textContent = `Location: ${group.location}`;
-          activeLocPill.classList.add('visible');
-        } else {
-          activeClusterId = null;
-          activeLocPill.classList.remove('visible');
-        }
-        updateMapChipHighlight(activeClusterId);
-        renderGallery();
-      }
-
-      if (clearLocBtn) {
-        clearLocBtn.addEventListener('click', () => setLocationFilter(null));
-      }
-
-      function buildPlaceholderNode(item) {
-        const wrap = document.createElement('div');
-        wrap.className = 'media-placeholder';
-        wrap.innerHTML = `
-          <div class="media-placeholder-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-          </div>
-          <span class="media-placeholder-name">${getFileName(item.src)}</span>
-          <div class="media-placeholder-meta">
-            <span>Add to /media/</span>
-          </div>
-        `;
-        return wrap;
-      }
-
-      function renderGallery() {
-        filteredPhotos = PHOTOS.filter((item) => {
-          const matchCat = activeCategory === 'all' || item.category === activeCategory;
-          const matchLoc = !activeClusterId || item._clusterId === activeClusterId;
-          return matchCat && matchLoc;
-        });
-
-        grid.innerHTML = '';
-
-        if (!filteredPhotos.length) {
-          const empty = document.createElement('div');
-          empty.className = 'card';
-          empty.style.gridColumn = '1 / -1';
-          empty.style.textAlign = 'center';
-          empty.style.color = 'var(--text-muted)';
-          empty.textContent = 'No photos in this category yet.';
-          grid.appendChild(empty);
-          return;
-        }
-
-        filteredPhotos.forEach((item, idx) => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'photo-card';
-          card.setAttribute('aria-label', `View photo: ${item.title}`);
-
-          const img = document.createElement('img');
-          img.src = item.src;
-          img.alt = item.location ? `${item.title} — ${item.location}` : item.title;
-          img.loading = 'lazy';
-          img.onerror = function () {
-            this.onerror = null;
-            card.innerHTML = '';
-            card.appendChild(buildPlaceholderNode(item));
-          };
-
-          const metaText = [item.location, item.date].filter(Boolean).join(' · ');
-          const overlay = document.createElement('div');
-          overlay.className = 'photo-overlay';
-          overlay.innerHTML = `
-            <span class="photo-title">${item.title}</span>
-            ${metaText ? `<span class="photo-location">${metaText}</span>` : ''}
-          `;
-
-          card.appendChild(img);
-          card.appendChild(overlay);
-          card.addEventListener('click', () => openLightbox(idx));
-          grid.appendChild(card);
-        });
-      }
-
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCategory = btn.getAttribute('data-filter') || 'all';
-          filterBtns.forEach((b) => {
-            const isActive = b === btn;
-            b.classList.toggle('active', isActive);
-            b.setAttribute('aria-selected', String(isActive));
-          });
-          renderGallery();
-        });
-      });
-
-      function updateLightbox() {
-        const item = filteredPhotos[currentIndex];
-        if (!item) return;
-
-        lbFallback.style.display = 'none';
-        lbImg.style.display = 'block';
-        lbImg.src = item.src;
-        lbImg.alt = item.location ? `${item.title} — ${item.location}` : item.title;
-        lbImg.onerror = function () {
-          this.onerror = null;
-          lbImg.style.display = 'none';
-          lbFallbackFile.textContent = getFileName(item.src);
-          lbFallback.style.display = 'flex';
-        };
-
-        lbTitle.textContent = item.title;
-        lbLocation.textContent = [item.location, item.date].filter(Boolean).join(' · ');
-        lbDesc.textContent = item.caption || '';
-        lbBadge.textContent = item.category;
-        lbCounter.textContent = `${currentIndex + 1} / ${filteredPhotos.length}`;
-
-        if (lbShowOnMap) {
-          lbShowOnMap.style.display = hasCoords(item) ? 'inline-flex' : 'none';
-        }
-      }
-
-      function openLightbox(index) {
-        currentIndex = index;
-        updateLightbox();
-        lightbox.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        lbClose.focus();
-      }
-
-      function openLightboxById(photoId) {
-        let idx = filteredPhotos.findIndex((p) => String(p.id) === String(photoId));
-        if (idx === -1) {
-          activeCategory = 'all';
-          activeClusterId = null;
-          activeLocPill.classList.remove('visible');
-          filterBtns.forEach((b) => {
-            const isAll = b.getAttribute('data-filter') === 'all';
-            b.classList.toggle('active', isAll);
-            b.setAttribute('aria-selected', String(isAll));
-          });
-          renderGallery();
-          idx = filteredPhotos.findIndex((p) => String(p.id) === String(photoId));
-        }
-        if (idx !== -1) openLightbox(idx);
-      }
-
-      function closeLightbox() {
-        lightbox.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-
-      function showPrev() {
-        currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
-        updateLightbox();
-      }
-
-      function showNext() {
-        currentIndex = (currentIndex + 1) % filteredPhotos.length;
-        updateLightbox();
-      }
-
-      lbClose.addEventListener('click', closeLightbox);
-      lbPrev.addEventListener('click', showPrev);
-      lbNext.addEventListener('click', showNext);
-
-      if (lbShowOnMap) {
-        lbShowOnMap.addEventListener('click', () => {
-          const item = filteredPhotos[currentIndex];
-          if (!item || !hasCoords(item) || !item._clusterId) return;
-          closeLightbox();
-          const mapEl = document.getElementById('photoMap');
-          if (mapEl) {
-            mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-          flyToCluster(item._clusterId);
-        });
-      }
-
-      lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) closeLightbox();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (!lightbox.classList.contains('open')) return;
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') showPrev();
-        if (e.key === 'ArrowRight') showNext();
-      });
-
-      let touchStartX = 0;
-      lightbox.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-      }, { passive: true });
-
-      lightbox.addEventListener('touchend', (e) => {
-        const touchEndX = e.changedTouches[0].screenX;
-        const delta = touchEndX - touchStartX;
-        if (Math.abs(delta) > 50) {
-          if (delta > 0) showPrev();
-          else showNext();
-        }
-      }, { passive: true });
-
-      // Client-side EXIF GPS & Date scanner (batches of 5)
-      async function scanExifInBatches() {
-        if (typeof exifr === 'undefined') {
-          rebuildMapMarkers(false);
-          return;
-        }
-
-        const toScan = PHOTOS.filter((p) => !hasCoords(p) && !p.src.toLowerCase().endsWith('.png'));
-        const BATCH_SIZE = 5;
-        let foundAny = false;
-
-        for (let i = 0; i < toScan.length; i += BATCH_SIZE) {
-          const batch = toScan.slice(i, i + BATCH_SIZE);
-          await Promise.all(
-            batch.map(async (photo) => {
+    window.__updateMapTiles = null;
+
+    (function initThemeAndMobileNav() {
+      try {
+        var toggleBtn = document.getElementById('themeToggle');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function () {
+            var current = document.documentElement.getAttribute('data-theme') || 'light';
+            var next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            try {
+              localStorage.setItem('theme', next);
+            } catch (e) {}
+            if (typeof window.__updateMapTiles === 'function') {
               try {
-                const data = await exifr.parse(photo.src, {
-                  gps: true,
-                  pick: ['DateTimeOriginal', 'CreateDate']
-                });
-                if (!data) return;
-
-                if (typeof data.latitude === 'number' && typeof data.longitude === 'number') {
-                  photo.lat = data.latitude;
-                  photo.lng = data.longitude;
-                  if (!photo.location) {
-                    photo.location = inferLocationLabel(photo.lat, photo.lng);
-                  }
-                  foundAny = true;
-                }
-
-                if (!photo.date && (data.DateTimeOriginal || data.CreateDate)) {
-                  photo.date = formatExifDate(data.DateTimeOriginal || data.CreateDate);
-                  foundAny = true;
-                }
-              } catch (err) {
-                // Silent fallback if file is missing, offline, or lacks EXIF
-              }
-            })
-          );
+                window.__updateMapTiles(next);
+              } catch (e) {}
+            }
+          });
         }
+      } catch (e) {}
 
-        rebuildMapMarkers(false);
-        if (foundAny) {
-          renderGallery();
-        }
-      }
-
-      // Initial render & kick off EXIF scan
-      updateFilterCounts();
-      rebuildMapMarkers(true);
-      renderGallery();
-      scanExifInBatches();
-    })();
-
-    /* ------------------------------------------------------------------------
-       2. MOBILE NAVIGATION MENU
-       ------------------------------------------------------------------------ */
-    (function initMobileMenu() {
-      const btn = document.getElementById('mobileMenuBtn');
-      const drawer = document.getElementById('mobileNav');
-      if (!btn || !drawer) return;
-
-      const closeMenu = () => {
-        drawer.classList.remove('open');
-        btn.setAttribute('aria-expanded', 'false');
-      };
-
-      btn.addEventListener('click', () => {
-        const isOpen = drawer.classList.toggle('open');
-        btn.setAttribute('aria-expanded', String(isOpen));
-      });
-
-      // Close drawer when any mobile nav link is clicked
-      drawer.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', closeMenu);
-      });
-
-      // Close on Escape key
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && drawer.classList.contains('open')) {
-          closeMenu();
-        }
-      });
-    })();
-
-    /* ------------------------------------------------------------------------
-       3. INTERACTIVE PHOTO & VIDEO MAP, GALLERY & LIGHTBOX VIEWER
-       ------------------------------------------------------------------------ */
-    (function initMapGalleryAndLightbox() {
-      const grid = document.getElementById('photoGrid');
-      const filterBtns = document.querySelectorAll('.filter-pill');
-      const countAllEl = document.getElementById('countAll');
-      const mapChipsEl = document.getElementById('mapChips');
-      const mapStatusBadge = document.getElementById('mapStatusBadge');
-      const resetMapBtn = document.getElementById('resetMapBtn');
-      const activeLocPill = document.getElementById('activeLocationPill');
-      const activeLocLabel = document.getElementById('activeLocationLabel');
-      const clearLocBtn = document.getElementById('clearLocationBtn');
-
-      const lightbox = document.getElementById('lightbox');
-      const lbImg = document.getElementById('lightboxImg');
-      const lbVideo = document.getElementById('lightboxVideo');
-      const lbFallback = document.getElementById('lightboxFallback');
-      const lbFallbackFile = document.getElementById('lightboxFallbackFile');
-      const lbTitle = document.getElementById('lightboxTitle');
-      const lbLocation = document.getElementById('lightboxLocation');
-      const lbDesc = document.getElementById('lightboxDesc');
-      const lbBadge = document.getElementById('lightboxBadge');
-      const lbCounter = document.getElementById('lightboxCounter');
-      const lbClose = document.getElementById('lightboxClose');
-      const lbPrev = document.getElementById('lightboxPrev');
-      const lbNext = document.getElementById('lightboxNext');
-      const lbShowOnMap = document.getElementById('lightboxShowOnMap');
-
-      if (!grid || !lightbox) return;
-
-      if (countAllEl) {
-        countAllEl.textContent = String(MEDIA.length);
-      }
-
-      let activeCategory = 'all';
-      let activeLocation = null;
-      let filteredMedia = [...MEDIA];
-      let currentIndex = 0;
-
-      // Helper: check if item has valid numeric coordinates
-      const hasCoords = (item) =>
-        typeof item.lat === 'number' &&
-        !Number.isNaN(item.lat) &&
-        typeof item.lng === 'number' &&
-        !Number.isNaN(item.lng);
-
-      // Helper: derive format badge label (JPG / PNG / HEIC→JPG / MOV→MP4)
-      const getFormatBadge = (item) => {
-        const orig = (item.originalFile || item.src || '').toLowerCase();
-        if (item.type === 'video') return 'MOV→MP4';
-        if (orig.endsWith('.heic')) return 'HEIC→JPG';
-        if (orig.endsWith('.png')) return 'PNG';
-        if (orig.endsWith('.jpeg')) return 'JPEG';
-        return 'JPG';
-      };
-
-      // Group ONLY mapped items by location
-      const locationGroups = {};
-      let mappedCount = 0;
-      MEDIA.forEach((item) => {
-        if (!hasCoords(item)) return;
-        mappedCount += 1;
-        if (!locationGroups[item.location]) {
-          locationGroups[item.location] = {
-            location: item.location,
-            lat: item.lat,
-            lng: item.lng,
-            items: []
+      try {
+        var menuBtn = document.getElementById('mobileMenuBtn');
+        var drawer = document.getElementById('mobileNav');
+        if (menuBtn && drawer) {
+          var closeMenu = function () {
+            drawer.classList.remove('open');
+            menuBtn.setAttribute('aria-expanded', 'false');
           };
-        }
-        locationGroups[item.location].items.push(item);
-      });
-      const locationList = Object.values(locationGroups);
-      const pendingCount = MEDIA.length - mappedCount;
 
-      if (mapStatusBadge) {
-        mapStatusBadge.textContent = `${mappedCount} mapped · ${pendingCount} awaiting GPS/location metadata`;
-      }
-
-      /* --- Leaflet Map Initialization --- */
-      let map = null;
-      let tileLayer = null;
-      const markersByLocation = {};
-
-      if (typeof L !== 'undefined' && document.getElementById('photoMap')) {
-        map = L.map('photoMap', {
-          scrollWheelZoom: false
-        });
-
-        const CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
-
-        const getTileUrl = (theme) =>
-          theme === 'dark'
-            ? `https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`
-            : `https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=${CARTO_API_KEY}`;
-
-        updateMapTiles = (theme) => {
-          if (tileLayer) {
-            map.removeLayer(tileLayer);
-          }
-          tileLayer = L.tileLayer(getTileUrl(theme), {
-            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-            maxZoom: 20
-          }).addTo(map);
-        };
-
-        const initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
-        updateMapTiles(initialTheme);
-
-        // Add grouped circular count pin markers ONLY for mapped locations
-        const boundsCoords = [];
-        locationList.forEach((group) => {
-          boundsCoords.push([group.lat, group.lng]);
-
-          const pinIcon = L.divIcon({
-            className: 'custom-pin-wrapper',
-            html: `<div class="custom-map-pin">${group.items.length}</div>`,
-            iconSize: [32, 32],
-            iconAnchor: [16, 16],
-            popupAnchor: [0, -16]
+          menuBtn.addEventListener('click', function () {
+            var isOpen = drawer.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', String(isOpen));
           });
 
-          const marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(map);
+          drawer.querySelectorAll('a').forEach(function (link) {
+            link.addEventListener('click', closeMenu);
+          });
 
-          const thumbsHtml = group.items
-            .slice(0, 4)
-            .map((p) => {
-              if (p.type === 'video') {
-                return `
-                  <button type="button" class="popup-thumb-btn" data-media-id="${p.id}" title="${p.title}" style="background:#0f172a;color:#2dd4bf;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:0.7rem;">
-                    &#9654; VIDEO
-                  </button>
-                `;
-              }
-              return `
-                <button type="button" class="popup-thumb-btn" data-media-id="${p.id}" title="${p.title}">
-                  <img src="${p.src}" alt="${p.title}" onerror="this.style.display='none';this.parentElement.style.background='var(--bg-subtle)';this.parentElement.innerHTML='<span style=font-size:0.65rem;font-family:var(--font-mono);color:var(--text-muted);padding:4px>${p.originalFile}</span>';" />
-                </button>
-              `;
-            })
-            .join('');
+          document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && drawer.classList.contains('open')) {
+              closeMenu();
+            }
+          });
+        }
+      } catch (e) {}
+    })();
+  </script>
 
-          const popupHtml = `
-            <div class="popup-header">
-              <span class="popup-location">${group.location}</span>
-              <span class="popup-count">${group.items.length} ${group.items.length === 1 ? 'item' : 'items'}</span>
-            </div>
-            <div class="popup-thumbs">${thumbsHtml}</div>
-            <div class="popup-actions">
-              <button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-location="${group.location}">Filter Grid</button>
-              <button type="button" class="popup-btn popup-lightbox-btn" data-media-id="${group.items[0].id}">Open Lightbox</button>
-            </div>
-          `;
+  <!-- ========================================================================
+       ISOLATED SCRIPT 2: BULLETPROOF COPY EMAIL BUTTONS (Hero & Footer)
+       ======================================================================== -->
+  <script>
+    (function initCopyEmailButtons() {
+      try {
+        var EMAIL = 'roanjriordan@gmail.com';
+        var timers = new WeakMap();
 
-          marker.bindPopup(popupHtml, { maxWidth: 280 });
-          markersByLocation[group.location] = marker;
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = false;
+          try {
+            ok = document.execCommand('copy');
+          } catch (e) {
+            ok = false;
+          }
+          document.body.removeChild(ta);
+          return ok;
+        }
+
+        function copyText(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text).then(
+              function () { return true; },
+              function () { return fallbackCopy(text); }
+            );
+          }
+          return Promise.resolve(fallbackCopy(text));
+        }
+
+        var buttons = document.querySelectorAll('.copy-email-btn');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var targetEmail = btn.getAttribute('data-copy-email') || EMAIL;
+            copyText(targetEmail).then(function (ok) {
+              if (!ok) return;
+              btn.classList.add('copied');
+              clearTimeout(timers.get(btn));
+              timers.set(
+                btn,
+                setTimeout(function () {
+                  btn.classList.remove('copied');
+                }, 2000)
+              );
+            });
+          });
         });
+      } catch (e) {}
+    })();
+  </script>
 
-        const fitAllMarkers = () => {
+  <!-- ========================================================================
+       ISOLATED SCRIPT 3: INTERACTIVE MAP, DYNAMIC PHOTOS.JSON GALLERY & LIGHTBOX
+       ======================================================================== -->
+  <script>
+    (function initMapGalleryAndLightbox() {
+      try {
+        var grid = document.getElementById('photoGrid');
+        var filtersContainer = document.getElementById('galleryFilters');
+        var mapChipsEl = document.getElementById('mapChips');
+        var mapStatusBadge = document.getElementById('mapStatusBadge');
+        var resetMapBtn = document.getElementById('resetMapBtn');
+        var activeLocPill = document.getElementById('activeLocationPill');
+        var activeLocLabel = document.getElementById('activeLocationLabel');
+        var clearLocBtn = document.getElementById('clearLocationBtn');
+
+        var lightbox = document.getElementById('lightbox');
+        var lbImg = document.getElementById('lightboxImg');
+        var lbFallback = document.getElementById('lightboxFallback');
+        var lbFallbackFile = document.getElementById('lightboxFallbackFile');
+        var lbTitle = document.getElementById('lightboxTitle');
+        var lbLocation = document.getElementById('lightboxLocation');
+        var lbDesc = document.getElementById('lightboxDesc');
+        var lbBadge = document.getElementById('lightboxBadge');
+        var lbCounter = document.getElementById('lightboxCounter');
+        var lbClose = document.getElementById('lightboxClose');
+        var lbPrev = document.getElementById('lightboxPrev');
+        var lbNext = document.getElementById('lightboxNext');
+        var lbShowOnMap = document.getElementById('lightboxShowOnMap');
+
+        if (!grid || !lightbox) return;
+
+        var PRIMARY_CATEGORIES = ['Travel', 'Ultimate Frisbee', 'City & Biking'];
+        var CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
+
+        var photos = [];
+        var activeCategory = 'all';
+        var activeClusterId = null;
+        var filteredPhotos = [];
+        var currentIndex = 0;
+        var clusters = [];
+
+        function hasValidCoords(item) {
+          var lat = Number(item.lat);
+          var lng = Number(item.lng);
+          if (item.lat === null || item.lat === '' || item.lng === null || item.lng === '') return false;
+          if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+          if (lat === 0 && lng === 0) return false;
+          return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+        }
+
+        function getFileName(item) {
+          return item.filename || (item.src || '').split('/').pop() || '';
+        }
+
+        function normalizeCategory(cat) {
+          if (PRIMARY_CATEGORIES.indexOf(cat) !== -1) return cat;
+          return 'Other';
+        }
+
+        function formatDisplayDate(dateStr) {
+          if (!dateStr) return '';
+          var trimmed = String(dateStr).trim();
+          if (/^\d{4}-\d{2}/.test(trimmed)) {
+            var parsed = new Date(trimmed);
+            if (!Number.isNaN(parsed.getTime())) {
+              var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+              return months[parsed.getUTCMonth()] + ' ' + parsed.getUTCFullYear();
+            }
+          }
+          return trimmed;
+        }
+
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        function renderFilterPills() {
+          if (!filtersContainer) return;
+
+          var counts = {
+            all: photos.length,
+            Travel: 0,
+            'Ultimate Frisbee': 0,
+            'City & Biking': 0,
+            Other: 0
+          };
+
+          photos.forEach(function (p) {
+            var cat = normalizeCategory(p.category);
+            counts[cat] = (counts[cat] || 0) + 1;
+          });
+
+          var categoriesToRender = ['all'].concat(PRIMARY_CATEGORIES);
+          if (counts.Other > 0) {
+            categoriesToRender.push('Other');
+          }
+
+          filtersContainer.innerHTML = '';
+          categoriesToRender.forEach(function (cat) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'filter-pill' + (activeCategory === cat ? ' active' : '');
+            btn.setAttribute('data-filter', cat);
+            btn.setAttribute('role', 'tab');
+            btn.setAttribute('aria-selected', String(activeCategory === cat));
+            var label = cat === 'all' ? 'All' : cat;
+            btn.innerHTML = escapeHtml(label) + ' (<span>' + (counts[cat] || 0) + '</span>)';
+            btn.addEventListener('click', function () {
+              activeCategory = cat;
+              renderFilterPills();
+              renderGallery();
+            });
+            filtersContainer.appendChild(btn);
+          });
+        }
+
+        function buildClusters() {
+          var result = [];
+          var THRESHOLD_DEG = 0.12;
+
+          photos.forEach(function (photo) {
+            photo._clusterId = null;
+            if (!hasValidCoords(photo)) return;
+
+            var lat = Number(photo.lat);
+            var lng = Number(photo.lng);
+            var target = null;
+
+            for (var i = 0; i < result.length; i++) {
+              if (
+                Math.abs(result[i].lat - lat) <= THRESHOLD_DEG &&
+                Math.abs(result[i].lng - lng) <= THRESHOLD_DEG
+              ) {
+                target = result[i];
+                break;
+              }
+            }
+
+            if (!target) {
+              var fallbackLabel =
+                Math.abs(lat).toFixed(2) + '° ' + (lat >= 0 ? 'N' : 'S') + ', ' +
+                Math.abs(lng).toFixed(2) + '° ' + (lng >= 0 ? 'E' : 'W');
+              target = {
+                id: 'cluster-' + result.length,
+                location: photo.location || fallbackLabel,
+                lat: lat,
+                lng: lng,
+                items: []
+              };
+              result.push(target);
+            }
+
+            target.items.push(photo);
+            photo._clusterId = target.id;
+          });
+
+          return result;
+        }
+
+        /* --- Leaflet Map Initialization --- */
+        var map = null;
+        var tileLayer = null;
+        var markerLayerGroup = null;
+        var markersByClusterId = {};
+        var boundsCoords = [];
+
+        if (typeof L !== 'undefined' && document.getElementById('photoMap')) {
+          map = L.map('photoMap', { scrollWheelZoom: false });
+          markerLayerGroup = L.layerGroup().addTo(map);
+
+          var getTileUrl = function (theme) {
+            return theme === 'dark'
+              ? 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key=' + CARTO_API_KEY
+              : 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png?key=' + CARTO_API_KEY;
+          };
+
+          window.__updateMapTiles = function (theme) {
+            if (!map) return;
+            if (tileLayer) map.removeLayer(tileLayer);
+            tileLayer = L.tileLayer(getTileUrl(theme), {
+              attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+              maxZoom: 20
+            }).addTo(map);
+          };
+
+          var initialTheme = document.documentElement.getAttribute('data-theme') || 'light';
+          window.__updateMapTiles(initialTheme);
+
+          map.on('popupopen', function (e) {
+            var popupEl = e.popup.getElement();
+            if (!popupEl) return;
+
+            popupEl.querySelectorAll('.popup-thumb-btn, .popup-lightbox-btn').forEach(function (btn) {
+              btn.addEventListener('click', function () {
+                var photoId = btn.getAttribute('data-photo-id');
+                openLightboxById(photoId);
+              });
+            });
+
+            var filterBtn = popupEl.querySelector('.popup-filter-btn');
+            if (filterBtn) {
+              filterBtn.addEventListener('click', function () {
+                var cid = filterBtn.getAttribute('data-cluster-id');
+                setLocationFilter(cid);
+                grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              });
+            }
+          });
+
+          if (resetMapBtn) {
+            resetMapBtn.addEventListener('click', function () {
+              setLocationFilter(null);
+              fitAllMarkers();
+              map.closePopup();
+            });
+          }
+        }
+
+        function fitAllMarkers() {
+          if (!map) return;
           if (boundsCoords.length === 1) {
             map.setView(boundsCoords[0], 10);
           } else if (boundsCoords.length > 1) {
@@ -3074,179 +2489,203 @@
           } else {
             map.setView([39.8283, -98.5795], 4);
           }
-        };
+        }
 
-        fitAllMarkers();
+        function rebuildMapMarkers() {
+          clusters = buildClusters();
+          var mappedCount = photos.filter(hasValidCoords).length;
 
-        // Delegate clicks inside Leaflet popups
-        map.on('popupopen', (e) => {
-          const popupEl = e.popup.getElement();
-          if (!popupEl) return;
-
-          popupEl.querySelectorAll('.popup-thumb-btn, .popup-lightbox-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-              const mediaId = Number(btn.getAttribute('data-media-id'));
-              openLightboxById(mediaId);
-            });
-          });
-
-          const filterBtn = popupEl.querySelector('.popup-filter-btn');
-          if (filterBtn) {
-            filterBtn.addEventListener('click', () => {
-              const loc = filterBtn.getAttribute('data-location');
-              setLocationFilter(loc);
-              grid.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            });
+          if (mapStatusBadge) {
+            mapStatusBadge.textContent =
+              mappedCount + ' mapped · ' + photos.length + ' ' + (photos.length === 1 ? 'photo' : 'photos');
           }
-        });
 
-        // Build Quick Location Jump Chips from mapped locations
-        if (mapChipsEl) {
-          const allChip = document.createElement('button');
-          allChip.type = 'button';
-          allChip.className = 'map-chip active';
-          allChip.textContent = 'All Mapped';
-          allChip.addEventListener('click', () => {
-            setLocationFilter(null);
-            fitAllMarkers();
-            map.closePopup();
-          });
-          mapChipsEl.appendChild(allChip);
+          if (!map || !markerLayerGroup) return;
 
-          locationList.forEach((group) => {
-            const chip = document.createElement('button');
-            chip.type = 'button';
-            chip.className = 'map-chip';
-            chip.textContent = group.location;
-            chip.dataset.location = group.location;
-            chip.addEventListener('click', () => {
-              flyToLocation(group.location);
+          markerLayerGroup.clearLayers();
+          markersByClusterId = {};
+          boundsCoords = [];
+
+          clusters.forEach(function (group) {
+            boundsCoords.push([group.lat, group.lng]);
+
+            var pinIcon = L.divIcon({
+              className: 'custom-pin-wrapper',
+              html: '<div class="custom-map-pin">' + group.items.length + '</div>',
+              iconSize: [32, 32],
+              iconAnchor: [16, 16],
+              popupAnchor: [0, -16]
             });
-            mapChipsEl.appendChild(chip);
+
+            var marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(markerLayerGroup);
+
+            var thumbsHtml = group.items
+              .slice(0, 4)
+              .map(function (p) {
+                return (
+                  '<button type="button" class="popup-thumb-btn" data-photo-id="' + escapeHtml(p._id) + '" title="' + escapeHtml(p.title) + '">' +
+                  '<img src="' + escapeHtml(p.src) + '" alt="' + escapeHtml(p.title) + '" onerror="this.style.display=\'none\';this.parentElement.style.background=\'var(--bg-subtle)\';" />' +
+                  '</button>'
+                );
+              })
+              .join('');
+
+            var popupHtml =
+              '<div class="popup-header">' +
+              '<span class="popup-location">' + escapeHtml(group.location) + '</span>' +
+              '<span class="popup-count">' + group.items.length + ' ' + (group.items.length === 1 ? 'photo' : 'photos') + '</span>' +
+              '</div>' +
+              '<div class="popup-thumbs">' + thumbsHtml + '</div>' +
+              '<div class="popup-actions">' +
+              '<button type="button" class="popup-btn popup-btn-primary popup-filter-btn" data-cluster-id="' + group.id + '">Filter Grid</button>' +
+              '<button type="button" class="popup-btn popup-lightbox-btn" data-photo-id="' + escapeHtml(group.items[0]._id) + '">Open Lightbox</button>' +
+              '</div>';
+
+            marker.bindPopup(popupHtml, { maxWidth: 280 });
+            markersByClusterId[group.id] = marker;
           });
-        }
 
-        if (resetMapBtn) {
-          resetMapBtn.addEventListener('click', () => {
-            setLocationFilter(null);
-            fitAllMarkers();
-            map.closePopup();
-          });
-        }
-      }
+          /* Quick Location Jump Chips Bar below the map */
+          if (mapChipsEl) {
+            mapChipsEl.innerHTML = '';
 
-      function flyToLocation(locationName) {
-        if (!map || !locationGroups[locationName]) return;
-        const group = locationGroups[locationName];
-        map.flyTo([group.lat, group.lng], 11, { duration: 0.9 });
-        const marker = markersByLocation[locationName];
-        if (marker) {
-          setTimeout(() => marker.openPopup(), 450);
-        }
-        updateMapChipHighlight(locationName);
-      }
-
-      function updateMapChipHighlight(locationName) {
-        if (!mapChipsEl) return;
-        mapChipsEl.querySelectorAll('.map-chip').forEach((chip) => {
-          const chipLoc = chip.dataset.location || null;
-          chip.classList.toggle('active', chipLoc === locationName);
-        });
-      }
-
-      function setLocationFilter(locationName) {
-        activeLocation = locationName;
-        if (activeLocation) {
-          activeLocLabel.textContent = `Location: ${activeLocation}`;
-          activeLocPill.classList.add('visible');
-        } else {
-          activeLocPill.classList.remove('visible');
-        }
-        updateMapChipHighlight(activeLocation);
-        renderGallery();
-      }
-
-      if (clearLocBtn) {
-        clearLocBtn.addEventListener('click', () => setLocationFilter(null));
-      }
-
-      // Build minimalist placeholder element when a local /media/ image isn't present yet
-      function buildPlaceholderNode(item) {
-        const wrap = document.createElement('div');
-        wrap.className = 'media-placeholder';
-        wrap.innerHTML = `
-          <div class="media-placeholder-icon" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
-              <circle cx="12" cy="13" r="4"></circle>
-            </svg>
-          </div>
-          <span class="media-placeholder-name">${item.originalFile}</span>
-          <div class="media-placeholder-meta">
-            <span class="media-format-badge">${getFormatBadge(item)}</span>
-            <span>Add to /media/</span>
-          </div>
-        `;
-        return wrap;
-      }
-
-      // Render filtered photo & video cards
-      function renderGallery() {
-        filteredMedia = MEDIA.filter((item) => {
-          let matchCat = true;
-          if (activeCategory === 'videos') {
-            matchCat = item.type === 'video';
-          } else if (activeCategory !== 'all') {
-            matchCat = item.category === activeCategory;
+            if (clusters.length === 0) {
+              mapChipsEl.style.display = 'none';
+            } else {
+              mapChipsEl.style.display = 'flex';
+              clusters.forEach(function (group) {
+                var chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = 'map-chip' + (activeClusterId === group.id ? ' active' : '');
+                chip.textContent = group.location + ' (' + group.items.length + ')';
+                chip.dataset.clusterId = group.id;
+                chip.addEventListener('click', function () {
+                  flyToCluster(group.id);
+                });
+                mapChipsEl.appendChild(chip);
+              });
+            }
           }
-          const matchLoc = !activeLocation || item.location === activeLocation;
-          return matchCat && matchLoc;
-        });
 
-        grid.innerHTML = '';
+          fitAllMarkers();
+        }
 
-        if (!filteredMedia.length) {
-          const empty = document.createElement('div');
+        function flyToCluster(clusterId) {
+          var group = null;
+          for (var i = 0; i < clusters.length; i++) {
+            if (clusters[i].id === clusterId) {
+              group = clusters[i];
+              break;
+            }
+          }
+          if (!map || !group) return;
+          map.flyTo([group.lat, group.lng], 11, { duration: 0.9 });
+          var marker = markersByClusterId[clusterId];
+          if (marker) {
+            setTimeout(function () { marker.openPopup(); }, 450);
+          }
+          updateMapChipHighlight(clusterId);
+        }
+
+        function updateMapChipHighlight(clusterId) {
+          if (!mapChipsEl) return;
+          mapChipsEl.querySelectorAll('.map-chip').forEach(function (chip) {
+            chip.classList.toggle('active', chip.dataset.clusterId === clusterId);
+          });
+        }
+
+        function setLocationFilter(clusterId) {
+          activeClusterId = clusterId;
+          var group = null;
+          for (var i = 0; i < clusters.length; i++) {
+            if (clusters[i].id === clusterId) {
+              group = clusters[i];
+              break;
+            }
+          }
+          if (group) {
+            activeLocLabel.textContent = 'Location: ' + group.location;
+            activeLocPill.classList.add('visible');
+          } else {
+            activeClusterId = null;
+            activeLocPill.classList.remove('visible');
+          }
+          updateMapChipHighlight(activeClusterId);
+          renderGallery();
+        }
+
+        if (clearLocBtn) {
+          clearLocBtn.addEventListener('click', function () {
+            setLocationFilter(null);
+          });
+        }
+
+        function buildPlaceholderNode(item) {
+          var wrap = document.createElement('div');
+          wrap.className = 'media-placeholder';
+          wrap.innerHTML =
+            '<div class="media-placeholder-icon" aria-hidden="true">' +
+            '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+            '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>' +
+            '<circle cx="12" cy="13" r="4"></circle>' +
+            '</svg>' +
+            '</div>' +
+            '<span class="media-placeholder-name">' + escapeHtml(getFileName(item)) + '</span>' +
+            '<div class="media-placeholder-meta">Could not decode image in /media/</div>';
+          return wrap;
+        }
+
+        function renderEmptyState() {
+          grid.innerHTML = '';
+          var empty = document.createElement('div');
           empty.className = 'card';
           empty.style.gridColumn = '1 / -1';
           empty.style.textAlign = 'center';
-          empty.style.color = 'var(--text-muted)';
-          empty.textContent = 'No photos or videos in this category yet.';
+          empty.style.padding = '40px 24px';
+          empty.style.color = 'var(--text-secondary)';
+          empty.innerHTML =
+            '<p style="font-weight: 600; color: var(--text-primary); margin-bottom: 6px;">No photos loaded yet</p>' +
+            '<p style="font-size: 0.92rem; max-width: 540px; margin: 0 auto;">' +
+            'Run the <strong>Process Media &amp; Build Gallery</strong> GitHub Action in your repository\'s Actions tab to generate <code class="mono">media/photos.json</code>.' +
+            '</p>';
           grid.appendChild(empty);
-          return;
         }
 
-        filteredMedia.forEach((item, idx) => {
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = 'photo-card';
-          card.setAttribute('aria-label', `View ${item.type}: ${item.title}`);
+        function renderGallery() {
+          if (!photos.length) {
+            renderEmptyState();
+            return;
+          }
 
-          if (item.type === 'video') {
-            const badge = document.createElement('span');
-            badge.className = 'video-badge-pill';
-            badge.innerHTML = '&#9654; VIDEO';
+          filteredPhotos = photos.filter(function (item) {
+            var itemCat = normalizeCategory(item.category);
+            var matchCat = activeCategory === 'all' || itemCat === activeCategory;
+            var matchLoc = !activeClusterId || item._clusterId === activeClusterId;
+            return matchCat && matchLoc;
+          });
 
-            const frame = document.createElement('div');
-            frame.className = 'video-card-frame';
-            frame.innerHTML = `
-              <div class="video-play-circle" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
-                </svg>
-              </div>
-              <span class="media-placeholder-name" style="color: #f8fafc;">${item.originalFile}</span>
-              <div class="media-placeholder-meta" style="color: #94a3b8;">
-                <span class="media-format-badge" style="background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.16); color: #e2e8f0;">${getFormatBadge(item)}</span>
-              </div>
-            `;
+          grid.innerHTML = '';
 
-            card.appendChild(badge);
-            card.appendChild(frame);
-          } else {
-            const img = document.createElement('img');
+          if (!filteredPhotos.length) {
+            var empty = document.createElement('div');
+            empty.className = 'card';
+            empty.style.gridColumn = '1 / -1';
+            empty.style.textAlign = 'center';
+            empty.style.color = 'var(--text-muted)';
+            empty.textContent = 'No photos match this filter.';
+            grid.appendChild(empty);
+            return;
+          }
+
+          filteredPhotos.forEach(function (item, idx) {
+            var card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'photo-card';
+            card.setAttribute('aria-label', 'View photo: ' + item.title);
+
+            var img = document.createElement('img');
             img.src = item.src;
-            img.alt = `${item.title} — ${item.location}`;
+            img.alt = item.location ? item.title + ' — ' + item.location : item.title;
             img.loading = 'lazy';
             img.onerror = function () {
               this.onerror = null;
@@ -3254,213 +2693,171 @@
               card.appendChild(buildPlaceholderNode(item));
             };
 
-            const overlay = document.createElement('div');
+            var formattedDate = formatDisplayDate(item.date);
+            var metaText = [item.location, formattedDate].filter(Boolean).join(' · ');
+            var overlay = document.createElement('div');
             overlay.className = 'photo-overlay';
-            overlay.innerHTML = `
-              <span class="photo-title">${item.title}</span>
-              <span class="photo-location">${item.location}${item.date ? ' &middot; ' + item.date : ''}</span>
-            `;
+            overlay.innerHTML =
+              '<span class="photo-title">' + escapeHtml(item.title) + '</span>' +
+              (metaText ? '<span class="photo-location">' + escapeHtml(metaText) + '</span>' : '');
 
             card.appendChild(img);
             card.appendChild(overlay);
-          }
-
-          card.addEventListener('click', () => openLightbox(idx));
-          grid.appendChild(card);
-        });
-      }
-
-      // Category filter pill click handlers
-      filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeCategory = btn.getAttribute('data-filter') || 'all';
-          filterBtns.forEach((b) => {
-            const isActive = b === btn;
-            b.classList.toggle('active', isActive);
-            b.setAttribute('aria-selected', String(isActive));
+            card.addEventListener('click', function () {
+              openLightbox(idx);
+            });
+            grid.appendChild(card);
           });
-          renderGallery();
-        });
-      });
-
-      // Lightbox controls
-      function stopLightboxVideo() {
-        if (lbVideo) {
-          lbVideo.pause();
-          lbVideo.removeAttribute('src');
-          lbVideo.innerHTML = '';
-          lbVideo.load();
         }
-      }
 
-      function updateLightbox() {
-        const item = filteredMedia[currentIndex];
-        if (!item) return;
+        function updateLightbox() {
+          var item = filteredPhotos[currentIndex];
+          if (!item) return;
 
-        stopLightboxVideo();
-        lbImg.style.display = 'none';
-        lbVideo.style.display = 'none';
-        lbFallback.style.display = 'none';
-
-        if (item.type === 'video') {
-          lbVideo.style.display = 'block';
-          lbVideo.innerHTML = `
-            <source src="${item.src}" type="video/mp4" />
-            ${item.fallbackSrc ? `<source src="${item.fallbackSrc}" type="video/quicktime" />` : ''}
-          `;
-          lbVideo.load();
-        } else {
+          lbFallback.style.display = 'none';
           lbImg.style.display = 'block';
           lbImg.src = item.src;
-          lbImg.alt = `${item.title} — ${item.location}`;
+          lbImg.alt = item.location ? item.title + ' — ' + item.location : item.title;
           lbImg.onerror = function () {
             this.onerror = null;
             lbImg.style.display = 'none';
-            lbFallbackFile.textContent = `${item.originalFile} (${getFormatBadge(item)})`;
+            lbFallbackFile.textContent = getFileName(item);
             lbFallback.style.display = 'flex';
           };
+
+          var formattedDate = formatDisplayDate(item.date);
+          lbTitle.textContent = item.title || getFileName(item);
+          lbLocation.textContent = [item.location, formattedDate].filter(Boolean).join(' · ');
+          lbDesc.textContent = item.caption || '';
+          lbBadge.textContent = normalizeCategory(item.category);
+          lbCounter.textContent = (currentIndex + 1) + ' / ' + filteredPhotos.length;
+
+          if (lbShowOnMap) {
+            lbShowOnMap.style.display = hasValidCoords(item) ? 'inline-flex' : 'none';
+          }
         }
 
-        lbTitle.textContent = item.title;
-        lbLocation.textContent = item.date ? `${item.location} · ${item.date}` : item.location;
-        lbDesc.textContent = item.caption || '';
-        lbBadge.textContent = item.type === 'video' ? 'Video' : (CATEGORY_LABELS[item.category] || item.category);
-        lbCounter.textContent = `${currentIndex + 1} / ${filteredMedia.length}`;
+        function openLightbox(index) {
+          currentIndex = index;
+          updateLightbox();
+          lightbox.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          lbClose.focus();
+        }
+
+        function openLightboxById(photoId) {
+          var idx = filteredPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
+          if (idx === -1) {
+            activeCategory = 'all';
+            activeClusterId = null;
+            activeLocPill.classList.remove('visible');
+            renderFilterPills();
+            renderGallery();
+            idx = filteredPhotos.findIndex(function (p) { return String(p._id) === String(photoId); });
+          }
+          if (idx !== -1) openLightbox(idx);
+        }
+
+        function closeLightbox() {
+          lightbox.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+
+        function showPrev() {
+          if (!filteredPhotos.length) return;
+          currentIndex = (currentIndex - 1 + filteredPhotos.length) % filteredPhotos.length;
+          updateLightbox();
+        }
+
+        function showNext() {
+          if (!filteredPhotos.length) return;
+          currentIndex = (currentIndex + 1) % filteredPhotos.length;
+          updateLightbox();
+        }
+
+        lbClose.addEventListener('click', closeLightbox);
+        lbPrev.addEventListener('click', showPrev);
+        lbNext.addEventListener('click', showNext);
 
         if (lbShowOnMap) {
-          lbShowOnMap.style.display = hasCoords(item) ? 'inline-flex' : 'none';
-        }
-      }
-
-      function openLightbox(index) {
-        currentIndex = index;
-        updateLightbox();
-        lightbox.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        lbClose.focus();
-      }
-
-      function openLightboxById(mediaId) {
-        let idx = filteredMedia.findIndex((p) => p.id === mediaId);
-        if (idx === -1) {
-          activeCategory = 'all';
-          activeLocation = null;
-          activeLocPill.classList.remove('visible');
-          filterBtns.forEach((b) => {
-            const isAll = b.getAttribute('data-filter') === 'all';
-            b.classList.toggle('active', isAll);
-            b.setAttribute('aria-selected', String(isAll));
+          lbShowOnMap.addEventListener('click', function () {
+            var item = filteredPhotos[currentIndex];
+            if (!item || !hasValidCoords(item) || !item._clusterId) return;
+            closeLightbox();
+            var mapEl = document.getElementById('photoMap');
+            if (mapEl) {
+              mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            flyToCluster(item._clusterId);
           });
-          renderGallery();
-          idx = filteredMedia.findIndex((p) => p.id === mediaId);
         }
-        if (idx !== -1) openLightbox(idx);
-      }
 
-      function closeLightbox() {
-        stopLightboxVideo();
-        lightbox.classList.remove('open');
-        document.body.style.overflow = '';
-      }
-
-      function showPrev() {
-        currentIndex = (currentIndex - 1 + filteredMedia.length) % filteredMedia.length;
-        updateLightbox();
-      }
-
-      function showNext() {
-        currentIndex = (currentIndex + 1) % filteredMedia.length;
-        updateLightbox();
-      }
-
-      lbClose.addEventListener('click', closeLightbox);
-      lbPrev.addEventListener('click', showPrev);
-      lbNext.addEventListener('click', showNext);
-
-      if (lbShowOnMap) {
-        lbShowOnMap.addEventListener('click', () => {
-          const item = filteredMedia[currentIndex];
-          if (!item || !hasCoords(item)) return;
-          closeLightbox();
-          const mapEl = document.getElementById('photoMap');
-          if (mapEl) {
-            mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-          flyToLocation(item.location);
+        lightbox.addEventListener('click', function (e) {
+          if (e.target === lightbox) closeLightbox();
         });
-      }
 
-      // Backdrop click to close
-      lightbox.addEventListener('click', (e) => {
-        if (e.target === lightbox) {
-          closeLightbox();
-        }
-      });
-
-      // Keyboard navigation
-      document.addEventListener('keydown', (e) => {
-        if (!lightbox.classList.contains('open')) return;
-        if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowLeft') showPrev();
-        if (e.key === 'ArrowRight') showNext();
-      });
-
-      // Touch swipe navigation on mobile
-      let touchStartX = 0;
-      lightbox.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-      }, { passive: true });
-
-      lightbox.addEventListener('touchend', (e) => {
-        const touchEndX = e.changedTouches[0].screenX;
-        const delta = touchEndX - touchStartX;
-        if (Math.abs(delta) > 50) {
-          if (delta > 0) showPrev();
-          else showNext();
-        }
-      }, { passive: true });
-
-      // Initial render
-      renderGallery();
-    })();
-
-    /* ------------------------------------------------------------------------
-       4. ICON-ONLY COPY EMAIL BUTTON (Morphs to Green Checkmark)
-       ------------------------------------------------------------------------ */
-    (function initCopyEmail() {
-      const copyBtns = document.querySelectorAll('.copy-email-btn');
-      if (!copyBtns.length) return;
-
-      const timers = new WeakMap();
-
-      copyBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const email = 'roanjriordan@gmail.com';
-
-          try {
-            const tempInput = document.createElement('textarea');
-            tempInput.value = email;
-            tempInput.setAttribute('readonly', '');
-            tempInput.style.position = 'fixed';
-            tempInput.style.opacity = '0';
-            document.body.appendChild(tempInput);
-            tempInput.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempInput);
-
-            btn.classList.add('copied');
-            clearTimeout(timers.get(btn));
-            timers.set(
-              btn,
-              setTimeout(() => {
-                btn.classList.remove('copied');
-              }, 2000)
-            );
-          } catch (e) {
-            window.location.href = `mailto:${email}`;
-          }
+        document.addEventListener('keydown', function (e) {
+          if (!lightbox.classList.contains('open')) return;
+          if (e.key === 'Escape') closeLightbox();
+          if (e.key === 'ArrowLeft') showPrev();
+          if (e.key === 'ArrowRight') showNext();
         });
-      });
+
+        var touchStartX = 0;
+        lightbox.addEventListener('touchstart', function (e) {
+          touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        lightbox.addEventListener('touchend', function (e) {
+          var delta = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(delta) > 50) {
+            if (delta > 0) showPrev();
+            else showNext();
+          }
+        }, { passive: true });
+
+        /* Fetch media/photos.json (supports both [...] and { photos: [...] }) */
+        fetch('media/photos.json?v=' + Date.now())
+          .then(function (res) {
+            if (!res.ok) return fetch('media/photos.json');
+            return res;
+          })
+          .then(function (res) {
+            if (!res.ok) throw new Error('photos.json not found');
+            return res.json();
+          })
+          .then(function (parsed) {
+            var list = Array.isArray(parsed)
+              ? parsed
+              : (parsed && Array.isArray(parsed.photos) ? parsed.photos : []);
+
+            photos = list.map(function (item, index) {
+              var src = item.src || (item.filename ? 'media/' + item.filename : '');
+              return {
+                _id: item.id || item.filename || src || ('photo-' + index),
+                src: src,
+                filename: item.filename || (src.split('/').pop() || ''),
+                title: item.title || item.filename || ('Photo ' + (index + 1)),
+                caption: item.caption || '',
+                category: item.category || 'Travel',
+                date: item.date || '',
+                location: item.location || '',
+                lat: item.lat !== undefined ? item.lat : null,
+                lng: item.lng !== undefined ? item.lng : null
+              };
+            });
+
+            renderFilterPills();
+            rebuildMapMarkers();
+            renderGallery();
+          })
+          .catch(function () {
+            photos = [];
+            renderFilterPills();
+            rebuildMapMarkers();
+            renderGallery();
+          });
+      } catch (e) {}
     })();
   </script>
 </body>
