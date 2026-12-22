@@ -890,30 +890,26 @@
     }
 
     /* Custom Leaflet Pin Marker */
+    .custom-pin-wrapper {
+      background: transparent;
+      border: none;
+    }
+
     .custom-map-pin {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background-color: var(--accent);
-      color: #ffffff;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.35);
+      width: 28px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      transition: transform 0.2s ease, background-color 0.2s ease;
-    }
-
-    [data-theme="dark"] .custom-map-pin {
-      color: #0b1120;
-      border-color: #0b1120;
+      color: var(--accent);
+      filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.32));
+      transform-origin: bottom center;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
     }
 
     .custom-map-pin:hover {
-      transform: scale(1.14);
+      transform: scale(1.16) translateY(-2px);
+      color: var(--accent-hover);
     }
 
     /* Custom Leaflet Popup Styling */
@@ -964,7 +960,7 @@
 
     .popup-thumbs {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
       margin-bottom: 10px;
     }
@@ -1170,6 +1166,19 @@
     .photo-card:hover .photo-overlay,
     .photo-card:focus-visible .photo-overlay {
       opacity: 1;
+    }
+
+    .photo-category-pill {
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      background-color: rgba(45, 212, 191, 0.18);
+      border: 1px solid rgba(45, 212, 191, 0.35);
+      color: #5eead4;
+      margin-bottom: 6px;
     }
 
     .photo-title {
@@ -2288,7 +2297,6 @@
 
         if (!grid || !lightbox) return;
 
-        var PRIMARY_CATEGORIES = ['Travel', 'Ultimate Frisbee', 'City & Biking'];
         var CARTO_API_KEY = 'cb1_5u52_1_759efa7689c061f15d436051';
 
         var photos = [];
@@ -2305,6 +2313,15 @@
           if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
           if (lat === 0 && lng === 0) return false;
           return lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+        }
+
+        function getFileName(item) {
+          return item.filename || (item.src || '').split('/').pop() || '';
+        }
+
+        function normalizeCategory(cat) {
+          var cleaned = String(cat || '').trim();
+          return cleaned || 'Other';
         }
 
         function getFileName(item) {
@@ -2341,23 +2358,24 @@
         function renderFilterPills() {
           if (!filtersContainer) return;
 
-          var counts = {
-            all: photos.length,
-            Travel: 0,
-            'Ultimate Frisbee': 0,
-            'City & Biking': 0,
-            Other: 0
-          };
-
+          var counts = {};
           photos.forEach(function (p) {
             var cat = normalizeCategory(p.category);
             counts[cat] = (counts[cat] || 0) + 1;
           });
 
-          var categoriesToRender = ['all'].concat(PRIMARY_CATEGORIES);
-          if (counts.Other > 0) {
-            categoriesToRender.push('Other');
+          var discovered = Object.keys(counts).sort(function (a, b) {
+            if (a === 'Other') return 1;
+            if (b === 'Other') return -1;
+            if (counts[b] !== counts[a]) return counts[b] - counts[a];
+            return a.localeCompare(b);
+          });
+
+          if (activeCategory !== 'all' && !counts[activeCategory]) {
+            activeCategory = 'all';
           }
+
+          var categoriesToRender = ['all'].concat(discovered);
 
           filtersContainer.innerHTML = '';
           categoriesToRender.forEach(function (cat) {
@@ -2368,10 +2386,14 @@
             btn.setAttribute('role', 'tab');
             btn.setAttribute('aria-selected', String(activeCategory === cat));
             var label = cat === 'all' ? 'All' : cat;
-            btn.innerHTML = escapeHtml(label) + ' (<span>' + (counts[cat] || 0) + '</span>)';
+            var countVal = cat === 'all' ? photos.length : (counts[cat] || 0);
+            btn.innerHTML = escapeHtml(label) + ' (<span>' + countVal + '</span>)';
             btn.addEventListener('click', function () {
               activeCategory = cat;
+              activeClusterId = null;
+              if (activeLocPill) activeLocPill.classList.remove('visible');
               renderFilterPills();
+              rebuildMapMarkers();
               renderGallery();
             });
             filtersContainer.appendChild(btn);
@@ -2385,6 +2407,7 @@
           photos.forEach(function (photo) {
             photo._clusterId = null;
             if (!hasValidCoords(photo)) return;
+            if (activeCategory !== 'all' && normalizeCategory(photo.category) !== activeCategory) return;
 
             var lat = Number(photo.lat);
             var lng = Number(photo.lng);
@@ -2493,11 +2516,12 @@
 
         function rebuildMapMarkers() {
           clusters = buildClusters();
-          var mappedCount = photos.filter(hasValidCoords).length;
+          var mappedCount = clusters.reduce(function (sum, c) { return sum + c.items.length; }, 0);
 
           if (mapStatusBadge) {
             mapStatusBadge.textContent =
-              mappedCount + ' mapped · ' + photos.length + ' ' + (photos.length === 1 ? 'photo' : 'photos');
+              mappedCount + ' ' + (mappedCount === 1 ? 'photo' : 'photos') +
+              ' mapped across ' + clusters.length + ' ' + (clusters.length === 1 ? 'location' : 'locations');
           }
 
           if (!map || !markerLayerGroup) return;
@@ -2509,18 +2533,24 @@
           clusters.forEach(function (group) {
             boundsCoords.push([group.lat, group.lng]);
 
+            var pinSvg =
+              '<svg width="28" height="36" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+              '<path d="M14 1.5C7.096 1.5 1.5 7.096 1.5 14C1.5 22.875 14 34.5 14 34.5C14 34.5 26.5 22.875 26.5 14C26.5 7.096 20.904 1.5 14 1.5Z" fill="currentColor" stroke="#ffffff" stroke-width="2"/>' +
+              '<circle cx="14" cy="14" r="4.5" fill="#ffffff"/>' +
+              '</svg>';
+
             var pinIcon = L.divIcon({
               className: 'custom-pin-wrapper',
-              html: '<div class="custom-map-pin">' + group.items.length + '</div>',
-              iconSize: [32, 32],
-              iconAnchor: [16, 16],
-              popupAnchor: [0, -16]
+              html: '<div class="custom-map-pin">' + pinSvg + '</div>',
+              iconSize: [28, 36],
+              iconAnchor: [14, 36],
+              popupAnchor: [0, -34]
             });
 
             var marker = L.marker([group.lat, group.lng], { icon: pinIcon }).addTo(markerLayerGroup);
 
             var thumbsHtml = group.items
-              .slice(0, 4)
+              .slice(0, 3)
               .map(function (p) {
                 return (
                   '<button type="button" class="popup-thumb-btn" data-photo-id="' + escapeHtml(p._id) + '" title="' + escapeHtml(p.title) + '">' +
@@ -2698,6 +2728,7 @@
             var overlay = document.createElement('div');
             overlay.className = 'photo-overlay';
             overlay.innerHTML =
+              '<span class="photo-category-pill">' + escapeHtml(normalizeCategory(item.category)) + '</span>' +
               '<span class="photo-title">' + escapeHtml(item.title) + '</span>' +
               (metaText ? '<span class="photo-location">' + escapeHtml(metaText) + '</span>' : '');
 
