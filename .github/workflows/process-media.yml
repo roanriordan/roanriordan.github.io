@@ -15,10 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
@@ -53,20 +53,35 @@ jobs:
 
           MEDIA_DIR.mkdir(exist_ok=True)
 
-          # 1. Convert any newly uploaded HEIC/HEIF files to JPG
+          # 1. Convert any HEIC/HEIF files to real JPG (including files misnamed as .jpg)
           for path in sorted(MEDIA_DIR.iterdir()):
-              if path.is_file() and path.suffix.lower() in {".heic", ".heif"}:
-                  out = path.with_suffix(".jpg")
+              if not path.is_file() or path.name.startswith("."):
+                  continue
+              if path.suffix.lower() not in {".heic", ".heif", ".jpg", ".jpeg"}:
+                  continue
+              try:
                   with Image.open(path) as img:
+                      is_heif = (
+                          (img.format or "").upper() in {"HEIF", "HEIC"}
+                          or path.suffix.lower() in {".heic", ".heif"}
+                      )
+                      if not is_heif:
+                          continue
                       img = ImageOps.exif_transpose(img)
                       exif = img.info.get("exif")
                       rgb = img.convert("RGB")
-                      save_kwargs = {"quality": 85, "optimize": True}
-                      if exif:
-                          save_kwargs["exif"] = exif
-                      rgb.save(out, "JPEG", **save_kwargs)
-                  path.unlink()
+                  out = path.with_suffix(".jpg")
+                  tmp = out.with_name(f"{out.stem}.tmp.jpg")
+                  save_kwargs = {"quality": 85, "optimize": True}
+                  if exif:
+                      save_kwargs["exif"] = exif
+                  rgb.save(tmp, "JPEG", **save_kwargs)
+                  tmp.replace(out)
+                  if path != out and path.exists():
+                      path.unlink()
                   print(f"Converted {path.name} -> {out.name}")
+              except Exception as e:
+                  print(f"Conversion warning for {path.name}: {e}")
 
           # 2. Load existing photos.json to preserve manual edits and previous AI captions
           existing_by_src = {}
@@ -80,15 +95,25 @@ jobs:
               except Exception as e:
                   print(f"Could not parse existing photos.json: {e}")
 
+          def to_float(v):
+              if isinstance(v, tuple) and len(v) == 2:
+                  return float(v[0]) / float(v[1]) if v[1] else 0.0
+              return float(v)
+
           def dms_to_decimal(dms, ref):
               try:
-                  deg = float(dms[0])
-                  mins = float(dms[1])
-                  secs = float(dms[2])
+                  deg = to_float(dms[0])
+                  mins = to_float(dms[1])
+                  secs = to_float(dms[2])
                   val = deg + (mins / 60.0) + (secs / 3600.0)
                   if math.isnan(val) or math.isinf(val):
                       return None
-                  if ref in ("S", "W"):
+                  ref_str = (
+                      ref.decode("utf-8", errors="ignore").strip().upper()
+                      if isinstance(ref, bytes)
+                      else str(ref).strip().upper()
+                  )
+                  if ref_str in ("S", "W"):
                       val = -val
                   return round(val, 6)
               except Exception:
@@ -248,7 +273,7 @@ jobs:
 
           # 3. Build manifest for every image in media/
           photos = []
-          for idx, path in enumerate(sorted(MEDIA_DIR.iterdir()), start=1):
+          for path in sorted(MEDIA_DIR.iterdir()):
               if not path.is_file() or path.name.startswith(".") or path.suffix.lower() not in IMAGE_EXTS:
                   continue
 
@@ -307,7 +332,6 @@ jobs:
               })
 
           # Newest dated photos first, then undated photos alphabetically
-          photos.sort(key=lambda p: (p["dateIso"] == "", p["dateIso"]), reverse=False)
           dated = sorted([p for p in photos if p["dateIso"]], key=lambda p: p["dateIso"], reverse=True)
           undated = sorted([p for p in photos if not p["dateIso"]], key=lambda p: p["src"])
           photos = dated + undated
