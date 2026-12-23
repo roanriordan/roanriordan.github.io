@@ -100,40 +100,24 @@ jobs:
           THUMB_WEBP_QUALITY = 84
           THUMB_SHARPEN = ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=3)
           # Round published map coordinates to ~1.1 km neighborhood precision by default
-          DEFAULT_GPS_DECIMALS = 2
-          GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
-          GDRIVE_FOLDER_RAW = os.environ.get("GDRIVE_FOLDER_ID", "").strip()
-          GDRIVE_API_KEY = os.environ.get("GDRIVE_API_KEY", "").strip()
-          GDRIVE_SA_JSON = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
-          REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
-          AI_WRITE_CAPTIONS = os.environ.get("AI_WRITE_CAPTIONS", "false").strip().lower() == "true"
-          REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
-          EVENT_NAME = os.environ.get("EVENT_NAME", "").strip()
-          # Auto-prune deletions on scheduled/push runs; honor checkbox on manual workflow_dispatch runs
-          PRUNE_DELETED_DRIVE = (
-              True
-              if EVENT_NAME != "workflow_dispatch"
-              else os.environ.get("PRUNE_DELETED_DRIVE", "true").strip().lower() != "false"
-          )
+          # Fixed core categories for AI classification (prevents fragmented 1-photo pills)
+          CORE_CATEGORIES = [
+              "Ultimate Frisbee",
+              "Music",
+              "City & Biking",
+              "Travel",
+              "Friends",
+              "Food",
+              "Everyday",
+          ]
 
-          # Optional secret PRIVATE_GPS_ZONES JSON list:
-          # [{"name": "Home", "lat": 42.36, "lng": -71.06, "radius_km": 2.0, "mode": "hide"}]
-          PRIVATE_ZONES = []
-          raw_zones = os.environ.get("PRIVATE_GPS_ZONES", "").strip()
-          if raw_zones:
-              try:
-                  parsed_zones = json.loads(raw_zones)
-                  if isinstance(parsed_zones, list):
-                      PRIVATE_ZONES = parsed_zones
-              except Exception as e:
-                  print(f"Could not parse PRIVATE_GPS_ZONES secret: {e}")
-
-          # Normalize common AI synonyms so the filter bar stays cohesive
+          # Normalize common synonyms so the filter bar stays clean and cohesive
           CATEGORY_ALIASES = {
               "frisbee": "Ultimate Frisbee",
               "ultimate": "Ultimate Frisbee",
               "ultimate frisbee": "Ultimate Frisbee",
               "disc": "Ultimate Frisbee",
+              "sports": "Ultimate Frisbee",
               "concert": "Music",
               "concerts": "Music",
               "live music": "Music",
@@ -145,21 +129,37 @@ jobs:
               "city": "City & Biking",
               "city & biking": "City & Biking",
               "urban": "City & Biking",
+              "architecture": "City & Biking",
               "travel": "Travel",
               "adventure": "Travel",
               "hiking": "Travel",
+              "hike": "Travel",
               "nature": "Travel",
               "landscape": "Travel",
-              "outdoors": "Outdoors",
+              "outdoors": "Travel",
+              "beach": "Travel",
+              "mountains": "Travel",
+              "scenery": "Travel",
+              "vacation": "Travel",
+              "sightseeing": "Travel",
+              "sunset": "Travel",
               "friends": "Friends",
               "social": "Friends",
+              "people": "Friends",
+              "family": "Friends",
+              "portraits": "Friends",
+              "group": "Friends",
+              "nightlife": "Friends",
               "food": "Food",
               "food & drink": "Food",
-              "sports": "Sports",
-              "pets": "Pets",
-              "animals": "Pets",
+              "coffee": "Food",
+              "dining": "Food",
+              "drinks": "Food",
               "everyday": "Everyday",
-              "other": "Other",
+              "life": "Everyday",
+              "pets": "Everyday",
+              "animals": "Everyday",
+              "other": "Everyday",
           }
 
           MEDIA_DIR.mkdir(exist_ok=True)
@@ -177,6 +177,12 @@ jobs:
               if match:
                   return match.group(1)
               return val.split("?")[0].strip("/")
+
+          def extract_drive_resource_key(raw_value):
+              """Extract optional resourcekey query parameter from a shared Drive folder URL."""
+              val = str(raw_value or "").strip()
+              match = re.search(r"[?&]resourcekey=([a-zA-Z0-9_-]+)", val, flags=re.IGNORECASE)
+              return match.group(1) if match else ""
 
           def sanitize_drive_filename(name, mime_type, file_id):
               """Produce a safe local filename with a valid image extension."""
@@ -208,8 +214,25 @@ jobs:
               """Download newly added images from a shared Google Drive folder into media/."""
               drive_meta_by_stem = {}
               folder_id = extract_drive_folder_id(GDRIVE_FOLDER_RAW)
-              if not folder_id or (not GDRIVE_API_KEY and not GDRIVE_SA_JSON):
-                  print("Google Drive sync skipped (set GDRIVE_FOLDER_ID and GDRIVE_API_KEY or GDRIVE_SERVICE_ACCOUNT_JSON).")
+              resource_key = extract_drive_resource_key(GDRIVE_FOLDER_RAW)
+              has_key = bool(GDRIVE_API_KEY or GDRIVE_SA_JSON)
+
+              print(
+                  f"Drive config check -> GDRIVE_FOLDER_ID: {'set' if folder_id else 'MISSING'}, "
+                  f"GDRIVE_API_KEY: {'set' if GDRIVE_API_KEY else 'not set'}, "
+                  f"GDRIVE_SERVICE_ACCOUNT_JSON: {'set' if GDRIVE_SA_JSON else 'not set'}"
+              )
+
+              if not folder_id or not has_key:
+                  msg = (
+                      "Google Drive sync skipped because required GitHub Repository Secrets are missing "
+                      "(need GDRIVE_FOLDER_ID and either GDRIVE_API_KEY or GDRIVE_SERVICE_ACCOUNT_JSON)."
+                  )
+                  # Fail visibly if only one secret is configured or on scheduled runs
+                  if bool(folder_id) != has_key or EVENT_NAME == "schedule":
+                      print(f"::error::{msg}")
+                      raise SystemExit(1)
+                  print(f"::warning::{msg}")
                   return drive_meta_by_stem
 
               # Support either a Service Account JSON key or a plain-text Google Drive API Key
@@ -231,11 +254,16 @@ jobs:
                       )
                       session = AuthorizedSession(creds)
                       api_key_param = ""
+                      auth_mode = "Service Account JSON"
                   except Exception as e:
-                      print(f"Google Drive service account auth error: {e}")
-                      return drive_meta_by_stem
+                      print(f"::error::Google Drive service account auth error: {e}")
+                      raise SystemExit(1)
               else:
                   session = requests.Session()
+                  auth_mode = "API Key"
+
+              if resource_key:
+                  session.headers["X-Goog-Drive-Resource-Keys"] = f"{folder_id}/{resource_key}"
 
               # Verify read access to the Drive folder before listing or pruning
               # (prevents wiping photos if folder sharing settings or keys break)
@@ -252,15 +280,27 @@ jobs:
               )
               if not folder_resp.ok:
                   tip = (
-                      "Tip: With a plain API key, set the Drive folder's General access to 'Anyone with the link' -> 'Viewer'."
+                      "With a plain API key: (1) set Drive folder General access to 'Anyone with the link' -> 'Viewer', "
+                      "(2) enable 'Google Drive API' in Google Cloud Console, and (3) set API key Application restrictions to 'None'."
                       if api_key_param
-                      else "Tip: Ensure the Drive folder is shared (Viewer) with your service account email."
+                      else "Ensure the Drive folder is shared (Viewer) with your service account email."
                   )
-                  print(f"Google Drive folder check failed ({folder_resp.status_code}): {folder_resp.text[:250]}\n{tip}")
-                  return drive_meta_by_stem
-              if folder_resp.json().get("trashed"):
-                  print("Google Drive folder is in Trash; skipping sync and pruning to avoid accidental deletions.")
-                  return drive_meta_by_stem
+                  print(
+                      f"::error::Google Drive folder check failed ({folder_resp.status_code}) for folder '{folder_id}': "
+                      f"{folder_resp.text[:300]} | {tip}"
+                  )
+                  raise SystemExit(1)
+
+              folder_info = folder_resp.json()
+              folder_name = folder_info.get("name", folder_id)
+              if folder_info.get("trashed"):
+                  print(
+                      f"::error::Google Drive folder '{folder_name}' ({folder_id}) is in Trash. "
+                      "If you deleted and recreated the folder, update the GDRIVE_FOLDER_ID secret with the new folder URL/ID."
+                  )
+                  raise SystemExit(1)
+
+              print(f"Connected to Google Drive folder '{folder_name}' ({folder_id}) via {auth_mode}.")
 
               # Index already-synced Drive IDs and pre-existing local stems to avoid re-downloading
               synced_by_drive_id = {}
@@ -277,51 +317,82 @@ jobs:
                   if p.is_file() and not p.name.startswith(".") and p.name != OG_PREVIEW_PATH.name
               }
 
-              # List all non-trashed files inside the target Drive folder (paginated)
+              # Recursively list all non-trashed files inside the target Drive folder (and any subfolders)
+              # Any top-level subfolder inside your Drive folder automatically becomes that photo's category
               drive_files = []
-              page_token = None
-              while True:
-                  params = {
-                      "q": f"'{folder_id}' in parents and trashed = false",
-                      "fields": "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
-                      "pageSize": 100,
-                      "includeItemsFromAllDrives": "true",
-                      "supportsAllDrives": "true",
-                  }
-                  if page_token:
-                      params["pageToken"] = page_token
-                  if api_key_param:
-                      params["key"] = api_key_param
+              folders_to_visit = [(folder_id, "")]
+              visited_folders = set()
 
-                  resp = session.get(
-                      "https://www.googleapis.com/drive/v3/files",
-                      params=params,
-                      timeout=30,
-                  )
-                  if not resp.ok:
-                      tip = (
-                          "Tip: With a plain API key, set the Drive folder's General access to 'Anyone with the link' -> 'Viewer'."
-                          if api_key_param
-                          else "Tip: Ensure the Drive folder is shared (Viewer) with your service account email."
+              while folders_to_visit:
+                  current_folder, current_folder_cat = folders_to_visit.pop(0)
+                  if current_folder in visited_folders:
+                      continue
+                  visited_folders.add(current_folder)
+
+                  page_token = None
+                  while True:
+                      params = {
+                          "q": f"'{current_folder}' in parents and trashed = false",
+                          "fields": "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+                          "pageSize": 100,
+                          "includeItemsFromAllDrives": "true",
+                          "supportsAllDrives": "true",
+                      }
+                      if page_token:
+                          params["pageToken"] = page_token
+                      if api_key_param:
+                          params["key"] = api_key_param
+
+                      resp = session.get(
+                          "https://www.googleapis.com/drive/v3/files",
+                          params=params,
+                          timeout=30,
                       )
-                      print(f"Google Drive list error ({resp.status_code}): {resp.text[:250]}\n{tip}")
-                      return drive_meta_by_stem
+                      if not resp.ok:
+                          tip = (
+                              "With a plain API key: set the Drive folder to 'Anyone with the link' -> 'Viewer', "
+                              "enable Google Drive API, and leave API key Application restrictions set to 'None'."
+                              if api_key_param
+                              else "Ensure the Drive folder is shared (Viewer) with your service account email."
+                          )
+                          print(
+                              f"::error::Google Drive list error ({resp.status_code}): "
+                              f"{resp.text[:300]} | {tip}"
+                          )
+                          raise SystemExit(1)
 
-                  payload = resp.json()
-                  drive_files.extend(payload.get("files", []))
-                  page_token = payload.get("nextPageToken")
-                  if not page_token:
-                      break
+                      payload = resp.json()
+                      for item in payload.get("files", []):
+                          if item.get("mimeType") == "application/vnd.google-apps.folder":
+                              sub_id = item.get("id")
+                              sub_name = str(item.get("name") or "").strip()
+                              if sub_id and sub_id not in visited_folders:
+                                  next_cat = current_folder_cat or sub_name
+                                  folders_to_visit.append((sub_id, next_cat))
+                          else:
+                              item["_folderCategory"] = current_folder_cat
+                              drive_files.append(item)
 
-              print(f"Found {len(drive_files)} item(s) in Google Drive folder {folder_id}.")
+                      page_token = payload.get("nextPageToken")
+                      if not page_token:
+                          break
+
+              print(f"Found {len(drive_files)} file(s) across {len(visited_folders)} Drive folder(s).")
               seen_drive_ids = set()
               downloaded_count = 0
+              failed_downloads = 0
 
               for f in drive_files:
                   file_id = f.get("id", "")
                   name = f.get("name", "")
                   mime = str(f.get("mimeType", "")).lower()
                   modified_time = f.get("modifiedTime", "")
+                  raw_folder_cat = str(f.get("_folderCategory") or "").strip()
+                  folder_cat = (
+                      normalize_category(raw_folder_cat, allow_custom=True)
+                      if raw_folder_cat
+                      else ""
+                  )
                   if not file_id or mime.startswith("application/vnd.google-apps."):
                       continue
 
@@ -343,6 +414,7 @@ jobs:
                       drive_meta_by_stem[stem_key] = {
                           "driveFileId": file_id,
                           "driveModifiedTime": modified_time,
+                          "driveCategory": folder_cat,
                       }
                       continue
 
@@ -356,6 +428,7 @@ jobs:
                       drive_meta_by_stem[candidate_stem] = {
                           "driveFileId": file_id,
                           "driveModifiedTime": modified_time,
+                          "driveCategory": folder_cat,
                       }
                       print(f"Linked existing local photo '{candidate_stem}' to Drive file '{name}'.")
                       continue
@@ -367,35 +440,52 @@ jobs:
 
                   dest_path = MEDIA_DIR / safe_name
                   tmp_path = MEDIA_DIR / f".{safe_name}.download"
-                  try:
-                      dl_params = {"alt": "media", "supportsAllDrives": "true"}
-                      if api_key_param:
-                          dl_params["key"] = api_key_param
-                      dl = session.get(
-                          f"https://www.googleapis.com/drive/v3/files/{file_id}",
-                          params=dl_params,
-                          stream=True,
-                          timeout=60,
-                      )
-                      if not dl.ok:
-                          print(f"Failed downloading '{name}' ({dl.status_code}): {dl.text[:160]}")
-                          continue
-                      with tmp_path.open("wb") as fh:
-                          for chunk in dl.iter_content(chunk_size=1024 * 256):
-                              if chunk:
-                                  fh.write(chunk)
-                      tmp_path.replace(dest_path)
-                      local_stems.add(candidate_stem)
-                      drive_meta_by_stem[candidate_stem] = {
-                          "driveFileId": file_id,
-                          "driveModifiedTime": modified_time,
-                      }
-                      downloaded_count += 1
-                      print(f"Downloaded from Drive: {name} -> {dest_path.name}")
-                  except Exception as e:
-                      if tmp_path.exists():
-                          tmp_path.unlink()
-                      print(f"Download error for '{name}': {e}")
+                  dl_success = False
+                  for attempt in range(3):
+                      try:
+                          dl_params = {"alt": "media", "supportsAllDrives": "true"}
+                          if api_key_param:
+                              dl_params["key"] = api_key_param
+                          dl = session.get(
+                              f"https://www.googleapis.com/drive/v3/files/{file_id}",
+                              params=dl_params,
+                              stream=True,
+                              timeout=60,
+                          )
+                          if dl.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                              time.sleep(3 * (attempt + 1))
+                              continue
+                          if not dl.ok:
+                              print(f"Failed downloading '{name}' ({dl.status_code}): {dl.text[:200]}")
+                              break
+                          with tmp_path.open("wb") as fh:
+                              for chunk in dl.iter_content(chunk_size=1024 * 256):
+                                  if chunk:
+                                      fh.write(chunk)
+                          tmp_path.replace(dest_path)
+                          local_stems.add(candidate_stem)
+                          drive_meta_by_stem[candidate_stem] = {
+                              "driveFileId": file_id,
+                              "driveModifiedTime": modified_time,
+                              "driveCategory": folder_cat,
+                          }
+                          downloaded_count += 1
+                          dl_success = True
+                          cat_note = f" [folder: {folder_cat}]" if folder_cat else ""
+                          print(f"Downloaded from Drive: {name} -> {dest_path.name}{cat_note}")
+                          break
+                      except Exception as e:
+                          if tmp_path.exists():
+                              tmp_path.unlink()
+                          print(f"Download error for '{name}' (attempt {attempt + 1}): {e}")
+                          if attempt < 2:
+                              time.sleep(2)
+                  if not dl_success:
+                      failed_downloads += 1
+
+              if failed_downloads > 0 and downloaded_count == 0 and seen_drive_ids:
+                  print(f"::error::All {failed_downloads} Google Drive photo download(s) failed. Check logs above.")
+                  raise SystemExit(1)
 
               # Automatic pruning: removes local photos synced/linked from Drive once deleted from the folder
               # (never touches manual GitHub-only uploads that do not have a driveFileId)
@@ -414,19 +504,19 @@ jobs:
                   f"{pruned_count} deleted photo(s) removed)."
               )
               return drive_meta_by_stem
-
-          def normalize_category(raw_cat):
+          def normalize_category(raw_cat, allow_custom=False):
               cleaned = " ".join(str(raw_cat or "").strip().split())
               if not cleaned:
-                  return "Other"
+                  return "Everyday"
+              if cleaned in CORE_CATEGORIES:
+                  return cleaned
               low = cleaned.lower()
               if low in CATEGORY_ALIASES:
                   return CATEGORY_ALIASES[low]
-              # Keep concise custom categories cleanly title-cased
-              words = cleaned.split()
-              if len(words) > 3:
-                  cleaned = " ".join(words[:3])
-              return cleaned.title()
+              if allow_custom:
+                  # Preserve intentional custom Drive subfolder names (e.g. "Peru", "Skiing")
+                  return cleaned
+              return "Everyday"
 
           def to_float(v):
               if isinstance(v, tuple) and len(v) == 2:
@@ -730,19 +820,21 @@ jobs:
                   b64 = base64.b64encode(buf.getvalue()).decode("ascii")
 
               prompt = (
-                  "You are tagging and captioning a personal portfolio gallery photo.\n"
+                  "You are categorizing and captioning a personal portfolio gallery photo.\n"
                   f"Known location: {location or 'Unknown'}\n"
                   f"Known date: {date_label or 'Unknown'}\n\n"
-                  "Choose the BEST, most specific category using these strict priority rules:\n"
-                  "1. 'Ultimate Frisbee': PRIORITY RULE — If anyone is wearing an ultimate frisbee jersey, numbered athletic jersey, pinnie, cleats, athletic shorts on grass/turf fields, holding a disc, or posing in a team/tournament huddle or sideline (EVEN if the photo was taken while traveling to an away tournament), ALWAYS categorize it as 'Ultimate Frisbee', NOT 'Travel'.\n"
+                  "Choose EXACTLY ONE category from this fixed list using these strict priority rules:\n"
+                  "1. 'Ultimate Frisbee': PRIORITY RULE — Anyone wearing an ultimate frisbee jersey, numbered athletic jersey, pinnie, cleats, athletic shorts on grass/turf fields, holding a disc, or posing in a team/tournament huddle or sideline (EVEN if taken while traveling to an away tournament).\n"
                   "2. 'Music': Concerts, live bands, festival stages, crowds at shows, guitars/instruments, vinyl records, or music venues.\n"
-                  "3. 'City & Biking': Bicycles, cycling rides, bike lanes, city streets, urban skylines, or city architecture.\n"
-                  "4. 'Travel': Scenic mountains, volcanoes, lakes, beaches, hikes, landmarks, international trips, or vacation viewpoints (when NOT wearing a jersey or at a concert).\n"
-                  "5. Dynamic category: If none of the four above clearly fit, invent ONE clean, natural 1-2 word category that genuinely describes the photo (for example: 'Friends', 'Food', 'Outdoors', 'Sports', 'Pets', or 'Everyday'). Avoid vague labels like 'Other' unless nothing else makes sense.\n\n"
+                  "3. 'City & Biking': Bicycles, cycling rides, bike lanes, or clearly urban city streets, bridges, architecture, and city skylines (when not primarily a group portrait or meal).\n"
+                  "4. 'Food': Meals, restaurants, coffee shops, cafes, pastries, or drinks as the main subject.\n"
+                  "5. 'Travel': Trips, hikes, mountains, volcanoes, lakes, beaches, coastlines, nature trails, scenic viewpoints, or notable travel landmarks (including photos with people when the scenery or trip destination is the main focus).\n"
+                  "6. 'Friends': Casual group hangouts, selfies, portraits with friends/family, parties, or nights out where the people are the clear focus (and not wearing frisbee jerseys or at a scenic travel landmark).\n"
+                  "7. 'Everyday': Pets, animals, casual home/campus moments, or anything that does not clearly fit the 6 categories above.\n\n"
                   "Return ONLY a JSON object with keys:\n"
                   '- "title": short evocative title (2-5 words, no quotes)\n'
                   '- "caption": one natural, grounded sentence (max 16 words) describing what is visible\n'
-                  '- "category": the chosen category string'
+                  '- "category": one of the exact 7 category strings above'
               )
 
               url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
@@ -753,7 +845,21 @@ jobs:
                           {"inline_data": {"mime_type": "image/jpeg", "data": b64}},
                       ]
                   }],
-                  "generationConfig": {"responseMimeType": "application/json"},
+                  "generationConfig": {
+                      "responseMimeType": "application/json",
+                      "responseSchema": {
+                          "type": "OBJECT",
+                          "properties": {
+                              "title": {"type": "STRING"},
+                              "caption": {"type": "STRING"},
+                              "category": {
+                                  "type": "STRING",
+                                  "enum": CORE_CATEGORIES,
+                              },
+                          },
+                          "required": ["title", "caption", "category"],
+                      },
+                  },
               }
 
               for attempt in range(3):
@@ -839,20 +945,40 @@ jobs:
               caption = prev.get("caption") or ""
               category = prev.get("category") or ""
               caption_source = prev.get("captionSource") or ""
+              category_source = prev.get("categorySource") or caption_source
 
-              should_run_ai = (
-                  bool(GEMINI_KEY)
+              drive_meta = drive_meta_by_stem.get(path.stem.lower())
+              drive_folder_cat = (drive_meta or {}).get("driveCategory", "")
+
+              # Priority 1: Google Drive subfolder name always wins for category
+              if drive_folder_cat:
+                  category = drive_folder_cat
+                  category_source = "folder"
+              elif category_source == "folder":
+                  # Photo was moved out of a subfolder back to Drive root — let AI re-categorize it
+                  category = ""
+                  category_source = ""
+
+              needs_ai_category = (
+                  not drive_folder_cat
+                  and category_source != "manual"
+                  and (REPROCESS_AI or category_source != "ai")
+              )
+              needs_ai_caption = (
+                  AI_WRITE_CAPTIONS
                   and caption_source != "manual"
                   and (REPROCESS_AI or caption_source != "ai")
               )
-              if should_run_ai:
+              if bool(GEMINI_KEY) and (needs_ai_category or needs_ai_caption):
                   ai = caption_with_gemini(path, location, date_label)
                   if ai:
-                      if AI_WRITE_CAPTIONS:
+                      if needs_ai_caption:
                           title = ai["title"] or title
                           caption = ai["caption"] or caption
-                      category = ai["category"]
-                      caption_source = "ai"
+                          caption_source = "ai"
+                      if needs_ai_category:
+                          category = ai["category"]
+                          category_source = "ai"
 
               if not category:
                   low_name = path.name.lower()
@@ -860,12 +986,15 @@ jobs:
                       category = "Ultimate Frisbee"
                   elif "concert" in low_name or "music" in low_name or "band" in low_name:
                       category = "Music"
+                  elif "bike" in low_name or "cycle" in low_name:
+                      category = "City & Biking"
                   elif location:
                       category = "Travel"
                   else:
-                      category = "Other"
-              else:
-                  category = normalize_category(category)
+                      category = "Everyday"
+                  category_source = "fallback"
+              elif category_source not in ("folder", "manual"):
+                  category = normalize_category(category, allow_custom=False)
 
               aspect_ratio = round(width / height, 4) if (width and height) else None
               thumb_src = meta.get("thumb") or ensure_thumbnail(path, force=REGENERATE_THUMBS)
@@ -887,6 +1016,7 @@ jobs:
                   "height": height,
                   "aspectRatio": aspect_ratio,
                   "captionSource": caption_source or "exif",
+                  "categorySource": category_source or "exif",
               }
 
               # Preserve optional manual metadata fields & Google Drive sync tracking
@@ -903,7 +1033,6 @@ jobs:
                   if opt_key in prev:
                       entry[opt_key] = prev[opt_key]
 
-              drive_meta = drive_meta_by_stem.get(path.stem.lower())
               if drive_meta:
                   entry["driveFileId"] = drive_meta["driveFileId"]
                   if drive_meta.get("driveModifiedTime"):
