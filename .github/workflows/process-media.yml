@@ -100,6 +100,34 @@ jobs:
           THUMB_WEBP_QUALITY = 84
           THUMB_SHARPEN = ImageFilter.UnsharpMask(radius=0.8, percent=70, threshold=3)
           # Round published map coordinates to ~1.1 km neighborhood precision by default
+          DEFAULT_GPS_DECIMALS = 2
+          GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+          GDRIVE_FOLDER_RAW = os.environ.get("GDRIVE_FOLDER_ID", "").strip()
+          GDRIVE_API_KEY = os.environ.get("GDRIVE_API_KEY", "").strip()
+          GDRIVE_SA_JSON = os.environ.get("GDRIVE_SERVICE_ACCOUNT_JSON", "").strip()
+          REPROCESS_AI = os.environ.get("REPROCESS_AI", "false").strip().lower() == "true"
+          AI_WRITE_CAPTIONS = os.environ.get("AI_WRITE_CAPTIONS", "false").strip().lower() == "true"
+          REGENERATE_THUMBS = os.environ.get("REGENERATE_THUMBS", "false").strip().lower() == "true"
+          EVENT_NAME = os.environ.get("EVENT_NAME", "").strip()
+          # Auto-prune deletions on scheduled/push runs; honor checkbox on manual workflow_dispatch runs
+          PRUNE_DELETED_DRIVE = (
+              True
+              if EVENT_NAME != "workflow_dispatch"
+              else os.environ.get("PRUNE_DELETED_DRIVE", "true").strip().lower() != "false"
+          )
+
+          # Optional secret PRIVATE_GPS_ZONES JSON list:
+          # [{"name": "Home", "lat": 42.36, "lng": -71.06, "radius_km": 2.0, "mode": "hide"}]
+          PRIVATE_ZONES = []
+          raw_zones = os.environ.get("PRIVATE_GPS_ZONES", "").strip()
+          if raw_zones:
+              try:
+                  parsed_zones = json.loads(raw_zones)
+                  if isinstance(parsed_zones, list):
+                      PRIVATE_ZONES = parsed_zones
+              except Exception as e:
+                  print(f"Could not parse PRIVATE_GPS_ZONES secret: {e}")
+
           # Fixed core categories for AI classification (prevents fragmented 1-photo pills)
           CORE_CATEGORIES = [
               "Ultimate Frisbee",
@@ -320,20 +348,26 @@ jobs:
               # Recursively list all non-trashed files inside the target Drive folder (and any subfolders)
               # Any top-level subfolder inside your Drive folder automatically becomes that photo's category
               drive_files = []
-              folders_to_visit = [(folder_id, "")]
+              folders_to_visit = [(folder_id, "", folder_name)]
               visited_folders = set()
 
               while folders_to_visit:
-                  current_folder, current_folder_cat = folders_to_visit.pop(0)
+                  current_folder, current_folder_cat, current_folder_name = folders_to_visit.pop(0)
                   if current_folder in visited_folders:
                       continue
                   visited_folders.add(current_folder)
 
                   page_token = None
+                  folder_file_count = 0
+                  folder_sub_count = 0
                   while True:
                       params = {
                           "q": f"'{current_folder}' in parents and trashed = false",
-                          "fields": "nextPageToken, files(id, name, mimeType, modifiedTime, size)",
+                          "fields": (
+                              "nextPageToken, "
+                              "files(id, name, mimeType, modifiedTime, size, "
+                              "shortcutDetails(targetId, targetMimeType))"
+                          ),
                           "pageSize": 100,
                           "includeItemsFromAllDrives": "true",
                           "supportsAllDrives": "true",
@@ -356,26 +390,45 @@ jobs:
                               else "Ensure the Drive folder is shared (Viewer) with your service account email."
                           )
                           print(
-                              f"::error::Google Drive list error ({resp.status_code}): "
+                              f"::error::Google Drive list error ({resp.status_code}) on folder '{current_folder_name}': "
                               f"{resp.text[:300]} | {tip}"
                           )
                           raise SystemExit(1)
 
                       payload = resp.json()
                       for item in payload.get("files", []):
-                          if item.get("mimeType") == "application/vnd.google-apps.folder":
+                          item_mime = item.get("mimeType", "")
+                          # Resolve Google Drive shortcuts to their target folder or image file
+                          if item_mime == "application/vnd.google-apps.shortcut":
+                              shortcut = item.get("shortcutDetails") or {}
+                              target_id = shortcut.get("targetId")
+                              target_mime = shortcut.get("targetMimeType", "")
+                              if target_id:
+                                  item["id"] = target_id
+                                  item["mimeType"] = target_mime
+                                  item_mime = target_mime
+
+                          if item_mime == "application/vnd.google-apps.folder":
                               sub_id = item.get("id")
                               sub_name = str(item.get("name") or "").strip()
                               if sub_id and sub_id not in visited_folders:
                                   next_cat = current_folder_cat or sub_name
-                                  folders_to_visit.append((sub_id, next_cat))
+                                  folders_to_visit.append((sub_id, next_cat, sub_name))
+                                  folder_sub_count += 1
                           else:
                               item["_folderCategory"] = current_folder_cat
                               drive_files.append(item)
+                              folder_file_count += 1
 
                       page_token = payload.get("nextPageToken")
                       if not page_token:
                           break
+
+                  cat_tag = f" [category: {current_folder_cat}]" if current_folder_cat else " [root]"
+                  print(
+                      f"Scanned Drive folder '{current_folder_name}'{cat_tag}: "
+                      f"{folder_file_count} file(s), {folder_sub_count} subfolder(s)."
+                  )
 
               print(f"Found {len(drive_files)} file(s) across {len(visited_folders)} Drive folder(s).")
               seen_drive_ids = set()
